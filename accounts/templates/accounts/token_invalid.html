@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Link expired</title>
+    <link rel="stylesheet" href="{% static 'css/token_invalid.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <a href="{% url 'login' %}" class="back-arrow">«</a>
+        <h2>New password</h2>
+    </div>
+
+    <div class="message-box">
+        <p class="msg">
+            The reset link is invalid or has expired.
+            <br>
+            Please request a new password reset.
+        </p>
+    </div>
+
+    <a href="{% url 'forget_password' %}" class="btn">
+        Reset again →
+    </a>
+
+</div>
+
+</body>
+</html>
