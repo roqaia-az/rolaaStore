@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("accounts.urls")),  # 👈 هذا اللي كان ناقصك
     path("", include("pages.urls")),
+    path("", include("main.urls")),
 ]
