@@ -1,0 +1,79 @@
+{% load static %}
+
+
+<header>
+
+<link rel="stylesheet" href="{% static 'main/css/header.css' %}">
+
+    <!-- ===================== -->
+    <!--     DESKTOP HEADER    -->
+    <!-- ===================== -->
+
+    <div class="header-desktop">
+
+        <!-- TOP ROW -->
+        <div class="header-desktop-top">
+
+            <!-- Logo -->
+            <div class="logo">
+                <img src="/static/images/logo.jpg" alt="Rola Logo">
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <input type="text" placeholder="Search...">
+                <button><i class="icon-search"></i></button>
+            </div>
+
+            <!-- Icons -->
+            <div class="desktop-icons">
+
+                <a href="#"><i class="fa-solid fa-right-to-bracket"></i></a>
+                <a href="#"><i class="fa-regular fa-user"></i></a>
+                <a href="#"><i class="fa-regular fa-bell"></i></a>
+                <a href="#"><i class="fa-regular fa-heart"></i></a>
+                <a href="#"><i class="fa-solid fa-cart-shopping"></i></a>
+                <a href="#"><i class="fa-solid fa-store"></i></a>
+
+            </div>
+
+
+        </div>
+
+        <!-- NAVBAR -->
+        <nav class="navbar-desktop">
+            <ul>
+                <li><a href="#"><i class="icon-shop"></i> Shop</a></li>
+                <li><a href="#">Body Care</a></li>
+                <li><a href="#">Hair Care</a></li>
+                <li><a href="#">Skin Care</a></li>
+                <li><a href="#">Perfumes</a></li>
+            </ul>
+        </nav>
+
+    </div>
+
+
+
+    <!-- ===================== -->
+    <!--     MOBILE HEADER     -->
+    <!-- ===================== -->
+
+    <div class="header-mobile">
+
+        <!-- TOP ROW (Mobile) -->
+        <div class="header-mobile-top">
+            <div class="logo">
+                <img src="/static/images/logo.jpg" alt="Rola Logo">
+            </div>
+
+            <div class="mobile-icons">
+                <i class="icon-search"></i>
+                <i class="icon-bell"></i>
+            </div>
+        </div>
+
+    </div>
+
+
+</header>

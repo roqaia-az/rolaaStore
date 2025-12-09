@@ -6,3 +6,5 @@ def header(request):
 
 def footer(request):
     return render(request, "main/footer.html")
+
+
