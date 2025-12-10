@@ -62,12 +62,29 @@ header {
     padding: 8px 10px;
 }
 
+
 .search-bar button {
     border: none;
     background: none;
     font-size: 20px;
     cursor: pointer;
 }
+
+/* زر البحث للـ desktop */
+.desktop-search-btn {
+    background: #000; /* أسود زي الموبايل */
+    color: #070707;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.desktop-search-btn:hover {
+    opacity: 0.8;
+}
+
 
 
 /* Icons (Login – User – Bell – Heart – Cart) */
@@ -140,6 +157,41 @@ header {
     cursor: pointer;
 }
 
+.icon-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #333;
+}
+
+
+/* ========== MOBILE SEARCH BAR (SLIDE DOWN) ========== */
+.mobile-search-bar {
+    background: #fff;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    display: none; /* initially hidden */
+}
+
+.mobile-search-bar form {
+    display: flex;
+    gap: 8px;
+}
+
+.mobile-search-bar input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.mobile-search-bar button {
+    background: #000;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+}
 
 
 
