@@ -1,0 +1,157 @@
+/* =======================
+   MOBILE FOOTER
+======================= */
+.site-footer {
+    background: #000;
+    color: #fff;
+    padding: 25px 15px 120px;
+    font-family: sans-serif;
+}
+
+/* Logo */
+.footer-logo {
+    text-align: center;
+}
+.footer-logo h2 {
+    font-size: 32px;
+    margin-bottom: 0;
+}
+.footer-logo p {
+    margin: 0;
+    opacity: 0.8;
+}
+
+/* Columns */
+.footer-links {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+}
+.footer-links h4 {
+    font-size: 16px;
+}
+.footer-links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.footer-links li {
+    margin-bottom: 8px;
+}
+
+/* Divider */
+.divider {
+    border: none;
+    border-top: 1px solid #333;
+    margin: 20px 0;
+}
+
+/* Newsletter */
+.newsletter p {
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-align: center;
+}
+.newsletter-form {
+    display: flex;
+    gap: 5px;
+}
+.newsletter-form input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+}
+.newsletter-form button {
+    background: #3cb371;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #fff;
+}
+.newsletter-note {
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+/* Social */
+.footer-social h4 {
+    text-align: center;
+}
+.footer-social .icons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+.footer-social i {
+    font-size: 20px;
+}
+
+/* Language buttons */
+.footer-languages {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+.footer-languages button {
+    background: #222;
+    border: 1px solid #444;
+    padding: 5px 10px;
+    color: white;
+    border-radius: 6px;
+}
+
+/* Copy */
+.copy {
+    text-align: center;
+    opacity: 0.7;
+    margin-top: 15px;
+}
+
+/* =============================
+   MOBILE BOTTOM NAV
+============================= */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    z-index: 999;
+}
+
+.mobile-bottom-nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.mobile-bottom-nav i {
+    font-size: 20px;
+}
+
+/* Desktop: hide mobile footer/nav */
+@media (min-width: 768px) {
+    .footer-mobile,
+    .mobile-bottom-nav {
+        display: none;
+    }
+    .footer-desktop {
+        display: block;
+    }
+}
+
+/* Mobile: hide desktop footer */
+@media (max-width: 767px) {
+    .footer-desktop {
+        display: none;
+    }
+}

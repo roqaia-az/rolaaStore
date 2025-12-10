@@ -21,9 +21,15 @@
 
             <!-- Search Bar -->
             <div class="search-bar">
-                <input type="text" placeholder="Search...">
-                <button><i class="icon-search"></i></button>
+                <form action="/search/" method="GET" style="display: flex; width: 100%;">
+                    <input type="text" name="q" placeholder="Search..." required>
+                    <button type="submit" class="desktop-search-btn">
+                        <i class="fa-solid fa-search"></i>
+                    </button>
+                </form>
             </div>
+
+
 
             <!-- Icons -->
             <div class="desktop-icons">
@@ -67,13 +73,30 @@
                 <img src="/static/images/logo.jpg" alt="Rola Logo">
             </div>
 
+            <!-- Icons -->
             <div class="mobile-icons">
-                <i class="icon-search"></i>
-                <i class="icon-bell"></i>
+                    <!-- Search Icon -->
+                <button id="openSearch" class="icon-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+
+                <a href="#" class="icon-btn">
+                <i class="fa-regular fa-bell"></i>
+                </a>
             </div>
         </div>
 
+         <!-- SLIDE DOWN SEARCH BAR -->
+        <div class="mobile-search-bar" id="mobileSearchBar">
+            <form action="/search/" method="GET">
+                <input type="text" name="q" placeholder="Search for products..." required>
+                <button type="submit"><i class="fa-solid fa-search"></i></button>
+            </form>
+        </div>
+
+
     </div>
 
+    <script src="{% static 'main/js/header.js' %}"></script>
 
 </header>
