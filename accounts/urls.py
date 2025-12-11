@@ -9,5 +9,7 @@ urlpatterns = [
     path("reset-password/<uidb64>/<token>/", views.reset_password, name="reset_password"),
     path('password-changed/', views.password_changed, name='password_changed'),
     path('token-invalid/', views.token_invalid, name='token_invalid'),
+    path('profile/', views.profile, name='profile'),
+    path('logout/', views.logout_view, name='logout'),
     #path('', views.home, name='home'),
 ]
