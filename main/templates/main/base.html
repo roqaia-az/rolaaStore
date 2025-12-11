@@ -1,36 +1,32 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Rola Cosmetics{% endblock %}</title>
 
-    <!-- CSS -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="{% static 'main/css/base.css' %}">
+    <!-- Component CSS -->
+    <link rel="stylesheet" href="{% static 'main/css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/bottom_nav.css' %}">
+
+    <!-- Extra CSS for specific pages -->
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
 
-    <!-- Header -->
-    {% include "main/header.html" %}
+    <!-- Main Page Content -->
+    {% block content %}{% endblock %}
 
-    <!-- Main content -->
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
-
-    <!-- Footer -->
-    {% include "main/footer.html" %}
-
-
-    <!-- JS -->
-    <script src="{% static 'js/main.js' %}"></script>
-
+    <script src="{% static 'main/js/header.js' %}"></script>
+    <!-- Extra JS (optional) -->
+    {% block extra_js %}{% endblock %}
 </body>
+
 </html>
