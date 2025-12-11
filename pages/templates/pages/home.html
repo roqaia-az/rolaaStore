@@ -1,133 +1,153 @@
-{% extends "main/base.html" %}
-{% load static %}
+/* FAQ page styles - responsive for phone and laptop */
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'pages/css/home.css' %}">
-{% endblock %}
+/* Page layout */
+.page-faq {
+  padding: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #222;
+}
 
-{% block content %}
-{% include 'main/header.html' %}
+/* Top white rectangle (replaces header) */
+.fqa-top {
+  position: relative;
+  background: #fff;
+  border: 2px solid #ffd6e6; /* light pink border */
+  border-radius: 12px;
+  padding: 18px 48px;
+  margin: 8px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
 
-<main class="page-home">
+/* Back link positioned on the left */
+.fqa-top .back-link {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff3b7a;
+  text-decoration: none;
+}
 
-  <!-- Slider (7 صور) -->
-  <section class="slider" aria-label="Main slider">
-    <div class="slides">
-      <div class="slide" style="background-image:url('{% static 'images/cleanningBalm.jpg' %}');" aria-label="Slide 1"></div>
-      <div class="slide" style="background-image:url('{% static 'images/eyebrow.jpg' %}');" aria-label="Slide 2"></div>
-      <div class="slide" style="background-image:url('{% static 'images/creams.jpg' %}');" aria-label="Slide 3"></div>
-      <div class="slide" style="background-image:url('{% static 'images/Dry_oil_vanilla.jpg' %}');" aria-label="Slide 4"></div>
-      <div class="slide" style="background-image:url('{% static 'images/LipBalm2.jpg' %}');" aria-label="Slide 5"></div>
-      <div class="slide" style="background-image:url('{% static 'images/scrap2.jpg' %}');" aria-label="Slide 6"></div>
-      <div class="slide" style="background-image:url('{% static 'images/serum2.jpg' %}');" aria-label="Slide 7"></div>
-    </div>
-    <div class="slider-dots" aria-hidden="false"></div>
-  </section>
+/* Title centered and bold */
+.fqa-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 0.2px;
+}
 
-  <!-- Categories (12 دوائر) -->
-  <section class="categories-section">
-    <h2 class="section-title">Categories</h2>
-    <div class="categories-grid" role="list">
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/creams.jpg' %}');"></div><div class="cat-name">Face Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/Dry_oil_vanilla.jpg' %}');"></div><div class="cat-name">Body Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/cleanningBalm.jpg' %}');"></div><div class="cat-name">Hair Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/ShowerGels.jpg' %}');"></div><div class="cat-name">Perfumes</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/eyelashes.jpg' %}');"></div><div class="cat-name">Eyelashes</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/LipBalm.jpg' %}');"></div><div class="cat-name">Lips</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/men.jpg' %}');"></div><div class="cat-name">Men</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/serum2.jpg' %}');"></div><div class="cat-name">Treatments</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/gifts.jpg' %}');"></div><div class="cat-name">Gifts</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/HandGel.jpg' %}');"></div><div class="cat-name">Mini</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/NeilSerum.jpg' %}');"></div><div class="cat-name">Nails</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/pedicure.jpg' %}');"></div><div class="cat-name">Pedicure</div></div>
-    </div>
-  </section>
+/* FAQ list */
+.faq-list {
+  margin-top: 6px;
+}
 
-  <!-- Flash Sale -->
-  <section class="flash-sale">
-    <div class="fs-header">
-      <div class="fs-label">⚡ Flash Sale</div>
-      <div class="fs-countdown">Ends in <span id="flash-countdown">--:--:--</span></div>
-      <div class="fs-enddate" id="fs-enddate" data-end=""></div>
-    </div>
+/* Each item */
+.faq-item {
+  padding: 10px 4px;
+}
 
-    <div class="flash-cards" role="list">
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -25%</div>
-        <img src="{% static 'images/BodyLotion.jpg' %}" alt="Body Lotion">
-        <div class="card-footer"><div class="price">152.5 EGP</div></div>
-      </div>
+/* Question button */
+.question {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  justify-content: space-between;
+  color: #111;
+  outline: none;
+}
 
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -16.7%</div>
-        <img src="{% static 'images/FootSpry.jpg' %}" alt="Foot Spray">
-        <div class="card-footer"><div class="price">120 EGP</div></div>
-      </div>
+/* Question text flexible */
+.q-text {
+  flex: 1 1 auto;
+  font-weight: 600;
+  line-height: 1.3;
+}
 
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -30%</div>
-        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
-        <div class="card-footer"><div class="price">90 EGP</div></div>
-      </div>
-    </div>
-  </section>
+/* Arrow on the right */
+.q-arrow {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  transition: transform 220ms ease;
+  color: #666;
+  font-size: 18px;
+}
 
-  <!-- For you -->
-  <section class="for-you">
-    <h2 class="section-title">For You</h2>
-    <div class="products-grid">
-      <article class="product-card">
-        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
-        <div class="prod-info">
-          <div class="prod-name">Cleaning Balm</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+/* Divider between items */
+.divider {
+  height: 1px;
+  background: #ececec;
+  margin: 4px 0;
+}
 
-      <article class="product-card">
-        <img src="{% static 'images/eyelashes.jpg' %}" alt="Eyelashes">
-        <div class="prod-info">
-          <div class="prod-name">Eyelashes</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+/* Answer hidden/collapsible area */
+.answer {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 280ms ease, padding 220ms ease;
+  padding: 0 10px;
+  color: #333;
+}
 
-      <article class="product-card">
-        <img src="{% static 'images/FeminineWash.jpg' %}" alt="FeminineWash">
-        <div class="prod-info">
-          <div class="prod-name">Feminine Wash</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+/* When expanded (managed by JS via aria-expanded on the button) */
+.question[aria-expanded="true"] + .answer {
+  /* big max-height to allow content; will animate */
+  max-height: 1000px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
 
-      <article class="product-card">
-        <img src="{% static 'images/scrap.jpg' %}" alt="Scrub">
-        <div class="prod-info">
-          <div class="prod-name">Korean Scrub</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+/* Rotate arrow when open */
+.question[aria-expanded="true"] .q-arrow {
+  transform: rotate(180deg);
+  color: #ff3b7a;
+}
 
-</main>
+/* Small screens adjustments */
+@media (max-width: 640px) {
+  .fqa-top {
+    padding: 12px 44px;
+    border-radius: 10px;
+  }
+  .fqa-title {
+    font-size: 18px;
+  }
+  .question {
+    font-size: 15px;
+    padding: 10px 6px;
+  }
+  .q-arrow {
+    font-size: 16px;
+  }
+}
 
-{% include 'main/footer.html' %}
-{% include 'main/bottom_nav.html' %}
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'pages/js/home.js' %}"></script>
-{% endblock %}
+/* Larger screens */
+@media (min-width: 1024px) {
+  .page-faq {
+    padding: 24px;
+  }
+  .fqa-title {
+    font-size: 22px;
+  }
+  .question {
+    font-size: 17px;
+  }
+}
