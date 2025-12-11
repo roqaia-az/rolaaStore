@@ -1,6 +1,10 @@
 {% extends "../main/base.html" %}
 
+
 {% block content %}
-<h1>Welcome Rola</h1>
-<p>This is your home page.</p>
+    {% include 'main/header.html' %}
+    <h1>Welcome Rola</h1>
+    <p>This is your home page.</p>
+    {% include 'main/footer.html' %}
+    {% include 'main/bottom_nav.html' %}
 {% endblock %}
