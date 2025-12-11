@@ -27,12 +27,14 @@
 
             <!-- Icons -->
             <div class="desktop-icons">
-                <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                {% endif %}
                 <a href="#"><i class="fa-regular fa-user"></i></a>
                 <a href="#"><i class="fa-regular fa-bell"></i></a>
                 <a href="#"><i class="fa-regular fa-heart"></i></a>
                 <a href="#"><i class="fa-solid fa-cart-shopping"></i></a>
-                <a href="#"><i class="fa-solid fa-store"></i></a>
+                <!--<a href="{% url 'home' %}"><i class="fa-solid fa-store"></i></a>--><!-- home icon-->
             </div>
 
         </div>
@@ -40,7 +42,7 @@
         <!-- NAVBAR -->
         <nav class="navbar-desktop">
             <ul>
-                <li><a href="#"><i class="icon-shop"></i> Shop</a></li>
+                <li><a href="{% url 'home' %}"><i class="icon-shop"></i> Shop</a></li>
                 <li><a href="#">Body Care</a></li>
                 <li><a href="#">Hair Care</a></li>
                 <li><a href="#">Skin Care</a></li>
@@ -72,6 +74,9 @@
                 <a href="#" class="icon-btn">
                 <i class="fa-regular fa-bell"></i>
                 </a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                {% endif %}
             </div>
         </div>
 
@@ -82,6 +87,9 @@
                 <button type="submit"><i class="fa-solid fa-search"></i></button>
             </form>
         </div>
+
+        
+
 
     </div>
 
