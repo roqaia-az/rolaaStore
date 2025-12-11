@@ -24,7 +24,12 @@ def about_us(request):
     return render(request, "pages/about_us.html")
 
 ############################################################
+
+def FAQ(request):
+    return render(request, "pages/FAQ.html")
+
 def customer_service(request):
     return render(request, "pages/customer_service.html")
+
 
 ############################################################
