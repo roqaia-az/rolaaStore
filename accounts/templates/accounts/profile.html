@@ -1,0 +1,86 @@
+{% extends "../main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include 'main/header.html' %}
+
+        <div class="profile-page">
+
+            <!-- ===== USER HEADER ===== -->
+            <div class="profile-header">
+
+                <!-- Avatar -->
+                <div class="profile-img">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+
+
+                <!-- USER INFO -->
+                <div class="user-info">
+
+                    {% if user.is_authenticated %}
+                        <h3>{{ user.full_name }}</h3>
+                        <p>{{ user.email }}</p>
+                    {% else %}
+                        <h3>Name</h3>
+                        <p>Email@gmail.com</p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Points -->
+                <div class="points-box">
+                    <span>Your points</span>
+                    <strong>
+                        {% if user.is_authenticated %}
+                            {{ user.points_balance }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </strong>
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+
+            </div>
+
+
+
+            <!-- ===== MENU (LINKS) ===== -->
+            <div class="profile-menu">
+
+                <a href="#">Orders</a>
+                <a href="#">Favorite</a>
+                <a href="#">Cart</a>
+                <a href="#">Language</a>
+
+                {% if user.is_authenticated %}
+                    <a href="#">Change password</a>
+                {% endif %}
+
+                <a href="#">About</a>
+                <a href="#">Messages</a>
+                <a href="#">Customer Service</a>
+                <a href="#">Shipping</a>
+
+                <!-- LOGIN or LOGOUT -->
+                {% if user.is_authenticated %}
+                    <a href="#" class="logout-btn">Log out</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="login-btn">Log in / Sign up</a>
+                {% endif %}
+            </div>
+
+        </div>
+
+    {% include 'main/footer.html' %}
+    {% include 'main/bottom_nav.html' %}
+{% endblock %}
+
+<!-- Extra JS (optional) -->
+    {% block extra_js %}
+        <script src="{% static 'js/profile.js' %}" defer></script>
+    {% endblock %}

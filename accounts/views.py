@@ -12,6 +12,8 @@ from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from django.urls import reverse
+from django.contrib.auth import logout
+
 
 #from django.contrib.auth.hashers import check_password
 
@@ -151,3 +153,15 @@ def password_changed(request):
 def token_invalid(request):
     return render(request, "accounts/token_invalid.html")
 
+########################
+# Profile
+########################
+def profile(request):
+    return render(request, 'accounts/profile.html')
+
+########################
+# log out
+########################
+def logout_view(request):
+    logout(request)
+    return redirect('home')
