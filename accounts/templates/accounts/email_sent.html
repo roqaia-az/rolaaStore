@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Sent — Rola</title>
+
+    <link rel="stylesheet" href="{% static 'css/email_sent.css' %}">
+    <script defer src="{% static 'js/email_sent.js' %}"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <main class="page-wrap">
+
+        <div class="box">
+
+            <img src="{% static 'images/logo.jpg' %}" class="logo" alt="logo">
+
+            <a href="{% url 'login' %}" class="back-btn">«</a>
+
+            <h1 class="title">New password</h1>
+
+            <p class="msg">
+                "The link has been sent to your <br>
+                email and is valid for 15 minutes. <br>
+                You can now use it to log in and <br>
+                change your password."
+            </p>
+
+            <button class="next-btn" onclick="goLogin()"><!--gologin in js, instead of gologin we can use url from here 
+                                                          no need for js, but i used js in case we use a button that 
+                                                          direct users to their email_I think that will require js_-->
+                <span>Next</span>
+                <span class="arrow">→</span>
+            </button>
+
+        </div>
+    </main>
+
+</body>
+</html>

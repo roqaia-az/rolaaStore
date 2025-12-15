@@ -1,0 +1,40 @@
+{% extends "../main/base.html" %}
+{% load static %}
+
+{% block title %}Customer Service{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/customer_service.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-desktop-header">
+{% include 'main/header.html' %}
+</div>
+
+<!-- PAGE HEADER (appears on all screens) -->
+<div class="page-header">
+    <a href="javascript:history.back()" class="back-btn">←</a>
+    <span>Customer service</span>
+</div>
+
+<div class="customer-container">
+
+    <a href="{% url 'FAQ' %}" class="service-item">
+        <span>FAQ</span>
+        <i class="fa-solid fa-chevron-right"></i>
+    </a>
+
+    <a href="#" class="service-item">
+        <span>Shipping</span>
+        <i class="fa-solid fa-chevron-right"></i>
+    </a>
+
+</div>
+
+<div class="site-desktop-footer">
+{% include 'main/footer.html' %}
+</div>
+{% include 'main/bottom_nav.html' %}
+
+{% endblock %}

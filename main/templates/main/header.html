@@ -1,0 +1,96 @@
+{% load static %}
+
+<header>
+    <!-- ===================== -->
+    <!--     DESKTOP HEADER    -->
+    <!-- ===================== -->
+
+    <div class="header-desktop">
+
+        <!-- TOP ROW -->
+        <div class="header-desktop-top">
+
+            <!-- Logo -->
+            <div class="logo">
+                <img src="/static/images/logo.jpg" alt="Rola Logo">
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <form action="/search/" method="GET" style="display: flex; width: 100%;">
+                    <input type="text" name="q" placeholder="Search..." required>
+                    <button type="submit" class="desktop-search-btn">
+                        <i class="fa-solid fa-search"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Icons -->
+            <div class="desktop-icons">
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                {% endif %}
+                <a href="{% url 'profile' %}"><i class="fa-regular fa-user"></i></a>
+                <a href="#"><i class="fa-regular fa-bell"></i></a>
+                <a href="#"><i class="fa-regular fa-heart"></i></a>
+                <a href="#"><i class="fa-solid fa-cart-shopping"></i></a>
+                <!--<a href="{% url 'home' %}"><i class="fa-solid fa-store"></i></a>--><!-- home icon-->
+            </div>
+
+        </div>
+
+        <!-- NAVBAR -->
+        <nav class="navbar-desktop">
+            <ul>
+                <li><a href="{% url 'home' %}"><i class="icon-shop"></i> Shop</a></li>
+                <li><a href="#">Body Care</a></li>
+                <li><a href="#">Hair Care</a></li>
+                <li><a href="#">Skin Care</a></li>
+                <li><a href="#">Perfumes</a></li>
+            </ul>
+        </nav>
+
+    </div>
+
+    <!-- ===================== -->
+    <!--     MOBILE HEADER     -->
+    <!-- ===================== -->
+
+    <div class="header-mobile">
+
+        <!-- TOP ROW (Mobile) -->
+        <div class="header-mobile-top">
+
+            <div class="logo">
+                <img src="/static/images/logo.jpg" alt="Rola Logo">
+            </div>
+
+            <!-- Icons -->
+            <div class="mobile-icons">
+                    <!-- Search Icon -->
+                <button id="openSearch" class="icon-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <a href="#" class="icon-btn">
+                <i class="fa-regular fa-bell"></i>
+                </a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                {% endif %}
+            </div>
+        </div>
+
+         <!-- SLIDE DOWN SEARCH BAR -->
+        <div class="mobile-search-bar" id="mobileSearchBar">
+            <form action="/search/" method="GET">
+                <input type="text" name="q" placeholder="Search for products..." required>
+                <button type="submit"><i class="fa-solid fa-search"></i></button>
+            </form>
+        </div>
+
+        
+
+
+    </div>
+
+</header>

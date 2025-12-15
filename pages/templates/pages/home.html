@@ -1,0 +1,133 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'pages/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include 'main/header.html' %}
+
+<main class="page-home">
+
+  <!-- Slider (7 صور) -->
+  <section class="slider" aria-label="Main slider">
+    <div class="slides">
+      <div class="slide" style="background-image:url('{% static 'images/cleanningBalm.jpg' %}');" aria-label="Slide 1"></div>
+      <div class="slide" style="background-image:url('{% static 'images/eyebrow.jpg' %}');" aria-label="Slide 2"></div>
+      <div class="slide" style="background-image:url('{% static 'images/creams.jpg' %}');" aria-label="Slide 3"></div>
+      <div class="slide" style="background-image:url('{% static 'images/Dry_oil_vanilla.jpg' %}');" aria-label="Slide 4"></div>
+      <div class="slide" style="background-image:url('{% static 'images/LipBalm2.jpg' %}');" aria-label="Slide 5"></div>
+      <div class="slide" style="background-image:url('{% static 'images/scrap2.jpg' %}');" aria-label="Slide 6"></div>
+      <div class="slide" style="background-image:url('{% static 'images/serum2.jpg' %}');" aria-label="Slide 7"></div>
+    </div>
+    <div class="slider-dots" aria-hidden="false"></div>
+  </section>
+
+  <!-- Categories (12 دوائر) -->
+  <section class="categories-section">
+    <h2 class="section-title">Categories</h2>
+    <div class="categories-grid" role="list">
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/creams.jpg' %}');"></div><div class="cat-name">Face Care</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/Dry_oil_vanilla.jpg' %}');"></div><div class="cat-name">Body Care</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/cleanningBalm.jpg' %}');"></div><div class="cat-name">Hair Care</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/ShowerGels.jpg' %}');"></div><div class="cat-name">Perfumes</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/eyelashes.jpg' %}');"></div><div class="cat-name">Eyelashes</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/LipBalm.jpg' %}');"></div><div class="cat-name">Lips</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/men.jpg' %}');"></div><div class="cat-name">Men</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/serum2.jpg' %}');"></div><div class="cat-name">Treatments</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/gifts.jpg' %}');"></div><div class="cat-name">Gifts</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/HandGel.jpg' %}');"></div><div class="cat-name">Mini</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/NeilSerum.jpg' %}');"></div><div class="cat-name">Nails</div></div>
+      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/pedicure.jpg' %}');"></div><div class="cat-name">Pedicure</div></div>
+    </div>
+  </section>
+
+  <!-- Flash Sale -->
+  <section class="flash-sale">
+    <div class="fs-header">
+      <div class="fs-label">⚡ Flash Sale</div>
+      <div class="fs-countdown">Ends in <span id="flash-countdown">--:--:--</span></div>
+      <div class="fs-enddate" id="fs-enddate" data-end=""></div>
+    </div>
+
+    <div class="flash-cards" role="list">
+      <div class="card" role="listitem">
+        <div class="badge">⚡ -25%</div>
+        <img src="{% static 'images/BodyLotion.jpg' %}" alt="Body Lotion">
+        <div class="card-footer"><div class="price">152.5 EGP</div></div>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="badge">⚡ -16.7%</div>
+        <img src="{% static 'images/FootSpry.jpg' %}" alt="Foot Spray">
+        <div class="card-footer"><div class="price">120 EGP</div></div>
+      </div>
+
+      <div class="card" role="listitem">
+        <div class="badge">⚡ -30%</div>
+        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
+        <div class="card-footer"><div class="price">90 EGP</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- For you -->
+  <section class="for-you">
+    <h2 class="section-title">For You</h2>
+    <div class="products-grid">
+      <article class="product-card">
+        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
+        <div class="prod-info">
+          <div class="prod-name">Cleaning Balm</div>
+          <div class="prod-actions">
+            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
+            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img src="{% static 'images/eyelashes.jpg' %}" alt="Eyelashes">
+        <div class="prod-info">
+          <div class="prod-name">Eyelashes</div>
+          <div class="prod-actions">
+            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
+            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img src="{% static 'images/FeminineWash.jpg' %}" alt="FeminineWash">
+        <div class="prod-info">
+          <div class="prod-name">Feminine Wash</div>
+          <div class="prod-actions">
+            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
+            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img src="{% static 'images/scrap.jpg' %}" alt="Scrub">
+        <div class="prod-info">
+          <div class="prod-name">Korean Scrub</div>
+          <div class="prod-actions">
+            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
+            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+{% include 'main/footer.html' %}
+{% include 'main/bottom_nav.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'pages/js/home.js' %}"></script>
+{% endblock %}
