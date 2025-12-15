@@ -2,8 +2,8 @@
 
 .page-faq {
   padding: 16px;
-  max-width: 980px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
   box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
   color: #222;
@@ -169,3 +169,23 @@
   .page-header span { font-size: 22px; }
   .question { font-size: 17px; }
 }
+
+/* ---------------------------------------------------------- */
+
+
+/* Hide desktop header/footer on mobiles */
+@media (max-width: 768px) {
+    .site-desktop-header,
+    .site-desktop-footer {
+        display: none !important;
+    }
+}
+
+/* Show bottom nav only on mobile */
+@media (min-width: 769px) {
+    .bottom-nav {
+        display: none !important;
+    }
+}
+
+

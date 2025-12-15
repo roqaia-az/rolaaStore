@@ -7,6 +7,10 @@
 
 {% block content %}
 
+<div class="site-desktop-header">
+{% include 'main/header.html' %}
+</div>
+
 <main class="page-faq">
 
   <!-- Top white rectangle with pink border + back arrow -->
@@ -133,8 +137,11 @@
 
   </section>
 
-  {% include 'main/footer.html' %}
-  {% include 'main/bottom_nav.html' %}
+  
+<div class="site-desktop-footer">
+{% include 'main/footer.html' %}
+</div>
+{% include 'main/bottom_nav.html' %}
 
 </main>
 
