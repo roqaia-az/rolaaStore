@@ -3,31 +3,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Link expired</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link expired — Rola</title>
+
     <link rel="stylesheet" href="{% static 'css/token_invalid.css' %}">
+    <script defer src="{% static 'js/email_sent.js' %}"></script>  <!-- لو حابة تعيدي استخدام goLogin مثلاً -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
+
 <body>
+    <main class="page-wrap">
 
-<div class="container">
+        <div class="box">
 
-    <div class="top-bar">
-        <a href="{% url 'login' %}" class="back-arrow">«</a>
-        <h2>New password</h2>
-    </div>
+            <img src="{% static 'images/logo.jpg' %}" class="logo" alt="logo">
 
-    <div class="message-box">
-        <p class="msg">
-            The reset link is invalid or has expired.
-            <br>
-            Please request a new password reset.
-        </p>
-    </div>
+            <a href="{% url 'login' %}" class="back-btn">«</a>
 
-    <a href="{% url 'forget_password' %}" class="btn">
-        Reset again →
-    </a>
+            <h1 class="title">New password</h1>
 
-</div>
+            <p class="msg">
+                The reset link is invalid or has expired. <br>
+                Please request a new password reset.
+            </p>
+
+            <div class="next-btn-wrap">
+                <a href="{% url 'forget_password' %}">
+                    <button class="next-btn">
+                        <span>Reset again</span>
+                        <span class="arrow">→</span>
+                    </button>
+                </a>
+            </div>
+
+        </div>
+    </main>
 
 </body>
 </html>

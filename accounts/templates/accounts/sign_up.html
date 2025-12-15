@@ -4,56 +4,91 @@
 <head>
     <meta charset="UTF-8">
     <title>Sign Up</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet"  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <link rel="stylesheet" href="{% static 'css/sign_up.css' %}">
 </head>
 
 <body>
+    <main class="page-wrap">
+        <div class="login-box">
 
-<div class="container">
+            <img src="{% static 'images/logo.jpg' %}" class="logo">
 
-    <img src="{% static 'images/logo.jpg' %}" class="logo">
+            <a class="back-btn" href="javascript:history.back()">«</a>
 
-    <h2 class="title">Create account</h2>
+            <h1 class="title">Create account</h1>
 
-    <!-- FORM -->
-    <form method="POST" action="">
-        {% csrf_token %}
+            <form method="POST" action="">
+                {% csrf_token %}
 
-        <div class="input-field">
-            <input type="text" name="name" placeholder="your name" required>
-            <span class="icon">👤</span>
+                <!-- NAME -->
+                <label class="field">
+                    <input type="text" name="name" required placeholder=" " autocomplete="off">
+                    <span class="label-text">your name</span>
+                    <span class="icon"><i class="fa-regular fa-user"></i></span>
+                </label>
+
+                <!-- EMAIL -->
+                <label class="field">
+                    <input type="email" name="email" required placeholder=" " autocomplete="off">
+                    <span class="label-text">email</span>
+                    <span class="icon"><i class="fa-regular fa-envelope"></i></span>
+                </label>
+
+                <!-- PASSWORD -->
+                <label class="field">
+                    <input id="passwordInput" type="password" name="password" required placeholder=" " autocomplete="new-password">
+                    <span class="label-text">password</span>
+                    <span class="icon toggle" onclick="togglePassword()">
+                        <i id="eye-open" class="fa-solid fa-eye" style="display:none;"></i>
+                        <i id="eye-closed" class="fa-solid fa-eye-slash"></i>
+                    </span>
+                </label>
+
+                {% if messages %}
+                    <div class="error-box">
+                        {% for msg in messages %}
+                            <p class="error">{{ msg }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="login-btn-wrap">
+                    <button type="submit" class="login-btn">
+                        <span>Sign up</span>
+                        <span class="arrow">→</span>
+                    </button>
+                </div>
+
+                <p class="signup-text">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Log in</a>
+                </p>
+
+            </form>
         </div>
+    </main>
 
-        <div class="input-field">
-            <input type="email" name="email" placeholder="email" required>
-            <span class="icon">✉️</span>
-        </div>
-        
-        {% if messages %}
-            <div class="error-box">
-                {% for msg in messages %}
-                    <p class="error">{{ msg }}</p>
-                {% endfor %}
-            </div>
-        {% endif %}
+    <script>
+        function togglePassword(){
+            let input = document.getElementById("passwordInput");
+            let open = document.getElementById("eye-open");
+            let closed = document.getElementById("eye-closed");
 
-        <div class="input-field">
-            <input type="password" name="password" placeholder="password" required>
-            <span class="icon">👁️</span>
-        </div>
-
-        <button type="submit" class="btn">Sign up →</button>
-
-        <p class="bottom-text">
-            Already have account?
-            <a href="{% url 'login' %}">Log in</a>
-        </p>
-        
-
-
-    </form>
-
-</div>
+            if(input.type === "password"){
+                input.type = "text";
+                open.style.display = "";
+                closed.style.display = "none";
+            } else {
+                input.type = "password";
+                open.style.display = "none";
+                closed.style.display = "";
+            }
+        }
+    </script>
 
 </body>
 </html>

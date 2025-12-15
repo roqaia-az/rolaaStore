@@ -4,7 +4,7 @@
     --text: #222;
     --muted: #777;
     --accent: #d77a92;
-    --maxw: 420px;
+    --maxw: 720px;
 }
 
 *{box-sizing:border-box}
@@ -13,21 +13,23 @@ body{
     font-family: 'Poppins', Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
+    overflow: hidden;
+    margin-top: 50px;
 }
 
 .page-wrap{
     max-width: var(--maxw);
-    margin: 30px auto;
-    padding: 20px 20px 60px 20px;
+    margin: 0px auto;
+    padding: 20px 20px 40px 20px;
     position: relative;
-    min-height: calc(100vh - 40px);
-    
+    min-height:100vh ;
+    overflow: hidden;
 }
 
 /* logo */
 .logo{
-    width: 160px;            /* حجم مناسب */
-    height: 160px;
+    width: 120px;            /* حجم مناسب */
+    height: 120px;
     object-fit: cover;
     border-radius: 50%;
     display: block;
@@ -50,14 +52,14 @@ body{
 /* title */
 .title{
     text-align: center;
-    font-size: 36px;
+    font-size: 30px;
     margin: 16px 0 28px 0;
     font-weight: 600;
     letter-spacing: 0.5px;
 }
 
 /* fields */
-.login-form{ width:100%; }
+.login-form{ width:100%; text-align: right;}
 
 /* custom floating label with underline */
 .field{
@@ -107,17 +109,17 @@ body{
 
 /* icon on right */
 .icon{
-    position: absolute;
-    right: 6px;
-    top: 10px;
-    font-size: 18px;
+    position: absolute ;
+    right: 22px;
+    top: 18px;
+    font-size: 16px;
     color: var(--muted);
 }
 
 /* forget */
 .forget-row{
     text-align: right;
-    margin-top: -6px;
+    margin-top: 6px;
     margin-bottom: 18px;
 }
 .forget-row a{
@@ -127,31 +129,48 @@ body{
 }
 
 /* login button */
+.login-btn-wrap{
+    display: flex;
+    justify-content: center; 
+}
+
 .login-btn{
-    display: inline-flex;
     align-items: center;
-    justify-content: flex-end; /* arrow on right */
     gap: 8px;
-    padding: 6px 12px;
-    margin: 0 auto 0 auto;
+    padding: 8px 16px;
+    margin:0;
     background: none;
+    border-radius: 999px;
     border: none;
     cursor: pointer;
     font-size: 22px;
     font-weight: 500;
     color: var(--text);
-    margin-left: auto;
-    float: right;
+    float: none;
+    text-align: center;
 }
 
 .login-btn .arrow{
     font-size: 22px;
 }
 
+.login-btn:hover{
+    background: #ffffff;  /* نفس لون البوكس */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+.login-btn:active,
+.login-btn:focus{
+    background: #ffffff;  /* يظل نفس اللون */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    outline: none;        /* تشيل البوردر الأزرق الافتراضي */
+    transform: scale(0.98);
+}
+
 /* signup */
 .signup-text{
     text-align:center;
-    margin-top: 100px;
+    margin-top: 80px;
     color: #444;
     font-size: 14px;
 }
@@ -183,6 +202,23 @@ body{
         box-shadow: none;
         padding: 0;
     }
+
+    .login-btn:hover{
+        background: var(--bg);
+    }
+    
+    .login-btn:active,
+    .login-btn:focus{
+        background: var(--bg);
+    }
 }
+
+
+/* إخفاء أيقونة إظهار الباسورد الافتراضية في الحقول */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear{
+    display: none;
+}
+
 
 
