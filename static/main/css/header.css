@@ -206,6 +206,10 @@ header {
     .header-mobile {
         display: block;
     }
+
+    .navbar-desktop {
+        display: none !important;
+    }
 }
 /* وعند الشاشات الكبيرة (افتراضيًا) */
 @media (min-width: 769px) {
