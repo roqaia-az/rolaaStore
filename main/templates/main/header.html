@@ -1,10 +1,9 @@
 {% load static %}
 
-<header>
     <!-- ===================== -->
     <!--     DESKTOP HEADER    -->
     <!-- ===================== -->
-
+<header>
     <div class="header-desktop">
 
         <!-- TOP ROW -->
@@ -28,7 +27,9 @@
             <!-- Icons -->
             <div class="desktop-icons">
                 {% if not user.is_authenticated %}
-                    <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
+                    <a href="{% url 'login' %}">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                    </a>
                 {% endif %}
                 <a href="{% url 'profile' %}"><i class="fa-regular fa-user"></i></a>
                 <a href="#"><i class="fa-regular fa-bell"></i></a>
@@ -38,17 +39,6 @@
             </div>
 
         </div>
-
-        <!-- NAVBAR -->
-        <nav class="navbar-desktop">
-            <ul>
-                <li><a href="{% url 'home' %}"><i class="icon-shop"></i> Shop</a></li>
-                <li><a href="#">Body Care</a></li>
-                <li><a href="#">Hair Care</a></li>
-                <li><a href="#">Skin Care</a></li>
-                <li><a href="#">Perfumes</a></li>
-            </ul>
-        </nav>
 
     </div>
 
@@ -71,9 +61,11 @@
                 <button id="openSearch" class="icon-btn">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
+
                 <a href="#" class="icon-btn">
-                <i class="fa-regular fa-bell"></i>
+                    <i class="fa-regular fa-bell"></i>
                 </a>
+
                 {% if not user.is_authenticated %}
                     <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
                 {% endif %}
