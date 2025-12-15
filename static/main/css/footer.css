@@ -1,240 +1,344 @@
 /* =======================
-   MOBILE FOOTER
+   الأساس العام للفوتر
 ======================= */
 .site-footer {
-    background: #000;
+    background: #323232;
     color: #fff;
-    padding: 25px 15px 120px;
+    padding: 25px 15px 10px;
     font-family: sans-serif;
 }
 
-/* Logo */
-.footer-logo {
-    text-align: center;
-}
-.footer-logo h2 {
-    font-size: 32px;
-    margin-bottom: 0;
-}
-.footer-logo p {
-    margin: 0;
-    opacity: 0.8;
-}
-
-/* Columns */
-.footer-links {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 25px;
-}
-.footer-links h4 {
-    font-size: 16px;
-}
-.footer-links ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.footer-links li {
-    margin-bottom: 8px;
-}
-
-/* Divider */
-.divider {
-    border: none;
-    border-top: 1px solid #333;
-    margin: 20px 0;
-}
-
-/* Newsletter */
-.newsletter p {
-    margin-bottom: 10px;
-    font-size: 14px;
-    text-align: center;
-}
-.newsletter-form {
-    display: flex;
-    gap: 5px;
-}
-.newsletter-form input {
-    flex: 1;
-    padding: 8px;
-    border-radius: 6px;
-    border: none;
-}
-.newsletter-form button {
-    background: #3cb371;
-    border: none;
-    padding: 8px 12px;
-    border-radius: 6px;
+.site-footer a {
     color: #fff;
+    text-decoration: none;
 }
-.newsletter-note {
-    font-size: 10px;
-    opacity: 0.7;
-}
-
-/* Social */
-.footer-social h4 {
-    text-align: center;
-}
-.footer-social .icons {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 10px;
-}
-.footer-social i {
-    font-size: 20px;
+.site-footer a:hover {
+    text-decoration: underline;
 }
 
-/* Language buttons */
-.footer-languages {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
+/* افتراضياً نعرض الموبايل */
+.footer-mobile {
+    display: block;
+    padding-bottom: 70px;
 }
-.footer-languages button {
-    background: #222;
-    border: 1px solid #444;
-    padding: 5px 10px;
-    color: white;
-    border-radius: 6px;
-}
-
-/* Copy */
-.copy {
-    text-align: center;
-    opacity: 0.7;
-    margin-top: 15px;
-}
-
-
-
-/* ==============================
-   DESKTOP FOOTER
-=============================== */
 .footer-desktop {
-    background: #000;
-    color: #fff;
-    padding: 50px 30px;
-    font-family: sans-serif;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 30px;
-    text-align: left;
+    display: none;
 }
 
-.footer-logo {
-    grid-column: span 4;
-    text-align: center;
-}
+/* =======================
+   موبايل: حتى 600px
+======================= */
+@media (max-width: 600px) {
+ 
+    body{
+        padding-bottom: 90px !important;
+    }
 
-.footer-logo h2 {
-    font-size: 36px;
-}
+    .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+    }
 
-.footer-links {
-    grid-column: span 3;
-    display: flex;
-    justify-content: space-between;
-}
+    footer.site-footer{
+        margin-bottom: 500px !important;
+        position: relative;
+        z-index: 20;
+     }
 
-.footer-links .col h4 {
-    font-size: 18px;
-    margin-bottom: 10px;
-}
+    /* اللوجو */
+    .footer-mobile .footer-logo {
+        text-align: center;
+    }
+    .footer-mobile .footer-logo h2 {
+        font-size: 32px;
+        margin-bottom: 0;
+    }
+    .footer-mobile .footer-logo p {
+        margin: 0;
+        opacity: 0.8;
+        letter-spacing: 3px;
+        font-size: 12px;
+    }
 
-.footer-links ul {
-    list-style: none;
-    padding: 0;
-}
+    /* Links + Customer Service */
+    .footer-mobile .footer-links {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 25px;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .footer-mobile .footer-links .col h4 {
+        font-size: 17px;
+        margin-bottom: 8px;
+    }
+    .footer-mobile .footer-links ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .footer-mobile .footer-links li {
+        margin-bottom: 8px;
+        font-size: 14px;
+        position: relative;
+        padding-left: 14px;
+    }
+    .footer-mobile .footer-links li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-size: 16px;
+    }
 
-.footer-links li {
-    margin-bottom: 8px;
-}
+    /* الفاصل */
+    .footer-mobile .divider {
+        border: none;
+        border-top: 1px solid #323232;
+        margin: 20px 0;
+    }
 
-.newsletter-form {
-    display: flex;
-    gap: 10px;
-}
+    /* النيوزليتر */
+    .footer-mobile .newsletter p {
+        margin-bottom: 10px;
+        font-size: 14px;
+        text-align: center;
+    }
+    .footer-mobile .newsletter-form {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+    .footer-mobile .newsletter-form input {
+        flex: 1;
+        padding: 8px;
+        border-radius: 6px;
+        border: none;
+        font-size: 13px;
+    }
+    .footer-mobile .newsletter-form button {
+        background: #3cb371;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .footer-mobile .newsletter-note {
+        display: block;
+        font-size: 10px;
+        opacity: 0.7;
+        line-height: 1.4;
+    }
 
-.newsletter-form input {
-    padding: 10px;
-    border-radius: 8px;
-    border: none;
-}
+    /* Contact Us */
+    .footer-mobile .footer-social h4 {
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 8px;
+    }
+    .footer-mobile .footer-social .icons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    .footer-mobile .footer-social i {
+        font-size: 20px;
+    }
 
-.newsletter-form button {
-    background: #3cb371;
-    padding: 10px 15px;
-    border-radius: 8px;
-    color: #fff;
-    border: none;
-}
+    /* أزرار اللغة */
+    .footer-mobile .footer-languages {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .footer-mobile .footer-languages button {
+        background: #323232;
+        border: 1px solid #444;
+        padding: 5px 12px;
+        color: #fff;
+        border-radius: 6px;
+        font-size: 12px;
+    }
 
-.footer-social .icons a {
-    font-size: 24px;
-    margin: 0 10px;
+    /* الحقوق */
+    .footer-mobile .copy {
+        text-align: center;
+        opacity: 0.7;
+        margin-top: 15px;
+        font-size: 11px;
+    }
 }
+/* =======================
+   لابتوب: من 1024px وفوق
+======================= */
+@media (min-width: 1024px) {
 
-.footer-languages {
-    grid-column: span 4;
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-}
-
-.footer-languages button {
-    background: #222;
-    padding: 8px 15px;
-    color: white;
-    border: none;
-    border-radius: 6px;
-}
-
-.copy {
-    grid-column: span 4;
-    text-align: center;
-    opacity: 0.7;
-    margin-top: 20px;
-}
-
-.divider {
-    border: none;
-    border-top: 1px solid #333;
-    margin: 30px 0;
-}
-
-/* Show footer-desktop on screens larger than 768px */
-@media (min-width: 768px) {
     .footer-mobile {
         display: none;
     }
+
     .footer-desktop {
         display: block;
+        background: #323232;
+        color: #fff;
+        padding: 15px 80px 40px;
+        font-family: sans-serif;
     }
-}
 
-
-
-
-
-
-/* Desktop: hide mobile footer/nav */
-@media (min-width: 768px) {
-    .footer-mobile,
-    .mobile-bottom-nav {
-        display: none;
+    /* اللوجو في الأعلى بالمنتصف */
+    .footer-desktop .footer-logo {
+        text-align: center;
+        margin-bottom: 30px;
     }
-    .footer-desktop {
+    .footer-desktop .footer-logo h2 {
+        font-size: 34px;
+        margin-bottom: 0;
+    }
+    .footer-desktop .footer-logo p {
+        margin: 0;
+        opacity: 0.8;
+        letter-spacing: 4px;
+        font-size: 12px;
+    }
+
+    /* الصف الرئيسي: أعمدة يسار + خط + نيوزليتر يمين */
+    .footer-desktop .footer-main {
+        display: grid;
+        grid-template-columns: 1fr 1px 1fr;  /* يسار – خط – يمين */
+        column-gap: 60px;
+        align-items: center;                 /* توسيط عمودي لكل الأعمدة */
+    }
+
+    /* الأعمدة اليسار (Links + Customer Service + Contact Us) */
+    .footer-desktop .left-cols {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+        row-gap: 25px;
+        column-gap: 40px;
+    }
+
+    .footer-desktop .left-cols .col h4 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .footer-desktop .left-cols ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .footer-desktop .left-cols li {
+        font-size: 16px;
+        margin-bottom: 6px;
+        position: relative;
+        padding-left: 14px;
+    }
+    .footer-desktop .left-cols li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-size: 14px;
+    }
+
+    /* Contact Us تحت Links و Customer Service */
+    .footer-desktop .contact-col {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+    }
+    .footer-desktop .contact-col h4 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+    .footer-desktop .contact-col .icons a {
+        font-size: 22px;
+        margin-right: 12px;
+    }
+
+    /* الخط العمودي في المنتصف */
+    .footer-desktop .vertical-line {
+        width: 1px;
+        height: 180px;
+        background: #444;
+        justify-self: center;  /* يوسّطه أفقياً في العمود */
+    }
+
+    /* عمود النيوزليتر يمين */
+    .footer-desktop .newsletter-col .main-text {
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+
+    .footer-desktop .newsletter-form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        max-width: 600px;
+    }
+    .footer-desktop .newsletter-form input {
+        flex: 1;
+        padding: 10px 15px;
+        border-radius: 999px;
+        border: none;
+        font-size: 14px;
+    }
+    .footer-desktop .newsletter-form button {
+        background: #3cb371;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .footer-desktop .newsletter-note {
         display: block;
+        font-size: 11px;
+        opacity: 0.7;
+        line-height: 1.4;
+        max-width: 520px;
     }
+         
+.footer-desktop .newsletter-col{
+    max-width: 500px;
+    margin: 0 auto;
 }
 
-/* Mobile: hide desktop footer */
-@media (max-width: 767px) {
-    .footer-desktop {
-        display: none;
+    /* الصف السفلي: اللغات يسار، الحقوق في المنتصف تحت */
+    .footer-desktop .bottom-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-top: 50px;
+    }
+
+    .footer-desktop .footer-languages {
+        display: flex;
+        gap: 8px;
+    }
+    .footer-desktop .footer-languages button {
+        background: #222;
+        border: 1px solid #444;
+        padding: 5px 14px;
+        color: #fff;
+        border-radius: 999px;
+        font-size: 12px;
+    }
+
+    .footer-desktop .copy {
+        opacity: 0.7;
+        font-size: 11px;
+        text-align: center;
     }
 }
