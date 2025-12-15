@@ -1,66 +1,177 @@
-body {
-    background-color: #fdf8f6;
-    font-family: sans-serif;
-    display: flex;
-    justify-content: center;
+:root{
+    --bg: #fbf7f6;
+    --text: #222;
+    --muted: #777;
+    --accent: #d77a92;
+    --maxw: 720px;
 }
 
-.container {
-    width: 390px;
-    min-height: 100vh;
-    padding: 20px;
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family: 'Poppins', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    margin-top: 50px;
 }
 
-.logo {
-    width: 120px;
-    margin-bottom: 10px;
-}
-
-.title {
-    font-size: 26px;
-    margin: 10px 0 30px;
-}
-
-.input-field {
+.page-wrap{
+    max-width: var(--maxw);
+    margin: 0px auto;
+    padding: 20px 20px 40px 20px;
     position: relative;
-    margin-bottom: 25px;
+    min-height:100vh ;
+    overflow: hidden;
 }
 
-.input-field input {
-    width: 100%;
-    border: none;
-    border-bottom: 2px solid #999;
-    padding: 10px 0;
-    background: none;
-    font-size: 16px;
+/* box */
+.login-box{
+    padding: 25px 20px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 0 12px rgba(0,0,0,0.07);
 }
 
-.input-field .icon {
+/* logo */
+.logo{
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    margin: 10px auto 6px auto;
+    box-shadow: 0 0 0 6px rgba(215,122,146,0.06);
+}
+
+/* back */
+.back-btn{
     position: absolute;
-    right: 5px;
-    top: 9px;
-    font-size: 20px;
+    left: 36px;
+    top: 36px;
+    font-size: 26px;
+    text-decoration: none;
+    color: var(--text);
 }
 
-.btn {
-    width: 100%;
-    margin-top: 20px;
-    padding: 13px 0;
-    font-size: 20px;
-    background: none;
+/* title */
+.title{
+    text-align:center;
+    font-size: 30px;
+    font-weight: 600;
+    margin: 20px 0 35px 0;
+}
+
+/* fields */
+.field{
+    display:block;
+    position: relative;
+    margin: 18px 0;
+}
+
+.field input{
+    width:100%;
     border: none;
-    text-align: right;
-    cursor: pointer;
+    border-bottom: 2px solid #bdbdbd;
+    border-radius: 8px;
+    padding: 12px 36px 10px 4px;
+    background: transparent;
+    font-size: 16px;
+    outline: none;
+    color: var(--text);
+    transition: border-color 0.3s ease; /* تأثير حلو لما يركز عليه */
 }
 
-.bottom-text {
-    margin-top: 20px;
-    text-align: center;
+/* remove native placeholder */
+.field input::placeholder { color: transparent; }
+
+/* floating label */
+.label-text{
+    position: absolute;
+    left: 4px;
+    top: 11px;
+    font-size: 14px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: transform .18s ease, font-size .18s ease, top .18s ease;
 }
 
-.error {
-    color: #b00020;
-    font-size: 15px;
-    margin-top: 10px;
-    text-align: left;
+.field input:focus + .label-text,
+.field input:not(:placeholder-shown) + .label-text {
+    transform: translateY(-24px);
+    font-size: 12px;
+    color: #444;
+}
+
+/* icon */
+.icon{
+    position: absolute;
+    right: 22px;
+    top: 18px;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+/* signup btn */
+.login-btn-wrap{
+    display:flex;
+    justify-content:center;
+}
+
+.login-btn{
+    padding: 8px 16px;
+    background:none;
+    border:none;
+    font-size:22px;
+    border-radius:999px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.login-btn:hover{
+    background:#fff;
+    box-shadow:0 4px 10px rgba(0,0,0,0.12);
+}
+
+.login-btn:active{
+    transform:scale(0.98);
+}
+
+/* bottom text */
+.signup-text{
+    text-align:center;
+    margin-top:60px;
+    font-size:14px;
+}
+
+.signup-text a{
+    color:#4a7bdc;
+    text-decoration:underline;
+    font-size:14px;
+}
+
+/* errors */
+.error{
+    color:#b00020;
+    text-align:center;
+    margin-top:10px;
+}
+
+@media (max-width:600px){
+    .login-box{
+        background:transparent;
+        box-shadow:none;
+        padding:0;
+    }
+
+    .login-btn:hover{
+        background:var(--bg);
+    }
+}
+
+
+/* إخفاء أيقونة إظهار الباسورد الافتراضية في الحقول */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear{
+    display: none;
 }

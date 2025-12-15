@@ -13,27 +13,26 @@ body {
 .box {
     background: white;
     width: 100%;
-    max-width: 420px;
+    height: 420px;
+    max-width: 550px;
     padding: 30px 25px;
     border-radius: 18px;
     position: relative;
+    margin-top: 60px;
 
     /* يظهر فقط على اللابتوب */
 }
 
-@media (max-width: 600px) {
-    .box {
-        background: none;
-        padding: 0;
-        border-radius: 0;
-    }
-}
 
 .logo {
-    width: 75px;
+    width: 110px;            /* حجم مناسب */
+    height: 110px;
+    object-fit: cover;
     border-radius: 50%;
     display: block;
-    margin: 0 auto 10px auto;
+    margin: 10px auto 6px auto;
+    background-color: transparent;
+    box-shadow: 0 0 0 6px rgba(215,122,146,0.06);
 }
 
 .back-btn {
@@ -47,9 +46,11 @@ body {
 
 .title {
     text-align: center;
-    font-size: 24px;
-    margin-top: 10px;
-    margin-bottom: 25px;
+    font-size: 22px;
+    margin: 16px 0 28px 0;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+
 }
 
 .msg {
@@ -61,20 +62,57 @@ body {
 }
 
 .next-btn {
-    display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 8px 16px;
+    margin-top: 12px;
     background: none;
+    border-radius: 999px;
     border: none;
+    cursor: pointer;
     font-size: 22px;
     font-weight: 500;
-    cursor: pointer;
-    color: #333;
-    margin-left: auto;
+    color: var(--text);
+    float: none;
+    text-align: center;
 }
 
 .next-btn .arrow {
     font-size: 22px;
+}
+
+.next-btn-wrap{
+    display: flex;
+    justify-content: center; 
+}
+
+.next-btn:hover{
+    background: #ffffff;  /* نفس لون البوكس */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+.next-btn:active,
+.next-btn:focus{
+    background: #ffffff;  /* يظل نفس اللون */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    outline: none;        /* تشيل البوردر الأزرق الافتراضي */
+    transform: scale(0.98);
+}
+
+
+@media (max-width: 600px) {
+    .box {
+        background: none;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .next-btn:hover{
+        background: var( --bg);
+    }
+    
+    .next-btn:active,
+    .next-btn:focus{
+        background: var(--bg);
+    }
 }
