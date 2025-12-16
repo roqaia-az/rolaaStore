@@ -28,7 +28,7 @@
 /* =======================
    موبايل: حتى 600px
 ======================= */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
  
     body{
         padding-bottom: 90px !important;
@@ -68,8 +68,8 @@
         display: flex;
         justify-content: space-between;
         margin-top: 25px;
-        padding-left: 15px;
-        padding-right: 15px;
+        padding-left: 18%;
+        padding-right: 10%;
     }
     .footer-mobile .footer-links .col h4 {
         font-size: 17px;
@@ -178,7 +178,7 @@
 /* =======================
    لابتوب: من 1024px وفوق
 ======================= */
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
 
     .footer-mobile {
         display: none;
