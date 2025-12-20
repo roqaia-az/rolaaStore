@@ -1,4 +1,3 @@
-
 /* Reset */
 * {
     margin: 0;
@@ -11,14 +10,19 @@ a {
     color: inherit;
 }
 
-header {
-    width: 100%;
+body {
+    font-family: sans-serif;
 }
 
 /* ========================= */
 /*       DESKTOP HEADER      */
 /* ========================= */
 
+header {
+    width: 100%;
+}
+
+/* الحاوية العامة */
 .header-desktop {
     width: 100%;
     display: flex;
@@ -28,59 +32,53 @@ header {
     border-bottom: 1px solid #eee;
 }
 
+/* الصف العلوي: لوجو + بحث + أيقونات */
 .header-desktop-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-/* ===== Logo (دائري مع هالة وردية) ===== */
-
+/* ===== Logo ===== */
 .logo {
     width: 50px;
     height: 50px;
     border-radius: 50%;
     display: flex;
-    align-items: left;
+    align-items: center;
     justify-content: center;
     background-color: #fff;
-    margin-left: 13px;                       /* خلفية دائرية بيضاء */
-    box-shadow: 0 0 0 2px rgba(215, 122, 146, 0.10); /* هالة وردية خفيفة */
-    overflow: hidden;                                /* يقص الصورة داخل الدائرة */
+    margin-left: 13px;
+    box-shadow: 0 0 0 2px rgba(215, 122, 146, 0.10);
+    overflow: hidden;
 }
 
 .logo img {
     width: 100%;
     height: 100%;
-    object-fit: cover;        /* تعبّي الدائرة */
+    object-fit: cover;
     border-radius: 50%;
     background: transparent;
 }
 
-/* ========================= */
-/*        Search Bar         */
-/* ========================= */
-
+/* ===== Search Bar (desktop) ===== */
 .search-bar {
     flex: 1;
     max-width: 600px;
     display: flex;
     align-items: center;
     margin: 0 25px;
-
-    border: 2px solid #ccc;   /* رمادي افتراضي */
-    border-radius: 28px;      /* نفس شكل البوكس */
+    border: 2px solid #ccc;
+    border-radius: 28px;
     background: #fff;
     padding: 4px 10px;
 }
 
-/* الفورم جوّا البوكس */
 .search-bar form {
     display: flex;
     width: 100%;
 }
 
-/* حقل الإدخال */
 .search-bar input {
     flex: 1;
     border: none;
@@ -89,31 +87,18 @@ header {
     font-size: 15px;
 }
 
-/* نلغي أي ستايل فوكس قديم */
-.search-bar input:focus {
-    outline: none;
-}
-
-/* نخلي البوردر كله يتحول وردي لما أي عنصر جوّاه يأخذ فوكس */
 .search-bar:focus-within {
-    border-color: #878383;   /* وردي عند الفوكس */
+    border-color: #878383;
 }
 
-/* زر الأيقونة */
 .search-bar button {
     border: none;
     background: none;
     font-size: 18px;
     cursor: pointer;
-    color: #aaa;             /* رمادي */
+    color: #aaa;
 }
 
-/* الأيقونة تصبح وردي مع الفوكس زي البوكس */
-.search-bar:focus-within button {
-    color: #aaa;          /* وردي مع الفوكس */
-}
-
-/* زر البحث للـ desktop */
 .desktop-search-btn {
     background: #000;
     color: #fff;
@@ -128,19 +113,15 @@ header {
     opacity: 0.8;
 }
 
-/* ========================= */
-/*          Icons            */
-/* ========================= */
-
+/* ===== Icons (desktop) ===== */
 .desktop-icons {
     display: flex;
-    gap: 18px;             /* مسافة بين الأيقونات */
+    gap: 18px;
     font-size: 22px;
     cursor: pointer;
     margin-right: 13px;
-    padding-right: 10px;   /* مايلتصقوش بالطرف */
-    padding-left: 10px;
-color:#333
+    padding: 0 10px;
+    color: #333;
 }
 
 .desktop-icons i {
@@ -159,58 +140,52 @@ color:#333
 .navbar-desktop {
     width: 100%;
     border-top: 1px solid #eee;
-   padding-right: 20px;
-    padding-left: 20px;
+    padding: 0 20px;
 }
 
+/* الروابط قريبة مثل الصورة */
 .navbar-desktop ul {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px  20px ;
-    margin-left: 40px;
-    margin-right: 40px;
-    justify-content: space-between;
-    
+    gap: 18px;           /* المسافة بين التصنيفات */
+    padding: 10px 0;
+    margin: 0 ;
     list-style: none;
+    justify-content: center;
+
 }
 
 .navbar-desktop a {
     font-size: 16px;
     font-weight: 500;
     color: #333;
-    transition: color 0.2s ease ,transform 0.2s ease ;
-
+    padding: 8px 10px;    /* ثابت في كل الحالات */
+    border-radius: 6px;
+    transition: background 0.2s ease,
+                box-shadow 0.2s ease,
+                color 0.2s ease;
 }
-/* حاوية اللوجو + النص في الجوال */
+
+/* هوفر مثل الموقع: خلفية رمادي فاتح وانطباع زر بسيط */
+.navbar-desktop a:hover {
+    background: #e9e8e8;
+    box-shadow: 0 0 4px rgba(0,0,0,0.15);
+    color: #000;
+}
+
+/* لوجو + نص (إن حبيتي تستخدميه) */
+.logo-with-text,
 .logo-wrapper-mobile {
     display: flex;
     align-items: center;
-    gap: 8px;              /* المسافة بين اللوجو و Rola Store */
+    gap: 8px;
 }
 
-/* نص Rola Store جنب اللوجو */
 .logo-text-mobile {
     font-size: 19px;
     font-weight: 600;
     color: #333;
     white-space: nowrap;
-      /* يخليه كلمة واحدة ما ينزل سطر */
-}
-.logo-with-text {
-    display: flex;
-    align-items: center;
-    gap: 8px; 
-    margin-left: 2px;             /* المسافة بين اللوجو وكلمة Rola */
-}
-
-.navbar-desktop a:hover {
-    
-    
-    box-shadow: 2px 2px 9px rgba(0,0,0,0.2);
-    border-radius: 6px;
-    padding: 5px 7px;
-   
 }
 
 /* ========================= */
@@ -219,38 +194,26 @@ color:#333
 
 .header-mobile {
     width: 100%;
-    padding: 10px 20px;
-    border-bottom: 1px solid #eee;
-    display: none; /* يشتغل فقط مع الميديا كويري */
+    display: none;            /* يظهر فقط مع الميديا */
 }
 
-/* Top Row */
+/* الصف العلوي في الموبايل */
 .header-mobile-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    
 }
 
-/* ممكن تصغّري اللوجو في الموبايل لو حابة */
-@media (max-width: 768px) {
-    .header-mobile .logo {
-        width: 40px;
-        height: 40px;
-        margin: 5px 0;
-    }
-}
-
-/* Mobile icons */
+/* أيقونات الموبايل */
 .mobile-icons {
     display: flex;
-    gap: 18px;            /* مسافة بين الأيقونات */
+    gap: 18px;
     font-size: 20px;
     cursor: pointer;
     padding-right: 5px;
-    padding: 0;
     margin: 0;
     color: #333;
-      /* ما تلزقش في الطرف */
 }
 
 .icon-btn {
@@ -260,16 +223,13 @@ color:#333
     color: #333;
 }
 
-/* ========== MOBILE SEARCH BAR (SLIDE DOWN) ========== */
-
-
+/* شريط البحث المنسدل في الموبايل */
 .mobile-search-bar {
     background: #fff;
     padding: 10px;
     border-top: 1px solid #ddd;
-    display: none; /* initially hidden */
+    display: none; /* show بالـ JS */
 }
-
 .mobile-search-bar form {
     display: flex;
     gap: 8px;
@@ -300,39 +260,30 @@ color:#333
 /*      Responsive Switch    */
 /* ========================= */
 
-/* عند الشاشات الصغيرة */
 @media (max-width: 768px) {
 
+    /* إخفاء نسخة الديسكتوب */
     .header-desktop {
         display: none;
     }
 
+    /* إظهار نسخة الموبايل وجعلها ثابتة أعلى الصفحة */
     .header-mobile {
         display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 999;
+        background: #fff;
+        padding: 7px 20px;
+        border-bottom: 1px solid #eee;
     }
 
-    .navbar-desktop {
-        display: none !important;
-    }
-}
-
-/* وعند الشاشات الكبيرة (افتراضيًا) */
-@media (min-width: 769px) {
-    .header-desktop {
-        display: block;
-    }
-
-    .header-mobile {
-        display: none;
-    }
-}
-
-/* لوجو أصغر في الجوال */
-@media (max-width: 768px) {
     .header-mobile .logo {
-        width: 25px;   /* كان 120px، صغّرنا */
-        height: 25px;
-       
+        width: 29px;
+        height: 29px;
+        margin: 5px 0;
     }
 
     .header-mobile .logo img {
@@ -341,17 +292,23 @@ color:#333
         object-fit: cover;
     }
 
-      .header-mobile {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 999;          /* عشان يكون فوق المحتوى */
-        background: #fff;      /* ضروري عشان يغطي اللي تحته */
+    /* إخفاء نافبار الديسكتوب في الموبايل */
+    .navbar-desktop {
+        display: none !important;
     }
 
-    /* عشان ما يتغطى المحتوى بالهيدر الثابت، نضيف مساحة فوق للصفحة */
+    /* مساحة تحت الهيدر الثابت */
     body {
-        padding-top: 70px;     /* عدّليها حسب ارتفاع الهيدر في الجوال */
+        padding-top: 70px;
+    }
+}
+
+/* شاشات أكبر من 768px: ديسكتوب */
+@media (min-width: 769px) {
+    .header-desktop {
+        display: block;
+    }
+    .header-mobile {
+        display: none;
     }
 }
