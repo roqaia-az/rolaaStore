@@ -1,15 +1,28 @@
+body {
+    background-color: #F5F5F5;
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* الحاوية العامة */
 .about-container {
     max-width: 700px;
     margin: 20px auto;
-    padding: 15px;
+    padding: 5px;
 }
 
+/* الصناديق */
 .section-box {
     background: #fff;
     border-radius: 12px;
     padding: 15px;
     margin-bottom: 15px;
     box-shadow: 0 0 5px rgba(0,0,0,0.15);
+}
+
+/* آخر صندوق: لا مارجن تحته (يشيل المسافة) */
+.section-box:last-child {
+    margin-bottom: 0;
 }
 
 .section-box h3 {
@@ -24,13 +37,14 @@
     line-height: 1.5;
 }
 
+/* الهيدر (لو حاب تبقيه في الديسكتوب) */
 .page-header {
     background: #fff;
-    padding: 14px 18px;
+    padding: 30px 18px;
     border-bottom: 1px solid #ddd;
     display: flex;
     align-items: center;
-    justify-content: center; /* 👈 يوسّط العنوان */
+    justify-content: center;
     gap: 12px;
     font-size: 18px;
     font-weight: bold;
@@ -42,25 +56,55 @@
 .page-header span {
     font-size: 18px;
     font-weight: bold;
-    position: absolute; 
+    position: absolute;
     left: 50%;
-    transform: translateX(-50%); /* 👈 توسيط دقيق */
+    transform: translateX(-50%);
 }
 
 .page-header .back-btn {
-    font-size: 22px;
+    font-size: 28px;
     text-decoration: none;
     color: #000;
-    font-weight: bold;
+    font-weight: 300;
     position: absolute;
-    left: 18px; /* 👈 يضع السهم على اليسار بدون ما يأثر على النص */
+    left: 20px;
 }
 
-
-/* Hide the whole main header & footer for mobile */
+/* موبايل */
 @media (max-width: 768px) {
     .site-desktop-header,
     .site-desktop-footer {
         display: none !important;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    header,
+    .page-header {
+        margin-top: 0;
+    }
+
+    .about-container {
+        margin: 10px auto;
+        padding: 5px 5px 0 5px
+    }
+
+    /* آخر صندوق في الموبايل بدون أي فراغ تحته */
+    .section-box:last-child {
+        margin-bottom: 0 !important;
+    }
+}
+
+/* ديسكتوب: خلي البوكسات أعرض */
+@media (min-width: 1024px) {
+    .about-container {
+        max-width: 900px;   /* كانت 700px؛ الآن أعرض */
+    }
+
+    .section-box {
+        padding: 20px;      /* اختياري: حشوة أكبر للظهور أجمل على الشاشات الكبيرة */
     }
 }
