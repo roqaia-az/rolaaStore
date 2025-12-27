@@ -1,0 +1,89 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'main/header.html' %}
+{% include 'main/header_nav.html' %}
+
+<section class="products-page" id="productsPage">
+    
+  <!-- Filters -->
+  <div class="filters">
+
+    <!-- Sort -->
+    <div class="dropdown">
+      <button type="button" class="filter-btn">Sort by</button>
+      <div class="dropdown-menu">
+        <a href="?sort=new">New</a>
+        <a href="?sort=price_low">Price: Low to High</a>
+        <a href="?sort=price_high">Price: High to Low</a>
+      </div>
+    </div>
+
+    <!-- Skin -->
+    <div class="dropdown">
+      <button type="button" class="filter-btn">Skin type</button>
+      <div class="dropdown-menu">
+        <a href="?skin=dry">Dry</a>
+        <a href="?skin=oily">Oily</a>
+        <a href="?skin=combination">Combination</a>
+        <a href="?skin=normal">Normal</a>
+        <a href="?skin=sensitive">Sensitive</a>
+        <a href="/products/">All</a>
+      </div>
+    </div>
+
+    <!-- Gender -->
+    <div class="dropdown">
+      <button type="button" class="filter-btn">Gender</button>
+      <div class="dropdown-menu">
+        <a href="?gender=female">Female</a>
+        <a href="?gender=male">Male</a>
+        <a href="?gender=unisex">Unisex</a>
+        <a href="/products/">All</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Products -->
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card">
+      <img src="{{ product.image }}" alt="{{ product.name }}">
+      <h3>{{ product.name }}</h3>
+      <p>{{ product.description|truncatechars:60 }}</p>
+
+      <div class="card-footer">
+        <span class="price">{{ product.price }} EGP</span>
+        <button class="cart-btn">🛒</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% include 'main/footer.html' %}
+{% include 'main/bottom_nav.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/products.js' %}"></script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+

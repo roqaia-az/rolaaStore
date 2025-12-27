@@ -1,3 +1,9 @@
+body {
+    background-color: #F5F5F5;
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .customer-container {
     max-width: 700px;
     margin: 15px auto;
@@ -24,11 +30,12 @@
 
 .page-header {
     background: #fff;
-    padding: 14px 18px;
+    padding: 30px 18px;
     border-bottom: 1px solid #ddd;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 12px;
     font-size: 18px;
     font-weight: bold;
     position: sticky;
@@ -46,17 +53,38 @@
     font-size: 22px;
     text-decoration: none;
     color: #000;
+    font-weight: 300;
     position: absolute;
-    left: 18px;
+    left: 20px;
 }
 
+.site-desktop-footer{
+    margin-top: 40px;
 
+}
 /* Hide desktop header/footer on mobiles */
 @media (max-width: 768px) {
     .site-desktop-header,
     .site-desktop-footer {
         display: none !important;
     }
+
+    
+    body {
+        margin: 0;
+        padding: 0;
+    }
+
+    header,
+    .page-header {
+        margin-top: 0;
+    }
+
+    .about-container {
+        margin: 10px auto;
+        padding: 5px 5px 0 5px
+    }
+
 }
 
 /* Show bottom nav only on mobile */
