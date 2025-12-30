@@ -8,140 +8,175 @@
 {% block content %}
 
 <div class="site-desktop-header">
-{% include 'main/header.html' %}
+  {% include 'main/header.html' %}
 </div>
 
 <main class="page-faq">
 
-  <!-- Top white rectangle with pink border + back arrow -->
+  <!-- الهيدر -->
   <div class="page-header">
-    <a href="javascript:history.back()" class="back-btn">←</a>
+    <a href="javascript:history.back()" class="back-btn"><</a>
     <span>FAQ</span>
-</div>
-  <!-- FAQ list -->
-  <section class="faq-list" aria-label="Frequently Asked Questions">
+  </div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans1">
-        <span class="q-text">How long does delivery take?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans1" class="answer" hidden>
-        <p>Delivery usually takes 2–5 business days depending on your location. Weekend days are not counted.</p>
+  <!-- نلف القائمة كلها داخل about-container فقط للتوسيط والشكل -->
+  <div class="about-container">
+
+    <!-- FAQ list -->
+    <section class="faq-list" aria-label="Frequently Asked Questions">
+
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans1">
+          <span class="q-text">How long does delivery take?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans1" class="answer" hidden>
+          <p>Delivery usually takes 2–5 business days depending on your location. Weekend days are not counted.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans2">
-        <span class="q-text">What is your return policy?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans2" class="answer" hidden>
-        <p>We accept returns within 14 days of delivery for unopened products. Contact support for a return authorization.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans2">
+          <span class="q-text">What is your return policy?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans2" class="answer" hidden>
+          <p>We accept returns within 14 days of delivery for unopened products. Contact support for a return authorization.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans3">
-        <span class="q-text">Do you ship internationally?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans3" class="answer" hidden>
-        <p>We currently ship to selected countries, 
-            and we plan to expand our international shipping coverage in 
-            the future. Shipping fees and delivery times may vary depending 
-            on the destination.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans3">
+          <span class="q-text">Do you ship internationally?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans3" class="answer" hidden>
+          <p>
+            We currently ship to selected countries,
+            and we plan to expand our international shipping coverage in
+            the future. Shipping fees and delivery times may vary depending
+            on the destination.
+          </p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans4">
-        <span class="q-text">How can I track my order?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans4" class="answer" hidden>
-        <p>After shipping, you will receive an email with a tracking number and link to track the package.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans4">
+          <span class="q-text">How can I track my order?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans4" class="answer" hidden>
+          <p>After shipping, you will receive an email with a tracking number and link to track the package.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans5">
-        <span class="q-text">Can I change my order after checkout?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans5" class="answer" hidden>
-        <p>Contact support as soon as possible. If the order hasn't entered the packing stage we may be able to update it.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans5">
+          <span class="q-text">Can I change my order after checkout?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans5" class="answer" hidden>
+          <p>Contact support as soon as possible. If the order hasn't entered the packing stage we may be able to update it.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans6">
-        <span class="q-text">How do I contact customer support?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans6" class="answer" hidden>
-        <p>You can use the contact form on the Contact page or email support@example.com. We reply within 24–48 hours.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans6">
+          <span class="q-text">How do I contact customer support?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans6" class="answer" hidden>
+          <p>
+            You can use the contact form on the Contact page or email
+            support@example.com. We reply within 24–48 hours.
+          </p>
+        </div>
       </div>
-    </div>
 
-    <div class="divider" role="separator" aria-hidden="true"></div>
+      <div class="divider" role="separator" aria-hidden="true"></div>
 
-    <!-- NEW ITEM ADDED AS REQUESTED -->
-    <div class="faq-item">
-      <button class="question" aria-expanded="false" aria-controls="ans7">
-        <span class="q-text">Are there any additional fees for customs?</span>
-        <span class="q-arrow" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 5l8 7-8 7" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </span>
-      </button>
-      <div id="ans7" class="answer" hidden>
-        <p>Please do not worry, you only need to pay the order settlement amount. All the fees to be paid will be reflected in the order checkout page in details clearly before you finish the payment. You will never have to pay any additional fees for the order amount at delivery. Thank you for your understanding and support in advance.</p>
+      <div class="faq-item section-box">
+        <button class="question" aria-expanded="false" aria-controls="ans7">
+          <span class="q-text">Are there any additional fees for customs?</span>
+          <span class="q-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5l8 7-8 7"
+                    stroke="#666" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    fill="none" />
+            </svg>
+          </span>
+        </button>
+        <div id="ans7" class="answer" hidden>
+          <p>
+            Please do not worry, you only need to pay the order settlement amount.
+            All the fees to be paid will be reflected in the order checkout page
+            clearly before you finish the payment. You will never have to pay any
+            additional fees for the order amount at delivery.
+          </p>
+        </div>
       </div>
-    </div>
 
-  </section>
+    </section>
 
-  
-<div class="site-desktop-footer">
-{% include 'main/footer.html' %}
-</div>
-{% include 'main/bottom_nav.html' %}
+  </div><!-- /about-container -->
+
+  <div class="site-desktop-footer">
+    {% include 'main/footer.html' %}
+  </div>
+  {% include 'main/bottom_nav.html' %}
 
 </main>
 
