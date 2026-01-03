@@ -1,0 +1,207 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/product_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{% include 'main/header.html' %}
+{% include 'main/header_nav.html' %}
+
+<section class="product-detail">
+
+  <!-- الصور -->
+  <div class="images-section">
+
+    <!-- صور مصغرة -->
+    <div class="thumb-list">
+      {% if images %}
+        {% for img in images %}
+        <img src="{{ img.image.url }}" class="thumb" data-src="{{ img.image.url }}">
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- الصورة الرئيسية -->
+    <div class="main-image">
+      {% if images %}
+        <img id="mainImage" src="{{ images.0.image.url }}">
+      {% else %}
+        <img id="mainImage" src="{% static 'images/logo.jpg' %}">
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- معلومات المنتج -->
+  <div class="product-info">
+
+    <h2>{{ product.name }}</h2>
+
+    <div id="priceArea">
+      {% if active_variant.get_discounted_price < active_variant.price %}
+        <span class="price new">{{ active_variant.get_discounted_price }} EGP</span>
+        <span class="price old">{{ active_variant.price }} EGP</span>
+        <div class="timer sale-timer" 
+            data-end="{{ active_variant.get_sale_expiry|date:'c' }}"
+            id="detailTimer"></div>
+      {% else %}
+        <span class="price">{{ active_variant.price }} EGP</span>
+      {% endif %}
+    </div>
+
+
+    <p id="descArea">
+      {{ active_variant.description|default_if_none:product.description }}
+    </p>
+
+    <!-- اختيار الحجم -->
+    {% if sizes %}
+    <div class="option-block">
+      <h4>Size</h4>
+      <div class="options">
+        {% for size in sizes %}
+        <button class="opt-btn size-btn"
+                data-size="{{ size.id }}">
+          {{ size.name }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+
+    <!-- اختيار الرائحة -->
+    {% if scents %}
+    <div class="option-block">
+      <h4>Scent</h4>
+      <div class="options">
+        {% for scent in scents %}
+        <button class="opt-btn scent-btn"
+                data-scent="{{ scent.id }}">
+          {{ scent.name }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+
+    <!-- الكمية -->
+    <div class="qty-row">
+      <span>Qty</span>
+      <button id="qtyMinus">-</button>
+      <span id="qtyValue">1</span>
+      <button id="qtyPlus">+</button>
+    </div>
+
+    <!-- أزرار -->
+    <div class="actions">
+      <button id="wishlistBtn" class="{% if in_wishlist %}active{% endif %}">♡</button>
+      <!-- <button id="addToCartBtn" 
+              {% if not is_available %}disabled class="disabled"{% endif %}>
+          Add to cart
+      </button> -->  <!-- this was to disable addToCart button instead of the below one. when an out of stock variant is in the cart and the customer tries to buy it, i think is useless -->
+      <button id="addToCartBtn" disabled class="disabled">Add to cart</button>
+
+
+      {% if sizes or scents %}
+      <h4 id="variantMsg" class="variant-msg">
+        {% if sizes and scents %}
+            Choose Size & Scent
+        {% elif sizes %}
+            Choose Size
+        {% elif scents %}
+            Choose Scent
+        {% endif %}
+      </h4>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ============ Reviews ============ -->
+<section class="reviews">
+
+  <div class="reviews-header">
+    <h3>Reviews ({{ reviews.count }})</h3>
+    <a href="#">All reviews ›</a>
+  </div>
+
+  {% if reviews %}
+    {% for r in reviews %}
+    <div class="review-box">
+      <div class="r-top">
+        <strong>{{ r.customer.username }}</strong>
+        <span>{{ r.created_at|date:"m/d/Y" }}</span>
+      </div>
+
+      <div class="r-meta">
+        size: {{ r.size }} / scent: {{ r.scent }}
+      </div>
+
+      <p>{{ r.comment }}</p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p>No reviews yet.</p>
+  {% endif %}
+
+</section>
+
+<!-- ============ Related products ============ -->
+<section class="related">
+  <h3>You may also like</h3>
+
+  <div class="related-grid">
+    {% for p in related_products %}<!--2-->
+    <div class="product-card">
+      <a href="{% url 'product_detail' p.product.id %}" class="card-link">
+        <div class="img-box">
+          {% if p.has_sale %}
+            <span class="badge-sale">Sale</span>
+          {% endif %}
+
+          {% if p.image %}
+            <img src="{{ p.image }}">
+          {% else %}
+            <img src="{% static 'images/logo.jpg' %}">
+          {% endif %}
+        </div>
+
+        <h4>{{ p.product.name }}</h4>
+        <p>{{ p.product.description|truncatechars:60 }}</p>
+      </a>
+
+      <div class="card-footer">
+          {% if p.has_sale %}
+            <span class="price new">{{ p.discounted_price }} EGP</span>
+            <span class="price old">{{ p.price }} EGP</span>
+          {% else %}
+            <span class="price">{{ p.price }} EGP</span>
+          {% endif %}
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+
+</section>
+
+{% include 'main/footer.html' %}
+{% include 'main/bottom_nav.html' %}
+
+{{ variant_json|json_script:"variants-data" }}
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+<script src="{% static 'products/js/product_detail.js' %}"></script>
+{% endblock %}

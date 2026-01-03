@@ -59,3 +59,134 @@ body{margin:0;font-family:"Poppins", Arial, sans-serif;background:var(--bg);colo
 @media (max-width:720px){.products-grid{grid-template-columns:1fr;gap:14px}.product-card img{height:220px}.section-title{font-size:18px}.fs-header{align-items:flex-start}}
 /* Accessibility */
 .slider [role="button"], .slider button{outline-offset:3px}
+
+@media(max-width:720px){
+  .fs-header{
+    flex-direction:row;
+  }
+  .fs-right{
+    gap:6px;
+  }
+}
+
+
+
+.fs-right{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.flash-link{
+  font-weight:600;
+  text-decoration:none;
+  color:#000;
+}
+
+.price-box{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  background:#fff;
+  padding:6px 10px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.price-box .new{
+  font-weight:800;
+}
+
+.price-box .old{
+  color:#888;
+  font-size:13px;
+}
+
+
+
+/* 🔥 For You sale support */
+.product-card {
+  position: relative;
+}
+
+.img-box {
+  position: relative;
+}
+
+
+
+
+
+.badge-sale {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: #ff4f4f;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.img-box {
+  position: relative;
+}
+
+.price.old {
+  text-decoration: line-through;
+  color: #888;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.price.new {
+  color: #ff2a2a;
+  font-weight: bold;
+}
+
+
+.price {
+  color: #3d3d3d;
+  font-weight: bold;
+}
+
+.timer {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 5px;
+  color: #444;
+}
+
+
+
+/* To Enable Flash Cards links */
+.flash-cards a,
+.for-you a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.flash-cards a {
+  height: 100%;
+}
+
+.for-you article > a {
+  height: 100%;
+}
+
+.badge,
+.badge-sale,
+.price-box {
+  pointer-events: none;
+}
+
+.flash-cards .card,
+.product-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* End of-> To Enable Flash Cards links */

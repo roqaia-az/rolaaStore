@@ -73,30 +73,75 @@ document.addEventListener('DOMContentLoaded', function () {
   /* Flash cards: pointer drag + snap */
   const scroller = document.querySelector('.flash-cards');
   if (scroller) {
-    let isDown=false,startX=0,startScroll=0;
-    scroller.addEventListener('pointerdown', (e)=> {
-      isDown=true; scroller.setPointerCapture(e.pointerId); startX=e.clientX; startScroll=scroller.scrollLeft;
-    });
-    scroller.addEventListener('pointermove', (e)=> {
-      if(!isDown) return; const dx = startX - e.clientX; scroller.scrollLeft = startScroll + dx;
-    });
-    scroller.addEventListener('pointerup', (e)=> {
-      isDown=false; try{ scroller.releasePointerCapture(e.pointerId); }catch(err){}; snapToNearest(scroller);
-    });
-    scroller.addEventListener('pointercancel', ()=> { isDown=false; });
+    let isDown = false;
+    let startX = 0;
+    let startScroll = 0;
+    let hasDragged = false;
 
-    function snapToNearest(container){
+    scroller.addEventListener('pointerdown', (e) => {
+      // ⭐ لو ضغط على رابط → لا نبدأ drag
+      if (e.target.closest('a')) return;
+
+      isDown = true;
+      hasDragged = false;
+      startX = e.clientX;
+      startScroll = scroller.scrollLeft;
+    });
+
+    scroller.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+
+      const dx = startX - e.clientX;
+
+      // ⭐ اعتبره drag فقط لو الحركة واضحة
+      if (Math.abs(dx) > 6) {
+        hasDragged = true;
+        scroller.scrollLeft = startScroll + dx;
+      }
+    });
+
+    scroller.addEventListener('pointerup', () => {
+      if (!isDown) return;
+      isDown = false;
+
+      if (hasDragged) {
+        snapToNearest(scroller);
+      }
+    });
+
+    scroller.addEventListener('pointercancel', () => {
+      isDown = false;
+    });
+
+    function snapToNearest(container) {
       const cards = Array.from(container.querySelectorAll('.card'));
       if (!cards.length) return;
-      const center = container.scrollLeft + container.clientWidth/2;
+
+      const center = container.scrollLeft + container.clientWidth / 2;
       let nearest = cards[0], minDist = Infinity;
-      cards.forEach(c => { const cCenter = c.offsetLeft + c.offsetWidth/2; const dist = Math.abs(cCenter - center); if (dist < minDist){ minDist = dist; nearest = c; }});
-      const targetLeft = Math.max(0, nearest.offsetLeft - (container.clientWidth - nearest.offsetWidth)/2);
-      container.scrollTo({left:targetLeft, behavior:'smooth'});
+
+      cards.forEach(c => {
+        const cCenter = c.offsetLeft + c.offsetWidth / 2;
+        const dist = Math.abs(cCenter - center);
+        if (dist < minDist) {
+          minDist = dist;
+          nearest = c;
+        }
+      });
+
+      const targetLeft = Math.max(
+        0,
+        nearest.offsetLeft - (container.clientWidth - nearest.offsetWidth) / 2
+      );
+
+      container.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
 
-    window.addEventListener('load', ()=> setTimeout(()=> snapToNearest(scroller),160));
+    window.addEventListener('load', () =>
+      setTimeout(() => snapToNearest(scroller), 160)
+    );
   }
+
 
   /* For You: heart toggle & cart animation */
   document.querySelectorAll('.product-card').forEach(card => {

@@ -54,13 +54,28 @@
   <!-- Products -->
   <div class="products-grid">
     {% for product in products %}
-    <div class="product-card">
-      <img src="{{ product.image }}" alt="{{ product.name }}">
-      <h3>{{ product.name }}</h3>
-      <p>{{ product.description|truncatechars:60 }}</p>
+    <div class="product-card" data-end="{{ product.sale_end }}">
+      <a href="{% url 'product_detail' product.id %}" class="card-link">
+
+        <div class="img-box">
+            {% if product.has_sale %}
+            <span class="badge-sale">Flash Sale</span>
+            {% endif %}
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+        </div>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description|truncatechars:60 }}</p>
+
+      </a>
 
       <div class="card-footer">
-        <span class="price">{{ product.price }} EGP</span>
+        {% if product.has_sale %}
+            <span class="price new">{{ product.discounted_price }} EGP</span>
+            <span class="price old">{{ product.price }} EGP</span>
+            <div class="timer" id="timer-{{ product.id }}"></div>
+        {% else %}
+            <span class="price">{{ product.price }} EGP</span>
+        {% endif %}
         <button class="cart-btn">🛒</button>
       </div>
     </div>

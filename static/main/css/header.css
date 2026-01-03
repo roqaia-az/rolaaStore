@@ -141,19 +141,66 @@ header {
     width: 100%;
     border-top: 1px solid #eee;
     padding: 0 20px;
+    position: relative;
 }
 
-/* الروابط قريبة مثل الصورة */
+
+/* التدرج اليمين */
+.navbar-desktop::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(to left, #e2e0e0, transparent);
+}
+
+/* التدرج اليسار */
+.navbar-desktop::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(to right, #e2e0e0, transparent);
+}
+
+
 .navbar-desktop ul {
     display: flex;
     align-items: center;
-    gap: 18px;           /* المسافة بين التصنيفات */
+    gap: 18px;
     padding: 10px 0;
-    margin: 0 ;
+    margin: 0;
     list-style: none;
-    justify-content: center;
 
+    overflow-x: auto;          /* ⭐ سكرول أفقي */
+    overflow-y: hidden;
+    white-space: nowrap;       /* ⭐ منع كسر العناصر */
+    /*scrollbar-width: thin; */    /* Firefox */
+    -ms-overflow-style: none;  /* IE */
+    scrollbar-width: none;     /* Firefox */
 }
+
+/* سكرول أنعم */
+.navbar-desktop ul::-webkit-scrollbar {
+    /*height: 6px;*/
+    display: none;             /* Chrome, Safari */
+}
+
+.navbar-desktop ul::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+.navbar-desktop ul::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 
 .navbar-desktop a {
     font-size: 16px;
@@ -164,6 +211,7 @@ header {
     transition: background 0.2s ease,
                 box-shadow 0.2s ease,
                 color 0.2s ease;
+    white-space: nowrap;   /* ⭐ يمنع نزول الاسم لسطر ثاني */
 }
 
 /* هوفر مثل الموقع: خلفية رمادي فاتح وانطباع زر بسيط */
@@ -172,6 +220,11 @@ header {
     box-shadow: 0 0 4px rgba(0,0,0,0.15);
     color: #000;
 }
+
+.navbar-desktop li {
+    flex-shrink: 0;
+}
+
 
 /* لوجو + نص (إن حبيتي تستخدميه) */
 .logo-with-text,

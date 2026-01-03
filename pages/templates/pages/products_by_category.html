@@ -1,0 +1,9 @@
+<h1>{{ category.name }}</h1>
+
+<ul>
+  {% for p in products %}
+    <li>{{ p.name }}</li>
+  {% empty %}
+    <li>No products yet.</li>
+  {% endfor %}
+</ul>

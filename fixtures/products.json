@@ -1,0 +1,965 @@
+[
+{
+  "model": "products.category",
+  "pk": 1,
+  "fields": {
+    "name": "Hair",
+    "slug": "hair"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 2,
+  "fields": {
+    "name": "Skincare",
+    "slug": "skincare"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 3,
+  "fields": {
+    "name": "Body",
+    "slug": "body"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 4,
+  "fields": {
+    "name": "Perfumes",
+    "slug": "perfumes"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 5,
+  "fields": {
+    "name": "Eyelashes",
+    "slug": "eyelashes"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 6,
+  "fields": {
+    "name": "Lips",
+    "slug": "lips"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 7,
+  "fields": {
+    "name": "Treatments",
+    "slug": "treatments"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 8,
+  "fields": {
+    "name": "Gifts",
+    "slug": "gifts"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 9,
+  "fields": {
+    "name": "Mini",
+    "slug": "mini"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 10,
+  "fields": {
+    "name": "Nails",
+    "slug": "nails"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 11,
+  "fields": {
+    "name": "Pedicure",
+    "slug": "pedicure"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 12,
+  "fields": {
+    "name": "Dry",
+    "slug": "dry"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 13,
+  "fields": {
+    "name": "Oily",
+    "slug": "oily"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 14,
+  "fields": {
+    "name": "Combination",
+    "slug": "combination"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 15,
+  "fields": {
+    "name": "Normal",
+    "slug": "normal"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 16,
+  "fields": {
+    "name": "Sensitive",
+    "slug": "sensitive"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 17,
+  "fields": {
+    "name": "Male",
+    "slug": "male"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 18,
+  "fields": {
+    "name": "Female",
+    "slug": "female"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 19,
+  "fields": {
+    "name": "Unisex",
+    "slug": "unisex"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 20,
+  "fields": {
+    "name": "Makeup",
+    "slug": "makeup"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 21,
+  "fields": {
+    "name": "Shower Gel",
+    "slug": "shower-gel"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 22,
+  "fields": {
+    "name": "Lotion",
+    "slug": "lotion"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 23,
+  "fields": {
+    "name": "Body Splash",
+    "slug": "body-splash"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 24,
+  "fields": {
+    "name": "Deodorant",
+    "slug": "deodorant"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 25,
+  "fields": {
+    "name": "Moisture Care",
+    "slug": "moisture-care"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 26,
+  "fields": {
+    "name": "Oils",
+    "slug": "oils"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 27,
+  "fields": {
+    "name": "Serums",
+    "slug": "serums"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 2,
+  "fields": {
+    "name": "Foot Balm",
+    "description": "A deeply nourishing foot balm formulated to provide intense moisture for dry and rough feet. Helps soften the skin, restore comfort, and keep feet feeling smooth and hydrated. Ideal for daily care.",
+    "created_at": "2025-12-29T14:01:45.849Z",
+    "updated_at": "2025-12-29T14:01:45.849Z",
+    "categories": [
+      3,
+      18,
+      17,
+      25,
+      11,
+      7,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 3,
+  "fields": {
+    "name": "Cleaning Balm",
+    "description": "A gentle yet effective cleansing balm designed to deeply cleanse the skin. It melts away makeup, sunscreen, and impurities, leaving the skin clean, soft, and refreshed. Ideal for use before facial cleanser or as a makeup remover. Suitable for all skin types.",
+    "created_at": "2025-12-29T14:05:03.815Z",
+    "updated_at": "2026-01-01T10:29:27.912Z",
+    "categories": [
+      14,
+      12,
+      18,
+      20,
+      17,
+      15,
+      13,
+      16,
+      2,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 4,
+  "fields": {
+    "name": "Acne Spot Cream",
+    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away � all while being gentle on your skin. Smooth, clear confidence in one tube.",
+    "created_at": "2025-12-29T14:15:19.104Z",
+    "updated_at": "2026-01-01T10:24:21.382Z",
+    "categories": [
+      3,
+      14,
+      12,
+      18,
+      17,
+      15,
+      13,
+      16,
+      2,
+      7,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 5,
+  "fields": {
+    "name": "Hand Cream",
+    "description": "A deeply moisturizing hand cream that softens dry skin, absorbs fast, and leaves a silky touch with a long-lasting scent. Your everyday pocket essential",
+    "created_at": "2025-12-29T14:25:12.424Z",
+    "updated_at": "2026-01-01T10:21:06.713Z",
+    "categories": [
+      3,
+      18,
+      22,
+      25
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 6,
+  "fields": {
+    "name": "Niacinamide Serum",
+    "description": "A lightweight, fast-absorbing serum formulated with niacinamide to help balance oil, refine the appearance of pores, and improve overall skin texture. Leaves the skin feeling smooth, fresh, and hydrated. Suitable for daily use and all skin types. Size: 55ml.",
+    "created_at": "2025-12-29T14:31:01.576Z",
+    "updated_at": "2025-12-29T14:31:01.576Z",
+    "categories": [
+      14,
+      12,
+      18,
+      17,
+      25,
+      15,
+      13,
+      16,
+      27,
+      2,
+      7,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 7,
+  "fields": {
+    "name": "Nail Serum",
+    "description": "A lightweight, fast-absorbing serum designed to strengthen weak nails and deeply nourish dry cuticles. Packed with vitamins and botanical oils for healthier, longer-looking nails. Perfect for everyday use to maintain a clean, glossy, salon-fresh look at home.",
+    "created_at": "2026-01-01T19:22:42.467Z",
+    "updated_at": "2026-01-01T19:22:42.467Z",
+    "categories": [
+      18,
+      17,
+      10,
+      11,
+      27,
+      7,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 8,
+  "fields": {
+    "name": "Korean Scrap � Coffee",
+    "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet",
+    "created_at": "2026-01-01T19:31:45.491Z",
+    "updated_at": "2026-01-01T19:31:45.491Z",
+    "categories": [
+      3,
+      18,
+      17,
+      11,
+      19
+    ]
+  }
+},
+{
+  "model": "products.product",
+  "pk": 9,
+  "fields": {
+    "name": "Moisturizing Body Bar",
+    "description": "A rich, creamy bar that melts into the skin to deeply hydrate and soften with every wash. Leaves the body silky-smooth, nourished, and lightly scented for an everyday freshness",
+    "created_at": "2026-01-01T20:02:18.080Z",
+    "updated_at": "2026-01-01T20:02:18.080Z",
+    "categories": [
+      3,
+      18,
+      17,
+      25,
+      11,
+      19
+    ]
+  }
+},
+{
+  "model": "products.size",
+  "pk": 1,
+  "fields": {
+    "name": "S"
+  }
+},
+{
+  "model": "products.size",
+  "pk": 2,
+  "fields": {
+    "name": "M"
+  }
+},
+{
+  "model": "products.size",
+  "pk": 3,
+  "fields": {
+    "name": "L"
+  }
+},
+{
+  "model": "products.size",
+  "pk": 5,
+  "fields": {
+    "name": "One-size"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 1,
+  "fields": {
+    "name": "Blueberry"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 2,
+  "fields": {
+    "name": "Candy"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 3,
+  "fields": {
+    "name": "Flowers"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 4,
+  "fields": {
+    "name": "Vanilla"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 5,
+  "fields": {
+    "name": "Awd"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 6,
+  "fields": {
+    "name": "White Musk"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 7,
+  "fields": {
+    "name": "Strawberry"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 8,
+  "fields": {
+    "name": "Coconut"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 9,
+  "fields": {
+    "name": "Chocolate"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 10,
+  "fields": {
+    "name": "Watermelon"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 11,
+  "fields": {
+    "name": "Cherry"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 12,
+  "fields": {
+    "name": "Jelly Cola"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 13,
+  "fields": {
+    "name": "Peach"
+  }
+},
+{
+  "model": "products.scent",
+  "pk": 14,
+  "fields": {
+    "name": "Coffee"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 1,
+  "fields": {
+    "product": 2,
+    "image": "products/IMG-20250109-WA0022.jpg",
+    "order_index": 0,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:01:45.862Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 2,
+  "fields": {
+    "product": 5,
+    "image": "products/IMG-20250719-WA0038_3BAyMkW.jpg",
+    "order_index": 2,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:05:03.822Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 3,
+  "fields": {
+    "product": 5,
+    "image": "products/IMG-20250719-WA0039_G6vhXFJ.jpg",
+    "order_index": 3,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:15:19.119Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 4,
+  "fields": {
+    "product": 5,
+    "image": "products/IMG-20250719-WA0040_28OPsKW.jpg",
+    "order_index": 4,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:15:19.123Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 5,
+  "fields": {
+    "product": 5,
+    "image": "products/IMG-20250719-WA0032.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:25:12.437Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 9,
+  "fields": {
+    "product": 6,
+    "image": "products/IMG-20250112-WA0031.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:31:01.591Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 10,
+  "fields": {
+    "product": 6,
+    "image": "products/IMG-20250112-WA0033.jpg",
+    "order_index": 2,
+    "alt_text": "",
+    "created_at": "2025-12-29T14:31:01.596Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 12,
+  "fields": {
+    "product": 4,
+    "image": "products/IMG-20250228-WA0012_y7cK0xw.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-01T10:24:21.390Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 13,
+  "fields": {
+    "product": 4,
+    "image": "products/IMG-20250228-WA0010_25zQZew.jpg",
+    "order_index": 2,
+    "alt_text": "",
+    "created_at": "2026-01-01T10:24:21.394Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 14,
+  "fields": {
+    "product": 3,
+    "image": "products/IMG-20250524-WA0005_azjRMc1.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-01T10:29:27.917Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 15,
+  "fields": {
+    "product": 7,
+    "image": "products/IMG-20250510-WA0002.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-01T19:22:42.480Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 16,
+  "fields": {
+    "product": 8,
+    "image": "products/IMG-20250114-WA0004.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-01T19:31:45.507Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 17,
+  "fields": {
+    "product": 8,
+    "image": "products/IMG-20250114-WA0002.jpg",
+    "order_index": 2,
+    "alt_text": "",
+    "created_at": "2026-01-01T19:31:45.512Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 18,
+  "fields": {
+    "product": 9,
+    "image": "products/IMG-20251229-WA0218.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-01T20:02:18.087Z"
+  }
+},
+{
+  "model": "products.productimage",
+  "pk": 19,
+  "fields": {
+    "product": 9,
+    "image": "products/IMG-20250719-WA0028.jpg",
+    "order_index": 2,
+    "alt_text": "",
+    "created_at": "2026-01-01T20:02:18.091Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 2,
+  "fields": {
+    "product": 2,
+    "size": null,
+    "scent": null,
+    "default_image": null,
+    "sku": null,
+    "price": "110.00",
+    "stock": 60,
+    "description": "A deeply nourishing foot balm formulated to provide intense moisture for dry and rough feet. Helps soften the skin, restore comfort, and keep feet feeling smooth and hydrated. Ideal for daily care.",
+    "created_at": "2025-12-29T14:01:45.862Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 3,
+  "fields": {
+    "product": 3,
+    "size": null,
+    "scent": null,
+    "default_image": null,
+    "sku": null,
+    "price": "95.00",
+    "stock": 35,
+    "description": "A gentle yet effective cleansing balm designed to deeply cleanse the skin. It melts away makeup, sunscreen, and impurities, leaving the skin clean, soft, and refreshed. Ideal for use before facial cleanser or as a makeup remover. Suitable for all skin types.",
+    "created_at": "2025-12-29T14:05:03.823Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 4,
+  "fields": {
+    "product": 4,
+    "size": null,
+    "scent": null,
+    "default_image": null,
+    "sku": null,
+    "price": "75.00",
+    "stock": 43,
+    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away � all while being gentle on your skin. Smooth, clear confidence in one tube.",
+    "created_at": "2025-12-29T14:15:19.124Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 5,
+  "fields": {
+    "product": 5,
+    "size": null,
+    "scent": 4,
+    "default_image": 2,
+    "sku": null,
+    "price": "100.00",
+    "stock": 22,
+    "description": "Soft, sweet, and cozy. A fast-absorbing hand cream that melts into your skin and leaves a warm vanilla scent that stays. Smooth hands, soft vibes",
+    "created_at": "2025-12-29T14:25:12.451Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 6,
+  "fields": {
+    "product": 5,
+    "size": null,
+    "scent": 1,
+    "default_image": 3,
+    "sku": null,
+    "price": "100.00",
+    "stock": 22,
+    "description": "Fresh, juicy, and fun. This lightweight cream hydrates instantly and leaves a fruity blueberry scent that makes your hands feel (and smell) irresistible",
+    "created_at": "2025-12-29T14:25:12.452Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 7,
+  "fields": {
+    "product": 5,
+    "size": null,
+    "scent": 3,
+    "default_image": 4,
+    "sku": null,
+    "price": "100.00",
+    "stock": 30,
+    "description": "Elegant and floral. A silky-feel hand cream that softens dry skin and wraps it in a delicate bouquet-like scent. Feminine, fresh, unforgettable",
+    "created_at": "2025-12-29T14:25:12.452Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 8,
+  "fields": {
+    "product": 6,
+    "size": null,
+    "scent": null,
+    "default_image": null,
+    "sku": null,
+    "price": "270.00",
+    "stock": 40,
+    "description": "A lightweight, fast-absorbing serum formulated with niacinamide to help balance oil, refine the appearance of pores, and improve overall skin texture. Leaves the skin feeling smooth, fresh, and hydrated. Suitable for daily use and all skin types. Size: 55ml.",
+    "created_at": "2025-12-29T14:31:01.597Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 9,
+  "fields": {
+    "product": 7,
+    "size": null,
+    "scent": null,
+    "default_image": 15,
+    "sku": null,
+    "price": "115.00",
+    "stock": 0,
+    "description": "A lightweight, fast-absorbing serum designed to strengthen weak nails and deeply nourish dry cuticles. Packed with vitamins and botanical oils for healthier, longer-looking nails. Perfect for everyday use to maintain a clean, glossy, salon-fresh look at home.",
+    "created_at": "2026-01-01T19:23:25.846Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 10,
+  "fields": {
+    "product": 8,
+    "size": 1,
+    "scent": null,
+    "default_image": 17,
+    "sku": null,
+    "price": "90.00",
+    "stock": 15,
+    "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(S)",
+    "created_at": "2026-01-01T19:33:01.814Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 11,
+  "fields": {
+    "product": 8,
+    "size": 2,
+    "scent": null,
+    "default_image": 17,
+    "sku": null,
+    "price": "120.00",
+    "stock": 0,
+    "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(M)",
+    "created_at": "2026-01-01T19:33:50.391Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 12,
+  "fields": {
+    "product": 9,
+    "size": 1,
+    "scent": 7,
+    "default_image": 19,
+    "sku": null,
+    "price": "40.00",
+    "stock": 20,
+    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you�ll love all day(S)",
+    "created_at": "2026-01-01T20:03:53.847Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 13,
+  "fields": {
+    "product": 9,
+    "size": 2,
+    "scent": 7,
+    "default_image": 19,
+    "sku": null,
+    "price": "50.00",
+    "stock": 0,
+    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you�ll love all day(M)",
+    "created_at": "2026-01-01T20:04:29.087Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 14,
+  "fields": {
+    "product": 9,
+    "size": 1,
+    "scent": 14,
+    "default_image": 18,
+    "sku": null,
+    "price": "40.00",
+    "stock": 20,
+    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel � perfect for morning showers(S)",
+    "created_at": "2026-01-01T20:05:33.966Z"
+  }
+},
+{
+  "model": "products.productvariant",
+  "pk": 15,
+  "fields": {
+    "product": 9,
+    "size": 2,
+    "scent": 14,
+    "default_image": 18,
+    "sku": null,
+    "price": "50.00",
+    "stock": 0,
+    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel � perfect for morning showers(M)",
+    "created_at": "2026-01-01T20:06:04.610Z"
+  }
+},
+{
+  "model": "products.sale",
+  "pk": 1,
+  "fields": {
+    "name": "end_of_2025",
+    "description": "The new year sale at December 2025",
+    "start_time": "2025-12-31T10:18:55Z",
+    "end_time": "2026-01-15T10:19:23Z",
+    "discount_percentage": "25.00"
+  }
+},
+{
+  "model": "products.sale",
+  "pk": 2,
+  "fields": {
+    "name": "january_sale",
+    "description": "first month discounts",
+    "start_time": "2026-01-01T22:00:00Z",
+    "end_time": "2026-02-01T22:00:00Z",
+    "discount_percentage": "15.00"
+  }
+},
+{
+  "model": "products.sale",
+  "pk": 3,
+  "fields": {
+    "name": "esraa_sale",
+    "description": "70% discount for Esraa's birthday",
+    "start_time": "2026-01-03T11:52:55Z",
+    "end_time": "2026-01-03T12:01:00Z",
+    "discount_percentage": "70.00"
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 1,
+  "fields": {
+    "sale": 1,
+    "product_variant": 6,
+    "discount_percentage": null,
+    "start_time": null,
+    "end_time": null
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 2,
+  "fields": {
+    "sale": 1,
+    "product_variant": 5,
+    "discount_percentage": "30.00",
+    "start_time": null,
+    "end_time": null
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 3,
+  "fields": {
+    "sale": 2,
+    "product_variant": 13,
+    "discount_percentage": null,
+    "start_time": null,
+    "end_time": null
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 4,
+  "fields": {
+    "sale": 1,
+    "product_variant": 4,
+    "discount_percentage": "5.00",
+    "start_time": null,
+    "end_time": null
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 5,
+  "fields": {
+    "sale": 2,
+    "product_variant": 2,
+    "discount_percentage": null,
+    "start_time": null,
+    "end_time": null
+  }
+}
+]

@@ -155,7 +155,7 @@ body {
 
 .section-box .question[aria-expanded="true"] .q-arrow svg {
   transform: rotate(90deg);
-  stroke: #ff3b7a;
+  stroke: #0f0a0b;
 }
 
 /* منطقة الجواب */

@@ -26,102 +26,102 @@
     <div class="slider-dots" aria-hidden="false"></div>
   </section>
 
-  <!-- Categories (12 دوائر) -->
-  <section class="categories-section">
-    <h2 class="section-title">Categories</h2>
-    <div class="categories-grid" role="list">
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/creams.jpg' %}');"></div><div class="cat-name">Face Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/Dry_oil_vanilla.jpg' %}');"></div><div class="cat-name">Body Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/cleanningBalm.jpg' %}');"></div><div class="cat-name">Hair Care</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/ShowerGels.jpg' %}');"></div><div class="cat-name">Perfumes</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/eyelashes.jpg' %}');"></div><div class="cat-name">Eyelashes</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/LipBalm.jpg' %}');"></div><div class="cat-name">Lips</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/men.jpg' %}');"></div><div class="cat-name">Men</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/serum2.jpg' %}');"></div><div class="cat-name">Treatments</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/gifts.jpg' %}');"></div><div class="cat-name">Gifts</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/HandGel.jpg' %}');"></div><div class="cat-name">Mini</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/NeilSerum.jpg' %}');"></div><div class="cat-name">Nails</div></div>
-      <div class="cat" role="listitem"><div class="circle" style="background-image:url('{% static 'images/pedicure.jpg' %}');"></div><div class="cat-name">Pedicure</div></div>
-    </div>
-  </section>
 
   <!-- Flash Sale -->
   <section class="flash-sale">
     <div class="fs-header">
+
       <div class="fs-label">⚡ Flash Sale</div>
-      <div class="fs-countdown">Ends in <span id="flash-countdown">--:--:--</span></div>
-      <div class="fs-enddate" id="fs-enddate" data-end=""></div>
+
+      <div class="fs-right">
+        
+        <div class="fs-countdown">
+          Ends in <span id="countdown" data-end="{{ next_end_time|date:'c' }}"></span>
+        </div>
+
+        <a href="/products/?flash=1" class="flash-link">
+           →
+        </a>
+
+      </div>
+
     </div>
 
-    <div class="flash-cards" role="list">
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -25%</div>
-        <img src="{% static 'images/BodyLotion.jpg' %}" alt="Body Lotion">
-        <div class="card-footer"><div class="price">152.5 EGP</div></div>
-      </div>
+    <div class="flash-cards">
+      {% for item in flash_sale_products %}
+          <div class="card">
+            <a href="{% url 'product_detail' product_id=item.product.id %}?variant={{ item.product_variant.id }}">
 
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -16.7%</div>
-        <img src="{% static 'images/FootSpry.jpg' %}" alt="Foot Spray">
-        <div class="card-footer"><div class="price">120 EGP</div></div>
-      </div>
+              <div class="badge">
+                ⚡ -{{ item.discount }}%
+              </div>
 
-      <div class="card" role="listitem">
-        <div class="badge">⚡ -30%</div>
-        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
-        <div class="card-footer"><div class="price">90 EGP</div></div>
-      </div>
+              {% if item.image %}
+                  <img src="{{ item.image }}" alt="{{ item.name }}">
+              {% else %}
+                  <img src="{% static 'images/logo.jpg' %}" alt="No image">
+              {% endif %}
+
+
+
+
+              <div class="card-footer">
+                <div class="price-box">
+                  <div class="new">{{ item.discounted_price|floatformat:2 }} EGP</div>
+                  <div class="old"><s>{{ item.price|floatformat:2 }}</s></div>
+                </div>
+              </div>
+
+            </a>
+          </div>
+          
+      {% empty %}
+        <p>No flash sale items right now.</p>
+      {% endfor %}
     </div>
   </section>
+
 
   <!-- For you -->
   <section class="for-you">
     <h2 class="section-title">For You</h2>
     <div class="products-grid">
-      <article class="product-card">
-        <img src="{% static 'images/cleanningBalm.jpg' %}" alt="Cleaning Balm">
-        <div class="prod-info">
-          <div class="prod-name">Cleaning Balm</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+      
+      {% for item in for_you_products %}
+        <article class="product-card">
+        <a href="{% url 'product_detail' item.product.id %}">
 
-      <article class="product-card">
-        <img src="{% static 'images/eyelashes.jpg' %}" alt="Eyelashes">
-        <div class="prod-info">
-          <div class="prod-name">Eyelashes</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+            <div class="img-box">
+              {% if item.has_sale %}
+                <span class="badge-sale">SALE</span>
+              {% endif %}
+              {% if item.image %}
+                  <img src="{{ item.image }}" alt="{{ item.product.name }}">
+              {% elif item.product.images.first %}
+                  <img src="{{ item.product.images.first.image.url }}" alt="{{ item.product.name }}">
+              {% endif %}
+            </div>
 
-      <article class="product-card">
-        <img src="{% static 'images/FeminineWash.jpg' %}" alt="FeminineWash">
-        <div class="prod-info">
-          <div class="prod-name">Feminine Wash</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+            <h4>{{ item.product.name }}</h4>
 
-      <article class="product-card">
-        <img src="{% static 'images/scrap.jpg' %}" alt="Scrub">
-        <div class="prod-info">
-          <div class="prod-name">Korean Scrub</div>
-          <div class="prod-actions">
-            <button class="btn icon heart" aria-label="Add to wishlist"><i class="fa-solid fa-heart"></i></button>
-            <button class="btn icon cart" aria-label="Add to cart"><i class="fa-solid fa-shopping-cart"></i></button>
-          </div>
-        </div>
-      </article>
+            {% if item.has_sale %}
+              <div class="price">
+                <span class="price old">{{ item.price|floatformat:2 }} EGP</span>
+                <span class="price new">{{ item.discounted_price|floatformat:2 }} EGP</span>
+              </div>
+            {% else %}
+              <div class="price">{{ item.price|floatformat:2 }} EGP</div>
+            {% endif %}
+
+
+        </a>
+        </article>
+      {% endfor %}
+
     </div>
+    <a href="{% url 'products' %}" class="view-all-btn">
+        View All Products →
+    </a>
   </section>
 
 </main>
@@ -132,4 +132,41 @@
 
 {% block extra_js %}
 <script src="{% static 'pages/js/home.js' %}"></script>
+<script>
+    const countdownElement = document.getElementById("countdown");
+    const endTimeStr = countdownElement.dataset.end;
+
+    if (endTimeStr) {
+
+        const endTime = new Date(endTimeStr);
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = endTime - now;
+
+            if (diff <= 0) {
+                countdownElement.innerHTML = "Expired";
+                clearInterval(timer);
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            countdownElement.innerHTML =
+                days + "d " +
+                hours + "h " +
+                minutes + "m " +
+                seconds + "s";
+        }
+
+        updateTimer();
+        const timer = setInterval(updateTimer, 1000);
+    } else {
+        countdownElement.innerHTML = "No active flash sale";
+    }
+</script>
+
 {% endblock %}
