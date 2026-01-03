@@ -1,15 +1,39 @@
 ##views.py
 #عرض كل المنتجات + أول Variant لكل منتج
 
-from django.shortcuts import render
-from .models import Product
+from urllib import request
+from django.shortcuts import render, get_object_or_404
 
-def product_list(request):
-    products = Product.objects.prefetch_related(
+import products
+from products.utils.product_helpers import get_product_display_data
+from .models import Product,Category ,ProductSale, ProductVariant, Review, ProductImage, Scent, Size
+
+#the 2 below are for product recommendation:
+from decimal import Decimal
+from django.db.models import Q, Count
+
+from django.utils import timezone
+
+
+
+def product_list(request, category_slug=None):
+    products = Product.objects.available().prefetch_related(
         "variants",
         "images",
         "categories"
     )
+
+
+
+    # =====================
+    # URL Category
+    # =====================
+    category = None
+    if category_slug:
+        category = get_object_or_404(Category, slug=category_slug)
+        products = products.filter(categories=category)
+
+
 
     # =====================
     # Query Params
@@ -17,7 +41,9 @@ def product_list(request):
     skin = request.GET.get("skin")
     gender = request.GET.get("gender")
     sort = request.GET.get("sort")
+    flash = request.GET.get("flash")   # ⬅️ جديد
 
+    
     if skin:
         products = products.filter(categories__slug=skin)
 
@@ -26,24 +52,33 @@ def product_list(request):
 
     products = products.distinct()
 
+    now = timezone.now()
+
+######here
+    from products.utils.product_helpers import get_product_display_data
+
     product_data = []
 
     for product in products:
-        variant = product.variants.first()
-        image = product.images.first()
+        data = get_product_display_data(product, with_timer=True)
+        if not data:
+            continue
 
-        if not variant:
+        if request.GET.get("flash") == "1" and not data["has_sale"]:
             continue
 
         product_data.append({
             "id": product.id,
             "name": product.name,
-            "description": product.description,
-            "price": variant.price,
+            "price": data["price"],
+            "discounted_price": data["discounted_price"],
+            "has_sale": data["has_sale"],
+            "sale_end": data["sale_end"],
+            "image": data["image"],
             "created_at": product.created_at,
-            "image": image.image.url if image else None,
         })
 
+###to here
     # =====================
     # Sorting
     # =====================
@@ -56,9 +91,166 @@ def product_list(request):
 
     context = {
         "products": product_data,
+        "category": category,
         "active_skin": skin,
         "active_gender": gender,
         "active_sort": sort,
+        "flash": flash,
     }
 
     return render(request, "products/products.html", context)
+
+
+#################################################product_detail
+
+
+def product_detail(request, product_id):
+    # جلب المنتج
+    product = get_object_or_404(Product, id=product_id)
+
+    # جلب الـ variants المرتبطة بالمنتج
+    
+    #variants = product.variants.select_related("size", "scent", "default_image").all()
+    
+    variants = product.variants.select_related(
+        "size", "scent", "default_image"
+    )
+
+    available_variants = variants.filter(stock__gt=0)
+    is_available = available_variants.exists()
+                                    #############
+
+    # ===========================
+    # ⭐ NEW: variant from query
+    # ===========================
+    variant_id = request.GET.get("variant")
+    active_variant = None
+
+    if variant_id:
+        active_variant = variants.filter(id=variant_id).first()
+
+    # fallback — نفس منطقك السابق
+    if not active_variant:
+        active_variant = (
+            available_variants.first()
+            if is_available
+            else variants.first()
+        )
+    # تحويل sizes وscents إلى list لتجنب مشاكل الـ set في التيمبلت
+    
+    sizes = variants.values_list("size", flat=True).distinct()
+    scents = variants.values_list("scent", flat=True).distinct()
+
+    # اختيار أول variant نشط بشكل آمن
+    #active_variant = variants.first() if variants.exists() else None
+    #active_variant = available_variants.first() if is_available else variants.first()
+
+    # images for active variant (ProductVariant doesn't own images)
+    # prefer the variant's default_image if set, otherwise fall back to product images
+    if active_variant:
+        if active_variant.default_image:
+            images = [active_variant.default_image]
+        else:
+            images = list(product.images.all())
+    else:
+        images = list(product.images.all())
+
+    # السعر الأساسي للمقارنة
+    base_price = active_variant.price if active_variant else Decimal("0.00")
+
+    # جلب التعليقات
+    reviews = product.reviews.all()
+
+    # -----------------------------
+    #      🔥 المنتجات المقترحة 🔥
+    # -----------------------------
+
+    # الفئات المرتبطة بالمنتج الحالي
+    categories = product.categories.all()
+
+    # البداية: منتجات من نفس الفئات
+    related = Product.objects.available().filter(
+        categories__in=categories
+    ).exclude(id=product.id)
+
+    # نفس الحجم أو نفس الرائحة إن وُجدت
+    size_ids = variants.values_list("size_id", flat=True)
+    scent_ids = variants.values_list("scent_id", flat=True)
+
+    related = related.filter(
+        Q(variants__size_id__in=size_ids) |
+        Q(variants__scent_id__in=scent_ids)
+    ).distinct()
+
+    # نطاق سعر قريب ±25%
+    price_low = base_price * Decimal("0.75")
+    price_high = base_price * Decimal("1.25")
+
+    related = related.filter(
+        variants__price__gte=price_low,
+        variants__price__lte=price_high
+    )
+
+    # ترتيب حسب عدد الفئات المشتركة ثم السعر الأقرب
+    related = related.annotate(
+        common_categories=Count("categories")
+    ).order_by("-common_categories")[:8]
+
+    # fallback إذا كان المنتج فريد جدًا
+    if not related.exists():
+        related = Product.objects.available().exclude(id=product.id)[:8]
+#############here
+
+    from products.utils.product_helpers import get_product_display_data
+
+    related_products = []
+
+    for p in related:
+        data = get_product_display_data(p)
+        if data:
+            related_products.append(data)
+
+            ######to here
+
+    # Prepare a JSON-serializable structure for variants (safe for inline JS)
+    variant_json = []
+
+    for v in variants:
+        if v.default_image:
+            img = v.default_image.image.url
+        else:
+            first_img = v.product.images.first()
+            img = first_img.image.url if first_img else None
+
+        variant_json.append({
+            "id": v.id,
+            "size": v.size_id,
+            "scent": v.scent_id,
+            "price": float(v.price),
+            "discount_price": float(v.get_discounted_price()),
+            "has_sale": bool(v.get_active_sale()),
+            "end_time": v.get_sale_expiry().isoformat() if v.get_sale_expiry() else None,
+            "description": v.description or "",
+            "default_image": img,
+            "stock": v.stock,
+            "is_available": v.stock > 0,
+        })
+
+
+    context = {
+        "product": product,
+        "variants": variants,
+        "variant_json": variant_json,
+        "sizes": Size.objects.filter(id__in=sizes),#sizes,
+        "scents": Scent.objects.filter(id__in=scents),#scents,
+        "images": product.images.all(), #images,
+        "reviews": reviews,
+        "active_variant": active_variant,
+        #"related": related,
+        "related_products": related_products,
+        "in_wishlist": False,
+        "is_available": is_available,
+        "available_variants": available_variants,
+    }
+
+    return render(request, "products/product_detail.html", context)

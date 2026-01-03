@@ -114,7 +114,7 @@
 /* Rotate arrow down when open (90deg) */
 .question[aria-expanded="true"] .q-arrow svg {
   transform: rotate(90deg);
-  stroke: #ff3b7a;
+  stroke: #0f0a0b;
 }
 
 /* Divider between items - very light gray */

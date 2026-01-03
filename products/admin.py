@@ -174,7 +174,7 @@ class ReviewAdmin(admin.ModelAdmin):
     list_filter = ("product", "created_at")
 
     def user_name(self, obj):
-        return obj.user.full_name
+        return obj.customer.full_name  ##it was: return obj.user.full_name  if an error appears later then write it back as it was
 
     user_name.short_description = "User"
 

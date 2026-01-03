@@ -1,21 +1,4 @@
 
-const products = document.querySelectorAll(".product-card");
-const loadMoreBtn = document.getElementById("loadMore");
-
-let visible = 6;
-
-products.forEach((p, i) => {
-  if (i >= visible) p.style.display = "none";
-});
-
-if (loadMoreBtn) {
-  loadMoreBtn.addEventListener("click", () => {
-    visible += 6;
-    products.forEach((p, i) => {
-      if (i < visible) p.style.display = "block";
-    });
-  });
-}
 // the added code
 // Dropdown القوائم
 document.addEventListener("DOMContentLoaded", function () {
@@ -45,4 +28,36 @@ document.addEventListener("DOMContentLoaded", function () {
     dropdowns.forEach(d => d.classList.remove("active"));
   });
 
+});
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cards = document.querySelectorAll(".product-card");
+
+  cards.forEach(card => {
+    const end = card.dataset.end;
+    if (!end) return;
+
+    const timerBox = card.querySelector(".timer");
+    const endDate = new Date(end).getTime();
+
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const diff = endDate - now;
+
+      if (diff <= 0) {
+        timerBox.innerHTML = "Ended";
+        clearInterval(interval);
+        return;
+      }
+
+      const h = Math.floor((diff / 1000 / 60 / 60));
+      const m = Math.floor((diff / 1000 / 60) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      timerBox.innerHTML = `${h}h ${m}m ${s}s`;
+    }, 1000);
+  });
 });

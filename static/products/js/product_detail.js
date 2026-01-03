@@ -1,0 +1,245 @@
+// load variants safely from embedded JSON
+const variantsEl = document.getElementById('variants-data');
+window.variants = variantsEl ? JSON.parse(variantsEl.textContent) : [];
+
+// change main image
+document.querySelectorAll(".thumb").forEach(t => {
+  t.addEventListener("click", () => {
+    document.getElementById("mainImage").src = t.dataset.src;
+  });
+});
+
+// qty
+let qty = 1;
+const qtyVal = document.getElementById("qtyValue");
+
+document.getElementById("qtyPlus").onclick = () => {
+  if (!currentVariant) return;
+
+  if (qty < currentVariant.stock) {
+    qty++;
+    qtyVal.textContent = qty;
+  }
+
+  validateQty();
+};
+
+document.getElementById("qtyMinus").onclick = () => {
+  if (qty > 1) {
+    qty--;
+    qtyVal.textContent = qty;
+  }
+
+  validateQty();
+};
+
+
+
+// wishlist toggle (visual only now)
+const wish = document.getElementById("wishlistBtn");
+wish.onclick = () => {
+  wish.classList.toggle("active");
+};
+
+// variant selection logic
+const sizeBtns = document.querySelectorAll(".size-btn");
+const scentBtns = document.querySelectorAll(".scent-btn");
+
+let selectedSize = null;
+let selectedScent = null;
+
+const addToCartBtn = document.getElementById("addToCartBtn");
+const variantMsg = document.getElementById("variantMsg");
+
+const hasSizeOptions = sizeBtns.length > 0;
+const hasScentOptions = scentBtns.length > 0;
+
+const stockMsg = document.createElement("p");
+stockMsg.className = "out-stock-msg";
+stockMsg.textContent = "This variant is out of stock";
+document.getElementById("priceArea").after(stockMsg);
+stockMsg.style.display = "none";
+
+let currentVariant = null;
+
+
+function updateVariant() {
+  if (!window.variants.length) return;
+
+  // حوّل القيم لأرقام
+  const sizeId = selectedSize ? parseInt(selectedSize) : null;
+  const scentId = selectedScent ? parseInt(selectedScent) : null;
+
+  // ابحث عن Variant مطابق
+  let variant = window.variants.find(v => {
+    const sizeMatch = sizeId ? v.size === sizeId : true;
+    const scentMatch = scentId ? v.scent === scentId : true;
+    return sizeMatch && scentMatch;
+  });
+
+  // لو ما لقينا تطابق كامل → خذ أقرب Variant
+  if (!variant) {
+    variant = window.variants.find(v =>
+      (sizeId && v.size === sizeId) ||
+      (scentId && v.scent === scentId)
+    );
+  }
+
+  if (!variant) return;
+  
+  // ⭐ خزّني الـ variant الحالي
+  currentVariant = variant;
+
+  /* ========= السعر ========= */
+  const priceArea = document.getElementById("priceArea");
+
+  if (variant.has_sale) {
+    priceArea.innerHTML = `
+      <span class="price new">${variant.discount_price} EGP</span>
+      <span class="price old">${variant.price} EGP</span>
+      <div class="timer sale-timer"
+           data-end="${variant.end_time}"
+           id="detailTimer"></div>
+    `;
+    startTimer("detailTimer", variant.end_time);
+  } else {
+    priceArea.innerHTML = `<span class="price">${variant.price} EGP</span>`;
+  }
+
+  /* ========= الوصف ========= */
+  document.getElementById("descArea").textContent =
+    variant.description || "";
+
+  /* ========= الصورة ========= */
+  if (variant.default_image) {
+    document.getElementById("mainImage").src = variant.default_image;
+  }
+
+  /* ========= إعادة ضبط الكمية ========= */
+  qty = 1;
+  qtyVal.textContent = qty;
+
+
+  // تفعيل زر Add to cart فقط لو الاختيار كامل
+  
+  /* ========= التحقق من الاختيار والمخزون ========= */
+  const sizeOk = !hasSizeOptions || selectedSize;
+  const scentOk = !hasScentOptions || selectedScent;
+  const inStock = variant.stock > 0;
+
+  if (sizeOk && scentOk && inStock) {
+    addToCartBtn.disabled = false;
+    addToCartBtn.classList.remove("disabled");
+    variantMsg.style.display = "none";
+    stockMsg.style.display = "none";
+  } else {
+    addToCartBtn.disabled = true;
+    addToCartBtn.classList.add("disabled");
+
+    if (!inStock) {
+      stockMsg.textContent = "This variant is out of stock";
+      stockMsg.style.display = "block";
+      variantMsg.style.display = "none";
+    } else if (hasSizeOptions || hasScentOptions) {
+      stockMsg.style.display = "none";
+      variantMsg.style.display = "block";
+    }
+  }
+
+  // ⭐ تحقق من الكمية مقابل المخزون
+  validateQty();
+
+
+}
+
+
+
+function validateQty() {
+  if (!currentVariant) return;
+
+  if (qty > currentVariant.stock) {
+    addToCartBtn.disabled = true;
+    addToCartBtn.classList.add("disabled");
+    stockMsg.textContent = `Only ${currentVariant.stock} left in stock`;
+    stockMsg.style.display = "block";
+  }
+}
+
+
+
+function updateOptionAvailability() {
+  sizeBtns.forEach(btn => {
+    const sizeId = Number(btn.dataset.size);
+
+    const available = window.variants.some(v =>
+      v.size === sizeId && v.stock > 0
+    );
+
+    btn.classList.toggle("disabled", !available);
+  });
+
+  scentBtns.forEach(btn => {
+    const scentId = Number(btn.dataset.scent);
+
+    const available = window.variants.some(v =>
+      v.scent === scentId && v.stock > 0
+    );
+
+    btn.classList.toggle("disabled", !available);
+  });
+}
+
+// تعطيل الخيارات غير المتوفرة عند تحميل الصفحة
+updateOptionAvailability();
+
+
+
+// لو المنتج بدون size وبدون scent → فعّل مباشرة
+if (!hasSizeOptions && !hasScentOptions) {
+  updateVariant();
+}
+
+
+
+
+
+function startTimer(id, end) {
+  if (!end) return;
+  const el = document.getElementById(id);
+  const endTime = new Date(end).getTime();
+  const interval = setInterval(() => {
+    const diff = endTime - Date.now();
+    if (diff <= 0) {
+      el.innerHTML = "Ended";
+      clearInterval(interval);
+      return;
+    }
+    const h = Math.floor(diff / 1000 / 60 / 60);
+    const m = Math.floor((diff / 1000 / 60) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    el.innerHTML = `${h}h ${m}m ${s}s`;
+  }, 1000);
+}
+
+/*added to here */
+
+
+
+sizeBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    sizeBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedSize = btn.dataset.size;
+    updateVariant();
+  });
+});
+
+scentBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    scentBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedScent = btn.dataset.scent;
+    updateVariant();
+  });
+});
+

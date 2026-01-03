@@ -1,14 +1,25 @@
 from django.db import models
 from django.conf import settings
 from decimal import Decimal
+from django.utils import timezone
 
 
 class Category(models.Model):
     name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=200, unique=True, blank=True, null=True)
+    slug = models.SlugField(max_length=200, unique=True)
+
+    class Meta:
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
+
+
+class ProductQuerySet(models.QuerySet):
+    def available(self):
+        return self.filter(
+            variants__stock__gt=0
+        ).distinct()
 
 
 class Product(models.Model):
@@ -17,6 +28,8 @@ class Product(models.Model):
     categories = models.ManyToManyField(Category, related_name="products", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ProductQuerySet.as_manager()   # ⭐ هذا السطر
 
     def __str__(self):
         return self.name
@@ -66,6 +79,37 @@ class ProductVariant(models.Model):
         if self.size: parts.append(str(self.size))
         if self.scent: parts.append(str(self.scent))
         return " / ".join(parts)
+    def get_active_sale(self):
+        """
+        Returns active ProductSale object if exists, else None
+        """
+        now = timezone.now()
+        ps = self.product_sales.filter(
+            models.Q(start_time__lte=now) | models.Q(start_time__isnull=True),
+            models.Q(end_time__gte=now) | models.Q(end_time__isnull=True),
+        ).first()
+
+        # إذا في خصم عام داخل Sale الأساسي ونفسه active
+        if ps:
+            return ps
+
+        return None
+
+    def get_discounted_price(self):
+        ps = self.get_active_sale()
+        if ps:
+            # لو للمنتج نسبة خاصة
+            discount = ps.discount_percentage or ps.sale.discount_percentage
+            return self.price - (self.price * discount / 100)
+        return self.price
+
+    def get_sale_expiry(self):
+        """return datetime when sale ends or None"""
+        ps = self.get_active_sale()
+        if not ps:
+            return None
+        return ps.end_time or ps.sale.end_time
+    
 
 
 class Material(models.Model):
@@ -111,6 +155,19 @@ class ProductSale(models.Model):
     class Meta:
         unique_together = ("sale", "product_variant")
 
+    def is_active(self):
+        """
+        Return True if the sale is currently active based on start/end time.
+        Falls back to parent Sale time if variant time not set.
+        """
+        now = timezone.now()
+
+        # إذا تم تحديد أوقات خاصة لهذا المنتج
+        start = self.start_time or self.sale.start_time
+        end = self.end_time or self.sale.end_time
+
+        return start <= now <= end
+    
     def __str__(self):
         return f"{self.sale.name} -> {self.product_variant}"
 

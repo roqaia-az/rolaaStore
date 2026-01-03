@@ -160,3 +160,41 @@
 .dropdown.active .dropdown-menu {
   display: block;
 }
+
+
+
+
+.badge-sale {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: #ff4f4f;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.img-box {
+  position: relative;
+}
+
+.price.old {
+  text-decoration: line-through;
+  color: #888;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.price.new {
+  color: #ff2a2a;
+  font-weight: bold;
+}
+
+.timer {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 5px;
+  color: #444;
+}

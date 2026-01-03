@@ -1,0 +1,21 @@
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'main/css/categories.css' %}">
+
+<div class="categories-page">
+
+    <div class="categories-header">
+        <a href="javascript:history.back()" class="back-btn">←</a>
+        <h2>Categories</h2>
+    </div>
+
+    <div class="categories-list">
+        {% for category in nav_categories %}
+            <a href="{% url 'category_products' category.slug %}"
+               class="category-item">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+</div>
