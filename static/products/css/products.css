@@ -1,200 +1,259 @@
-
-
-.products-page {
-  padding: 20px;
-}
-
-.filters {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.filter-btn {
-  border: 1px solid #ccc;
-  padding: 8px 14px;
-  border-radius: 20px;
-  background: white;
-  cursor: pointer;
-}
-
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-.product-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-}
-
-.product-card img {
-  width: 100%;
-  border-radius: 12px;
-}
-
-.product-card h3 {
-  font-size: 16px;
-  margin: 10px 0 5px;
-}
-
-.product-card p {
-  font-size: 13px;
-  color: #666;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-}
-
-.price {
-  font-weight: bold;
-}
-
-.cart-btn {
-  background: none;
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-#loadMore {
-  margin: 30px auto;
-  display: block;
-  padding: 10px 20px;
-  border-radius: 20px;
-  border: none;
-  background: black;
-  color: white;
-}
-
 /* =========================
-   Filters & Dropdowns
+   Reset أساسي
    ========================= */
-
-.filters {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 25px;
-  flex-wrap: wrap;
-}
-
-.dropdown {
-  position: relative;
-}
-
-.dropdown button {
-  background: #fff;
-  border: 1px solid #ddd;
-  padding: 8px 16px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dropdown button::after {
-  content: "›";
-  transform: rotate(90deg);
-  font-size: 14px;
-}
-
-/* Dropdown menu */
-.dropdown-menu {
-  position: absolute;
-  top: 110%;
-  left: 0;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-  min-width: 170px;
-  padding: 6px 0;
-  display: none;
-  z-index: 20;
-}
-
-.dropdown-menu a {
-  display: block;
-  padding: 10px 14px;
-  font-size: 14px;
-  color: #333;
-  text-decoration: none;
-}
-
-.dropdown-menu a:hover {
-  background: #f5f5f5;
-}
-
-/* Active state (JS يضيف هذا الكلاس) */
-.dropdown.active .dropdown-menu {
-  display: block;
-}
-
-/* =========================
-   Mobile tweaks
-   ========================= */
-
-@media (max-width: 600px) {
-  .dropdown button {
-    font-size: 13px;
-    padding: 7px 14px;
+   html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: #F5F5F5;
   }
-}
+  
+  /* =========================
+     صفحة المنتجات
+     ========================= */
+  .products-page {
+    padding: 20px;
+    min-height: auto;
+    margin-bottom: 10px;
+    padding-bottom: 0;
+  }
+  
+  /* =========================
+     Filters & Dropdowns
+     ========================= */
+  .filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  
+  .filter-btn {
+    border: 1px solid #ccc;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+  }
+  
+  .dropdown {
+    position: relative;
+  }
+  
+  .dropdown button {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .dropdown button::after {
+    content: "›";
+    transform: rotate(90deg);
+    font-size: 14px;
+  }
+  
+  /* Dropdown menu */
+  .dropdown-menu {
+    position: absolute;
+    top: 110%;
+    left: 0;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    min-width: 170px;
+    padding: 6px 0;
+    display: none;
+    z-index: 20;
+  }
+  
+  .dropdown-menu a {
+    display: block;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+  }
+  
+  .dropdown-menu a:hover {
+    background: #f5f5f5;
+  }
+  
+  /* Active state */
+  .dropdown.active .dropdown-menu {
+    display: block;
+  }
+  
+  /* Mobile tweaks */
+  @media (max-width: 600px) {
+    .dropdown button {
+      font-size: 13px;
+      padding: 7px 14px;
+    }
+  }
+  
+  /* =========================
+     Products Grid
+     ========================= */
+  
+  /* ديسكتوب: 3 منتجات في الصف */
+  .products-grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));  /* كرت عريض */
+    max-width: 1300px;   /* يحدد عرض الشبكة */
+    margin: 0 auto;      /* يوسّطها في الصفحة */
+  }
+  
+  /* موبايل: 2 منتجات في الصف */
+  @media (max-width: 600px) {
+    .products-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 40px;
 
+    }
+  }
+  
+  /* =========================
+     Product Card
+     ========================= */
+  
+  .product-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* صندوق الصورة */
+  .img-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  
+  /* كل الصور نفس النسبة والارتفاع */
+  .product-card img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+  }
+  
+  /* بادج التخفيض */
+  .badge-sale {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: #ff4f4f;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  
+  .product-card h3 {
+    font-size: 16px;
+    margin: 10px 0 5px;
+  }
+  
+  .product-card p {
+    font-size: 13px;
+    color: #666;
+  }
+  
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+  }
+  
+  .price {
+    font-weight: bold;
+  }
+  
+  .price.old {
+    text-decoration: line-through;
+    color: #888;
+    margin-left: 6px;
+    font-size: 13px;
+  }
+  
+  .price.new {
+    color: #ff2a2a;
+    font-weight: bold;
+  }
+  
+  .timer {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 5px;
+    color: #444;
+  }
+  
+  .cart-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  
+  /* زر تحميل المزيد */
+  #loadMore {
+    margin: 30px auto;
+    display: block;
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: black;
+    color: white;
+  }
+  
+  /* =========================
+     Footer + Bottom nav
+     ========================= */
+  
+  /* الفوتر الرمادي اللي فوق المساحة */
+  footer {
+    margin: 0;
+    padding: 10px 0;
+  }
+  
+  /* شريط الأيقونات في الأسفل (غيّر الكلاس حسب عندك) */
+  .bottom-nav,
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  
+  /* في الموبايل شيل أي فراغ تحت الفوتر */
+  @media (max-width: 600px) {
+    body {
+      padding-top: 60px;   /* نفس ارتفاع الهيدر تقريبًا */
+      padding-bottom: 50px; /* لِشريط الأيقونات تحت لو موجود */
+    }
 
-/* =========================
-  Added 
-   ========================= */
-.dropdown-menu {
-  display: none;
-}
-
-.dropdown.active .dropdown-menu {
-  display: block;
-}
-
-
-
-
-.badge-sale {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  background: #ff4f4f;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.img-box {
-  position: relative;
-}
-
-.price.old {
-  text-decoration: line-through;
-  color: #888;
-  margin-left: 6px;
-  font-size: 13px;
-}
-
-.price.new {
-  color: #ff2a2a;
-  font-weight: bold;
-}
-
-.timer {
-  font-size: 12px;
-  font-weight: 600;
-  margin-top: 5px;
-  color: #444;
-}
+    footer {
+      padding-bottom: 4px;
+      margin-bottom: 0;
+    }
+  
+    .products-page {
+      padding-bottom: 7px;
+      margin-bottom: 0;
+      
+    }
+  }
+  
