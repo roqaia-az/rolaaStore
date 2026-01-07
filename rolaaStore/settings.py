@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'main',
     'products',
     'orders',
+    'notifications',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

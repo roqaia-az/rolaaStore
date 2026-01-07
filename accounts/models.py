@@ -16,6 +16,10 @@ class User(AbstractUser):
     # نقاط المستخدم (تحسب من اللايكات)
     points_balance = models.IntegerField(default=0)
 
+    is_blacklisted = models.BooleanField(default=False)
+    failed_cod_attempts = models.PositiveIntegerField(default=0)
+
+
     # تاريخ التسجيل
     # هذا موجود أصلاً في AbstractUser 👇
     # date_joined = models.DateTimeField(auto_now_add=True)

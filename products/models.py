@@ -6,7 +6,7 @@ from django.utils import timezone
 
 class Category(models.Model):
     name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=200, unique=True)
+    slug = models.SlugField(max_length=200, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -73,6 +73,10 @@ class ProductVariant(models.Model):
     stock = models.IntegerField(default=0)
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    is_available_for_points = models.BooleanField(default=False)
+    points_required = models.PositiveIntegerField(null=True, blank=True)
+
 
     def __str__(self):
         parts = [self.product.name]
