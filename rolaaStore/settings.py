@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'pages',
     'main',
     'products',
+    'orders',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
