@@ -144,3 +144,8 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "rolastore9@gmail.com"
 EMAIL_HOST_PASSWORD = "pptc yiba rrrp otnh"  # وليس كلمة الحساب!
 ##
+
+
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = '/'

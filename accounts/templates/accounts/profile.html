@@ -52,7 +52,7 @@
             <!-- ===== MENU (LINKS) ===== -->
             <div class="profile-menu">
 
-                <a href="#">Orders</a>
+                <a href="{% url 'orders:orders_list' %}">Orders</a>
                 <a href="#">Favorite</a>
                 <a href="#">Cart</a>
                 <a href="#">Language</a>
@@ -68,7 +68,7 @@
 
                 <!-- LOGIN or LOGOUT -->
                 {% if user.is_authenticated %}
-                    <a href="#" class="logout-btn">Log out</a>
+                    <a href="{% url 'logout' %}" class="logout-btn">Log out</a>
                 {% else %}
                     <a href="{% url 'login' %}" class="login-btn">Log in / Sign up</a>
                 {% endif %}

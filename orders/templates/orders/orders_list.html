@@ -1,0 +1,62 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include 'main/header.html' %}
+
+<div class="orders-page">
+
+    <!-- ===== TOP BAR ===== -->
+    <div class="orders-header">
+        <a href="{% url 'profile' %}" class="back-btn">←</a>
+        <h2 class="page-title">Orders</h2>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <!-- ===== FILTERS ===== -->
+    <div class="filters">
+        <a href="?status=all" class="{% if current_status == 'all' %}active{% endif %}">All</a>
+        <a href="?status=processing" class="{% if current_status == 'processing' %}active{% endif %}">Processing</a>
+        <a href="?status=on_the_way" class="{% if current_status == 'on_the_way' %}active{% endif %}">On the way</a>
+        <a href="?status=delivered" class="{% if current_status == 'delivered' %}active{% endif %}">Delivered</a>
+        <a href="?status=canceled" class="{% if current_status == 'canceled' %}active{% endif %}">Canceled</a>
+    </div>
+
+    <!-- ===== ORDERS LIST ===== -->
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div>
+                <p><strong>Order:</strong> #{{ order.id }}</p>
+                <p><strong>Price:</strong> {{ order.total_price }} EGP</p>
+                <p><strong>Date:</strong> {{ order.created_at|date:"d-m-Y" }}</p>
+                <p>
+                    <strong>Status:</strong>
+                    {% if order.status == "shipped" %}
+                        On the way
+                    {% else %}
+                        {{ order.get_status_display }}
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'orders:order_detail' order.id %}" class="details-link"> 
+                Details →
+            </a>
+        </div>
+        {% empty %}
+        <p class="empty">No orders yet.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+
+{% include 'main/footer.html' %}
+{% include 'main/bottom_nav.html' %}
+{% endblock %}
