@@ -1,0 +1,54 @@
+[
+{
+  "model": "accounts.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$uWvk67QSGJhkz3tQPi6cWE$gWFm3IPFrdsRKHdNH+9HuaMQ78W7blLsB46I3rmkgTU=",
+    "last_login": "2026-01-08T18:55:25.493Z",
+    "is_superuser": true,
+    "username": "roqaia",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2025-12-29T08:08:45.605Z",
+    "full_name": "roqaia alradhi",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "failed_cod_attempts": 0,
+    "email": "roqaiaalradhi204@gmail.com",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$y50c7aDrjRg49BbwtuWzMO$r43KzxAY0LVxHRhufEFracD8b/LDO5isSR9KUEv0r7Y=",
+    "last_login": "2026-01-08T18:18:23.849Z",
+    "is_superuser": false,
+    "username": "roka939722@gmail.com",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-01-08T18:10:44.619Z",
+    "full_name": "roka",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "failed_cod_attempts": 0,
+    "email": "roka939722@gmail.com",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]

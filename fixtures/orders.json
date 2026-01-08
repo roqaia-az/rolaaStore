@@ -1,0 +1,87 @@
+[
+{
+  "model": "orders.order",
+  "pk": 1,
+  "fields": {
+    "user": 1,
+    "phone_number": "778911186",
+    "city": "cairo",
+    "province": "el maadi",
+    "address_details": "el rahman street_house NO 25",
+    "total_price": "270.00",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": null,
+    "qr_token": "72399023-9165-4e65-b1b7-69bd312ba33e",
+    "created_at": "2026-01-08T16:43:25.871Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "phone_number": "778911186",
+    "city": "cairo",
+    "province": "el maadi",
+    "address_details": "el rahman street_house NO 25",
+    "total_price": "70.00",
+    "total_points_used": 0,
+    "status": "shipped",
+    "delivery_fee": null,
+    "qr_token": "be11e30a-74f8-414c-85ba-d6b058b07bc3",
+    "created_at": "2026-01-08T16:52:32.117Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 3,
+  "fields": {
+    "user": 1,
+    "phone_number": "778911186",
+    "city": "cairo",
+    "province": "el kjnm",
+    "address_details": "el lm street_house NO 25",
+    "total_price": "71.25",
+    "total_points_used": 0,
+    "status": "delivered",
+    "delivery_fee": null,
+    "qr_token": "b82a2063-eda2-484d-bbbf-4ad378fe860a",
+    "created_at": "2026-01-08T16:53:31.284Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 4,
+  "fields": {
+    "user": 1,
+    "phone_number": "778911186",
+    "city": "cairo",
+    "province": "k4kk",
+    "address_details": "t4tt",
+    "total_price": "95.00",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": null,
+    "qr_token": "9242c3bc-b6de-4b33-a273-ac5ac7fd6bd6",
+    "created_at": "2026-01-08T16:54:27.696Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 5,
+  "fields": {
+    "user": 2,
+    "phone_number": "778911186",
+    "city": "Alexandria",
+    "province": "j1j1",
+    "address_details": "el t1t1 street_house NO 25",
+    "total_price": "75.00",
+    "total_points_used": 0,
+    "status": "processing",
+    "delivery_fee": null,
+    "qr_token": "d04f0594-e4e8-4037-98da-7977ebbac970",
+    "created_at": "2026-01-08T18:17:07.958Z"
+  }
+}
+]

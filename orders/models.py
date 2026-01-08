@@ -3,85 +3,65 @@ from django.conf import settings
 from products.models import ProductVariant
 import uuid
 
-
 User = settings.AUTH_USER_MODEL
 
 
 # --------------------
-# Delivery Fees
+# Delivery Fee
 # --------------------
 class DeliveryFee(models.Model):
     province_name = models.CharField(max_length=100)
-    delivery_fee = models.DecimalField(max_digits=8, decimal_places=2)
+    fee = models.DecimalField(max_digits=8, decimal_places=2, default=0)
 
     def __str__(self):
         return self.province_name
 
 
 # --------------------
-# Shipment
-# --------------------
-class Shipment(models.Model):
-    STATUS_CHOICES = [
-        ("pending", "Pending"),
-        ("on_the_way", "On the way"),
-        ("delivered", "Delivered"),
-        ("cancelled", "Cancelled"),
-    ]
-
-    courier = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, related_name="shipments"
-    )
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES)
-    cost = models.DecimalField(max_digits=8, decimal_places=2)
-    date = models.DateTimeField()
-
-    def __str__(self):
-        return f"Shipment {self.id}"
-
-
-# --------------------
 # Order
 # --------------------
 class Order(models.Model):
-    PAYMENT_METHODS = [
-        ("cod", "Cash on Delivery"),
-        ("bank_transfer", "Bank Transfer"),
-    ]
-
-    PAYMENT_STATUS = [
-        ("pending", "Pending"),
-        ("verified", "Verified"),
-        ("rejected", "Rejected"),
-    ]
 
     ORDER_STATUS = [
         ("pending", "Pending"),
         ("confirmed", "Confirmed"),
+        ("processing", "Processing"),
         ("shipped", "Shipped"),
         ("delivered", "Delivered"),
-        ("cancelled", "Cancelled"),
+        ("canceled", "Canceled"),
     ]
 
-    customer = models.ForeignKey(User, on_delete=models.PROTECT)
-    phone_number = models.CharField(max_length=20)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="orders",
+        null=True,
+        blank=True
+    )
 
-    city = models.CharField(max_length=100)
-    province = models.CharField(max_length=100)
-    address_details = models.TextField()
+    phone_number = models.CharField(max_length=20, default="")
+
+    city = models.CharField(max_length=100, default="")
+    province = models.CharField(max_length=100, default="")
+    address_details = models.TextField(default="")
 
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_points_used = models.PositiveIntegerField(default=0)
 
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS)
-    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS)
-    payment_proof = models.ImageField(upload_to="payment_proofs/", null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=ORDER_STATUS,
+        default="pending"
+    )
 
-    status = models.CharField(max_length=20, choices=ORDER_STATUS)
+    delivery_fee = models.ForeignKey(
+        DeliveryFee,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
+    )
+
     qr_token = models.UUIDField(default=uuid.uuid4, unique=True)
-
-    delivery_fee = models.ForeignKey(DeliveryFee, on_delete=models.PROTECT)
-    shipment = models.OneToOneField(Shipment, on_delete=models.SET_NULL, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -93,12 +73,20 @@ class Order(models.Model):
 # Order Item
 # --------------------
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
-    product_variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT)
+    order = models.ForeignKey(
+        Order,
+        related_name="items",
+        on_delete=models.CASCADE
+    )
 
-    name = models.CharField(max_length=255)
+    product_variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.PROTECT
+    )
+
+    name = models.CharField(max_length=255, default="")
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    quantity = models.PositiveIntegerField()
+    quantity = models.PositiveIntegerField(default=1)
 
     paid_with_points = models.BooleanField(default=False)
     points_cost = models.PositiveIntegerField(default=0)
@@ -108,48 +96,58 @@ class OrderItem(models.Model):
 
 
 # --------------------
-# Cart
+# Shipment
 # --------------------
-class Cart(models.Model):
-    customer = models.OneToOneField(User, on_delete=models.CASCADE)
+class Shipment(models.Model):
+
+    SHIPMENT_STATUS = [
+        ("pending", "Pending"),
+        ("on_the_way", "On the way"),
+        ("delivered", "Delivered"),
+        ("canceled", "Canceled"),
+    ]
+
+    order = models.OneToOneField(
+        Order,
+        related_name="shipment",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+    courier = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="shipments"
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=SHIPMENT_STATUS,
+        default="pending"
+    )
+
+    cost = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Cart for {self.customer}"
-
-
-class CartItem(models.Model):
-    cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
-    product_variant = models.ForeignKey(ProductVariant, on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField()
-    paid_with_points = models.BooleanField(default=False)
-
-    class Meta:
-        unique_together = ("cart", "product_variant")
-
-
-# --------------------
-# Wishlist
-# --------------------
-class Wishlist(models.Model):
-    customer = models.OneToOneField(User, on_delete=models.CASCADE)
-
-
-class WishlistItem(models.Model):
-    wishlist = models.ForeignKey(Wishlist, related_name="items", on_delete=models.CASCADE)
-    product_variant = models.ForeignKey(ProductVariant, on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ("wishlist", "product_variant")
+        return f"Shipment for Order #{self.order_id}"
 
 
 # --------------------
 # Payment
 # --------------------
 class Payment(models.Model):
+
     PAYMENT_METHODS = [
         ("cod", "Cash on Delivery"),
         ("bank_transfer", "Bank Transfer"),
-        ("online", "Online Payment"),
+        ("online", "Online"),
     ]
 
     PAYMENT_STATUS = [
@@ -162,23 +160,25 @@ class Payment(models.Model):
     order = models.OneToOneField(
         Order,
         related_name="payment",
-        on_delete=models.PROTECT
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
     )
 
-    customer = models.ForeignKey(
+    user = models.ForeignKey(
         User,
         on_delete=models.PROTECT,
-        related_name="payments"
+        related_name="payments",
+        null=True,
+        blank=True
     )
 
-    amount = models.DecimalField(
-        max_digits=10,
-        decimal_places=2
-    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     method = models.CharField(
         max_length=20,
-        choices=PAYMENT_METHODS
+        choices=PAYMENT_METHODS,
+        default="cod"
     )
 
     status = models.CharField(
@@ -196,4 +196,66 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Payment for Order #{self.order.id}"
+        return f"Payment for Order #{self.order_id}"
+
+
+# --------------------
+# Cart
+# --------------------
+class Cart(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+    def __str__(self):
+        return f"Cart for {self.user}"
+
+
+class CartItem(models.Model):
+    cart = models.ForeignKey(
+        Cart,
+        related_name="items",
+        on_delete=models.CASCADE
+    )
+
+    product_variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE
+    )
+
+    quantity = models.PositiveIntegerField(default=1)
+    paid_with_points = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ("cart", "product_variant")
+
+
+# --------------------
+# Wishlist
+# --------------------
+class Wishlist(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+
+class WishlistItem(models.Model):
+    wishlist = models.ForeignKey(
+        Wishlist,
+        related_name="items",
+        on_delete=models.CASCADE
+    )
+
+    product_variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE
+    )
+
+    class Meta:
+        unique_together = ("wishlist", "product_variant")
