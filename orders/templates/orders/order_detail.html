@@ -17,6 +17,18 @@
         <span class="status {{ order.status }}">{{ order.get_status_display }}</span>
     </div>
 
+
+    <div class="order-timeline">
+        {% for step in timeline %}
+        <div class="step {% if step.done %}done{% endif %}">
+            <span class="dot"></span>
+            <span class="label">{{ step.label }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+
+
     <!-- Order Items -->
     <h3 class="section-title">Order Items</h3>
 
