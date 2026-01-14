@@ -1,0 +1,142 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/place_order.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+
+  <!-- HEADER -->
+  <div class="checkout-header">
+    <a href="{% url 'orders:checkout' %}" class="back-arrow">←</a>
+    <h2>Place Order</h2>
+  </div>
+
+<form method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  {% if error_message %}
+    <div class="error-box">
+      {{ error_message }}
+    </div>
+  {% endif %}
+
+
+  <!-- CUSTOMER INFO -->
+  <div class="box">
+    <h3 class="box-title">Customer Info</h3>
+
+    <input type="text" value="{{ user.full_name }}" disabled>
+
+    <input type="tel"
+           name="phone"
+           placeholder="Phone number (Egypt only)"
+           pattern="^01[0-2,5]{1}[0-9]{8}$"
+           required
+           value="{{ user.last_phone_number }}">
+  </div>
+
+  <!-- ADDRESS -->
+  <div class="box">
+    <h3 class="box-title">Delivery Address</h3>
+
+    <select name="province" id="provinceSelect" required>
+      <option value="">Select province</option>
+      {% for fee in delivery_fees %}
+        <option value="{{ fee.id }}" data-fee="{{ fee.fee }}">
+          {{ fee.province_name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <input type="text"
+           name="city"
+           placeholder="Maadi, 6 October"
+           value="{{ user.last_address_city }}"
+           required>
+
+    <textarea name="address_details"
+              placeholder="Street, building, nearby landmark"
+              required>{{ user.last_address_house_number }}</textarea>
+
+    <p id="deliveryFeeText" class="delivery-fee"></p>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="box">
+    <h3 class="box-title">Payment Method</h3>
+
+    <label>
+      <input type="radio" name="payment_method" value="cod" checked>
+      Cash on Delivery
+    </label>
+
+    <label>
+      <input type="radio" name="payment_method" value="bank_transfer">
+      Bank Transfer
+    </label>
+
+    <div id="bankTransferBox" style="display:none;">
+      <p>Account Name: Rola Store</p>
+      <p>Account Number: XXXX-XXXX-XXXX</p>
+
+      <input type="file"
+             name="payment_proof"
+             accept="image/*">
+      <small>Upload transfer receipt here</small>
+    </div>
+  </div>
+
+
+
+<!--
+
+        🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨
+        🚩🚩🚩🚩🚩🚩🚩🚩🚩🚩🚩🚩
+        🔪🔪🔪🔪🔪🔪الفرونت ايييييينننندددد بعدووو من هوووووون🔪🔪🔪🔪🔪🔪🔪
+        🛑🛑🛑🛑🛑🛑🛑🛑 احذروا الاقتراب🛑🛑🛑🛑🛑🛑🛑🛑
+        اللعب هنا قد ينهي حياتش مش بس صداقتنا😂🔪
+        ليس الجمال بالمظهر انما الجمال بالمظهر فعلا بس هذا يلا مشي صح خلوه بشع لا تلمسوه🙂
+
+-->
+
+  <!-- POINTS OPTION -->
+    {% if available_options %}
+    <div class="box">
+      <h3 class="box-title">Use Points</h3>
+      {% for opt in available_options %}
+        <label>
+          <input type="radio" name="points_option" data-points="{{ opt.points }}" data-percentage="{{ opt.percentage }}">
+          Use {{ opt.points }} points ({{ opt.percentage }}%)
+        </label>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Hidden input لنقاط المستخدم -->
+  <input type="hidden" name="points_used" id="pointsUsed" value="0">
+
+  <!-- SUMMARY -->
+    <div class="box">
+      <div class="row">
+        <span>Subtotal</span>
+        <span id="subtotal">{{ subtotal }} EGP</span>
+      </div>
+      <div class="row total">
+        <span>Total after discount</span>
+        <span id="finalTotal">{{ subtotal }} EGP</span>
+      </div>
+      <button class="btn">Confirm Order</button>
+    </div>
+
+</form>
+
+</div>
+
+<script src="{% static 'orders/js/place_order.js' %}"></script>
+
+
+
+{% endblock %}

@@ -35,11 +35,7 @@ document.getElementById("qtyMinus").onclick = () => {
 
 
 
-// wishlist toggle (visual only now)
-const wish = document.getElementById("wishlistBtn");
-wish.onclick = () => {
-  wish.classList.toggle("active");
-};
+
 
 // variant selection logic
 const sizeBtns = document.querySelectorAll(".size-btn");
@@ -78,15 +74,20 @@ function updateVariant() {
   });
 
   // لو ما لقينا تطابق كامل → خذ أقرب Variant
+  //if (!variant) {
+    //variant = window.variants.find(v =>
+      //(sizeId && v.size === sizeId) ||
+      //(scentId && v.scent === scentId)
+    //);
+  //}
+
+  //if (!variant) return;
+  
+   // إذا ما لاقى أي variant، خذ أول واحد متاح
   if (!variant) {
-    variant = window.variants.find(v =>
-      (sizeId && v.size === sizeId) ||
-      (scentId && v.scent === scentId)
-    );
+    variant = window.variants[0];  // ← هنا مهم جداً
   }
 
-  if (!variant) return;
-  
   // ⭐ خزّني الـ variant الحالي
   currentVariant = variant;
 
@@ -118,7 +119,11 @@ function updateVariant() {
   /* ========= إعادة ضبط الكمية ========= */
   qty = 1;
   qtyVal.textContent = qty;
-
+/*hereeeeeeeeeeeeeeeeeeeeeeeeeeeeee*/
+  if (wish && currentVariant) {
+    wish.dataset.variant = currentVariant.id;
+  }
+/* to hereeeeeeeee edited for wishlist */
 
   // تفعيل زر Add to cart فقط لو الاختيار كامل
   
@@ -150,6 +155,14 @@ function updateVariant() {
   validateQty();
 
 
+}
+
+// --- تفعيل تلقائي للمنتجات بدون خيارات ---
+if (!hasSizeOptions && !hasScentOptions) {
+  currentVariant = window.variants[0]; // أهم خطوة
+  addToCartBtn.disabled = false;
+  addToCartBtn.classList.remove("disabled");
+  if (variantMsg) variantMsg.style.display = "none";
 }
 
 
@@ -195,9 +208,20 @@ updateOptionAvailability();
 
 
 // لو المنتج بدون size وبدون scent → فعّل مباشرة
-if (!hasSizeOptions && !hasScentOptions) {
-  updateVariant();
+//if (!hasSizeOptions && !hasScentOptions) {
+  //updateVariant();
+//}
+
+// لو المنتج بدون أي خيارات → فعّل الزر مباشرة
+if (!hasSizeOptions && !hasScentOptions && window.variants.length) {
+  currentVariant = window.variants[0]; // اختر أول variant
+  addToCartBtn.disabled = false;
+  addToCartBtn.classList.remove("disabled");
+  if (variantMsg) variantMsg.style.display = "none";
+  console.log("Product has no options, currentVariant:", currentVariant);
 }
+
+
 
 
 
@@ -240,6 +264,73 @@ scentBtns.forEach(btn => {
     btn.classList.add("active");
     selectedScent = btn.dataset.scent;
     updateVariant();
+  });
+});
+
+
+
+// for add to cart button
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+
+
+addToCartBtn.addEventListener("click", () => {
+  console.log("Clicked Add to cart, currentVariant:", currentVariant);
+  //if (!currentVariant) return;
+  if (!currentVariant || !currentVariant.id) {
+    console.error("No variant selected or missing ID!", currentVariant);
+    return;
+  }
+  
+  addToCartBtn.disabled = true; // منع spam clicks
+
+  fetch(addToCartBtn.dataset.url, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": getCookie("csrftoken"),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      variant_id: currentVariant.id,
+      quantity: qty
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      // تجربة مستخدم حلوة
+      alert("Added to cart 🛒");
+      window.location.href = "/orders/cart/";
+    } else {
+      alert(data.error || "Something went wrong");
+      addToCartBtn.disabled = false;
+    }
+
+  //if (data.success) {
+    //  showToast("Added to cart 🛒");
+      //setTimeout(() => {
+        //window.location.href = "/orders/cart/";
+      //}, 800);
+    //}
+
+  })
+  .catch(() => {
+    alert("Network error");
+    addToCartBtn.disabled = false;
   });
 });
 

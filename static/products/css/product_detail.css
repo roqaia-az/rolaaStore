@@ -342,6 +342,13 @@ body {
   margin-bottom: 4px;
 }
 
+#addToCartBtn {
+  cursor: pointer;
+}
+
+
+#addToCartBtn:disabled {
+  cursor: not-allowed;
 .r-top strong {
   font-size: 13px;
   color: #111;

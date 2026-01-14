@@ -1,0 +1,91 @@
+body {
+  background: #f5f5f5;
+}
+
+.checkout-page {
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 0 10px;
+}
+
+.checkout-header {
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.back-arrow {
+  font-size: 22px;
+  text-decoration: none;
+  color: black;
+}
+
+.box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.box-title {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.total {
+  font-weight: bold;
+  font-size: 18px;
+  color: red;
+}
+
+.btn {
+  width: 100%;
+  background: black;
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+
+/* ==== Checkout Items (same as order details) ==== */
+
+.checkout-items .item-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.checkout-items .item-card img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.checkout-items .item-card .info {
+  flex: 1;
+}
+
+.checkout-items .price {
+  font-weight: bold;
+}
+
+.checkout-items .qty {
+  font-size: 14px;
+  color: #666;
+}

@@ -261,9 +261,9 @@
   "pk": 4,
   "fields": {
     "name": "Acne Spot Cream",
-    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away � all while being gentle on your skin. Smooth, clear confidence in one tube.",
+    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away all while being gentle on your skin. Smooth, clear confidence in one tube.",
     "created_at": "2025-12-29T14:15:19.104Z",
-    "updated_at": "2026-01-01T10:24:21.382Z",
+    "updated_at": "2026-01-14T18:14:07.550Z",
     "categories": [
       3,
       14,
@@ -342,10 +342,10 @@
   "model": "products.product",
   "pk": 8,
   "fields": {
-    "name": "Korean Scrap � Coffee",
+    "name": "Korean Scrap  Coffee",
     "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet",
     "created_at": "2026-01-01T19:31:45.491Z",
-    "updated_at": "2026-01-01T19:31:45.491Z",
+    "updated_at": "2026-01-14T18:12:39.883Z",
     "categories": [
       3,
       18,
@@ -362,7 +362,7 @@
     "name": "Moisturizing Body Bar",
     "description": "A rich, creamy bar that melts into the skin to deeply hydrate and soften with every wash. Leaves the body silky-smooth, nourished, and lightly scented for an everyday freshness",
     "created_at": "2026-01-01T20:02:18.080Z",
-    "updated_at": "2026-01-01T20:02:18.080Z",
+    "updated_at": "2026-01-14T18:15:45.773Z",
     "categories": [
       3,
       18,
@@ -671,12 +671,14 @@
     "product": 2,
     "size": null,
     "scent": null,
-    "default_image": null,
+    "default_image": 1,
     "sku": null,
     "price": "110.00",
     "stock": 60,
     "description": "A deeply nourishing foot balm formulated to provide intense moisture for dry and rough feet. Helps soften the skin, restore comfort, and keep feet feeling smooth and hydrated. Ideal for daily care.",
-    "created_at": "2025-12-29T14:01:45.862Z"
+    "created_at": "2025-12-29T14:01:45.862Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -686,12 +688,14 @@
     "product": 3,
     "size": null,
     "scent": null,
-    "default_image": null,
+    "default_image": 14,
     "sku": null,
     "price": "95.00",
     "stock": 35,
     "description": "A gentle yet effective cleansing balm designed to deeply cleanse the skin. It melts away makeup, sunscreen, and impurities, leaving the skin clean, soft, and refreshed. Ideal for use before facial cleanser or as a makeup remover. Suitable for all skin types.",
-    "created_at": "2025-12-29T14:05:03.823Z"
+    "created_at": "2025-12-29T14:05:03.823Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -701,12 +705,14 @@
     "product": 4,
     "size": null,
     "scent": null,
-    "default_image": null,
+    "default_image": 13,
     "sku": null,
     "price": "75.00",
     "stock": 43,
-    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away � all while being gentle on your skin. Smooth, clear confidence in one tube.",
-    "created_at": "2025-12-29T14:15:19.124Z"
+    "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away  all while being gentle on your skin. Smooth, clear confidence in one tube.",
+    "created_at": "2025-12-29T14:15:19.124Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -721,7 +727,9 @@
     "price": "100.00",
     "stock": 22,
     "description": "Soft, sweet, and cozy. A fast-absorbing hand cream that melts into your skin and leaves a warm vanilla scent that stays. Smooth hands, soft vibes",
-    "created_at": "2025-12-29T14:25:12.451Z"
+    "created_at": "2025-12-29T14:25:12.451Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -736,7 +744,9 @@
     "price": "100.00",
     "stock": 22,
     "description": "Fresh, juicy, and fun. This lightweight cream hydrates instantly and leaves a fruity blueberry scent that makes your hands feel (and smell) irresistible",
-    "created_at": "2025-12-29T14:25:12.452Z"
+    "created_at": "2025-12-29T14:25:12.452Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -751,7 +761,9 @@
     "price": "100.00",
     "stock": 30,
     "description": "Elegant and floral. A silky-feel hand cream that softens dry skin and wraps it in a delicate bouquet-like scent. Feminine, fresh, unforgettable",
-    "created_at": "2025-12-29T14:25:12.452Z"
+    "created_at": "2025-12-29T14:25:12.452Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -761,12 +773,14 @@
     "product": 6,
     "size": null,
     "scent": null,
-    "default_image": null,
+    "default_image": 9,
     "sku": null,
     "price": "270.00",
     "stock": 40,
     "description": "A lightweight, fast-absorbing serum formulated with niacinamide to help balance oil, refine the appearance of pores, and improve overall skin texture. Leaves the skin feeling smooth, fresh, and hydrated. Suitable for daily use and all skin types. Size: 55ml.",
-    "created_at": "2025-12-29T14:31:01.597Z"
+    "created_at": "2025-12-29T14:31:01.597Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -781,7 +795,9 @@
     "price": "115.00",
     "stock": 0,
     "description": "A lightweight, fast-absorbing serum designed to strengthen weak nails and deeply nourish dry cuticles. Packed with vitamins and botanical oils for healthier, longer-looking nails. Perfect for everyday use to maintain a clean, glossy, salon-fresh look at home.",
-    "created_at": "2026-01-01T19:23:25.846Z"
+    "created_at": "2026-01-01T19:23:25.846Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -796,7 +812,9 @@
     "price": "90.00",
     "stock": 15,
     "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(S)",
-    "created_at": "2026-01-01T19:33:01.814Z"
+    "created_at": "2026-01-01T19:33:01.814Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -811,7 +829,9 @@
     "price": "120.00",
     "stock": 0,
     "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(M)",
-    "created_at": "2026-01-01T19:33:50.391Z"
+    "created_at": "2026-01-01T19:33:50.391Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -825,8 +845,10 @@
     "sku": null,
     "price": "40.00",
     "stock": 20,
-    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you�ll love all day(S)",
-    "created_at": "2026-01-01T20:03:53.847Z"
+    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you'll love all day(S)",
+    "created_at": "2026-01-01T20:03:53.847Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -840,8 +862,10 @@
     "sku": null,
     "price": "50.00",
     "stock": 0,
-    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you�ll love all day(M)",
-    "created_at": "2026-01-01T20:04:29.087Z"
+    "description": "Sweet, juicy strawberry-infused hydration. This softening bar leaves your skin smooth, glowing, and delicately scented with a fruity touch you'll love all day(M)",
+    "created_at": "2026-01-01T20:04:29.087Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -855,8 +879,10 @@
     "sku": null,
     "price": "40.00",
     "stock": 20,
-    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel � perfect for morning showers(S)",
-    "created_at": "2026-01-01T20:05:33.966Z"
+    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel , perfect for morning showers(S)",
+    "created_at": "2026-01-01T20:05:33.966Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {
@@ -870,8 +896,10 @@
     "sku": null,
     "price": "50.00",
     "stock": 0,
-    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel � perfect for morning showers(M)",
-    "created_at": "2026-01-01T20:06:04.610Z"
+    "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel , perfect for morning showers(M)",
+    "created_at": "2026-01-01T20:06:04.610Z",
+    "is_available_for_points": false,
+    "points_required": null
   }
 },
 {

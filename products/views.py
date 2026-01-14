@@ -14,6 +14,8 @@ from django.db.models import Q, Count
 
 from django.utils import timezone
 
+from orders.models import Wishlist
+
 
 
 def product_list(request, category_slug=None):
@@ -136,6 +138,20 @@ def product_detail(request, product_id):
             if is_available
             else variants.first()
         )
+
+
+    # ===========================
+    # ❤️ Wishlist check
+    # ===========================
+    in_wishlist = False
+
+    if request.user.is_authenticated and active_variant:
+        wishlist = Wishlist.objects.filter(user=request.user).first()
+        if wishlist:
+            in_wishlist = wishlist.items.filter(
+                product_variant=active_variant
+            ).exists()
+
     # تحويل sizes وscents إلى list لتجنب مشاكل الـ set في التيمبلت
     
     sizes = variants.values_list("size", flat=True).distinct()
@@ -248,7 +264,7 @@ def product_detail(request, product_id):
         "active_variant": active_variant,
         #"related": related,
         "related_products": related_products,
-        "in_wishlist": False,
+        "in_wishlist": in_wishlist,
         "is_available": is_available,
         "available_variants": available_variants,
     }
