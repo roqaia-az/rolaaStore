@@ -1,0 +1,92 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/wishlist.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="wishlist-page">
+
+  <div class="wishlist-header">
+    <a href="javascript:history.back()">←</a>
+    <h2>Wishlist</h2>
+  </div>
+
+  {% if not items %}
+    <div class="empty-box">
+      <div class="heart">♡</div>
+      <p>Favorites are empty!</p>
+      <a href="/products/" class="shop-btn">Shop Now</a>
+    </div>
+  {% endif %}
+
+  <div class="products-grid">
+    {% for item in items %}
+      {% with v=item.product_variant p=item.product_variant.product %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' p.id %}">
+
+          <div class="img-box">
+            {% if p.has_sale %}
+              <span class="badge-sale">Sale</span>
+            {% endif %}
+            {% if v.default_image %}
+                <img src="{{ v.default_image.image.url }}">
+            {% elif p.images.first %}
+                <img src="{{ p.images.first.image.url }}">
+            {% else %}
+                <img src="{% static 'images/logo.jpg' %}">
+            {% endif %}
+          </div>
+
+
+          <h4>{{ p.name }}</h4>
+        </a>
+
+        <div class="card-footer">
+          <span class="price">
+            {{ v.get_discounted_price }} EGP
+          </span>
+          <button class="fav-btn active"
+                  data-variant="{{ v.id }}">♥</button>
+        </div>
+      </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+
+    {% if suggestions %}
+    <h3 class="section-title">You may also like</h3>
+    <div class="products-grid">
+        {% for v in suggestions %}
+            <div class="product-card">
+                <a href="{% url 'product_detail' v.product.id %}">
+                    <div class="img-box">
+                        {% if v.default_image %}
+                            <img src="{{ v.default_image.image.url }}">
+                        {% elif v.product.images.first %}
+                            <img src="{{ v.product.images.first.image.url }}">
+                        {% else %}
+                            <img src="{% static 'images/logo.jpg' %}">
+                        {% endif %}
+                    </div>
+
+                    <h4>{{ v.product.name }}</h4>
+                </a>
+
+                <div class="card-footer">
+                    <span class="price">
+                        {{ v.get_discounted_price }} EGP
+                    </span>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+
+</div>
+
+<script src="{% static 'orders/js/wishlist.js' %}"></script>
+{% endblock %}

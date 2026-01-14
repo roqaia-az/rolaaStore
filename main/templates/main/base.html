@@ -14,17 +14,20 @@
     <link rel="stylesheet" href="{% static 'main/css/header.css' %}">
     <link rel="stylesheet" href="{% static 'main/css/footer.css' %}">
     <link rel="stylesheet" href="{% static 'main/css/bottom_nav.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/base.css' %}">
 
     <!-- Extra CSS for specific pages -->
     {% block extra_css %}{% endblock %}
 </head>
 
 <body>
+    <div id="toast" class="toast"></div>
 
     <!-- Main Page Content -->
     {% block content %}{% endblock %}
 
     <script src="{% static 'main/js/header.js' %}"></script>
+    <script src="{% static 'main/js/base.js' %}"></script>
     <!-- Extra JS (optional) -->
     {% block extra_js %}{% endblock %}
 </body>

@@ -99,12 +99,23 @@
 
     <!-- أزرار -->
     <div class="actions">
-      <button id="wishlistBtn" class="{% if in_wishlist %}active{% endif %}">♡</button>
+      <button id="wishlistBtn"
+              data-variant="{{ active_variant.id }}"
+              class="fav-btn {% if in_wishlist %}active{% endif %}">
+        ♡
+      </button>
+
       <!-- <button id="addToCartBtn" 
               {% if not is_available %}disabled class="disabled"{% endif %}>
           Add to cart
       </button> -->  <!-- this was to disable addToCart button instead of the below one. when an out of stock variant is in the cart and the customer tries to buy it, i think is useless -->
-      <button id="addToCartBtn" disabled class="disabled">Add to cart</button>
+      <button id="addToCartBtn"
+          data-url="{% url 'orders:add_to_cart' %}"
+          disabled
+          class="disabled">
+        Add to cart
+      </button>
+
 
 
       {% if sizes or scents %}
@@ -204,4 +215,5 @@
 
 {% block extra_js %}
 <script src="{% static 'products/js/product_detail.js' %}"></script>
+<script src="{% static 'orders/js/wishlist.js' %}"></script>
 {% endblock %}

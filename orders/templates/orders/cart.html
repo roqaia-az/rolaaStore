@@ -1,0 +1,66 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/cart.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "main/header.html" %}
+
+<div class="cart-container">
+  <h2>Your Cart</h2>
+
+  {% if items %}
+    {% for item in items %}
+    <div class="cart-item">
+
+      <!-- checkbox -->
+      <input type="checkbox"
+          class="select-item"
+          data-id="{{ item.id }}"
+          data-price="{{ item.product_variant.get_discounted_price }}"
+          data-qty="{{ item.quantity }}"
+          checked>
+
+      <img src="{{ item.product_variant.default_image.image.url }}">
+
+      <div class="info">
+        <h4>{{ item.product_variant }}</h4>
+        <p>{{ item.product_variant.get_discounted_price }} EGP</p>
+
+        <!-- quantity -->
+        <div class="qty-control">
+          <button type="button" class="qty-btn minus" data-id="{{ item.id }}">−</button>
+          <span class="qty">{{ item.quantity }}</span>
+          <button type="button" class="qty-btn plus" data-id="{{ item.id }}">+</button>
+        </div>
+
+        <!-- delete -->
+        <button type="button" class="remove-item" data-id="{{ item.id }}">
+          Remove
+        </button>
+      </div>
+
+    </div>
+    {% endfor %}
+
+
+    <div class="cart-summary">
+      <p>Subtotal: <strong id="cartSubtotal">{{ subtotal }} EGP</strong></p>
+      <form method="POST" action="{% url 'orders:checkout' %}" id="checkoutForm">
+        {% csrf_token %}
+        <input type="hidden" name="selected_items" id="selectedItems">
+        <button type="submit" class="btn">Checkout</button>
+      </form>
+
+    </div>
+  {% else %}
+    <p>Your cart is empty 🛒</p>
+  {% endif %}
+</div>
+
+{% include "main/footer.html" %}
+<script src="{% static 'orders/js/cart.js' %}"></script>
+
+{% endblock %}

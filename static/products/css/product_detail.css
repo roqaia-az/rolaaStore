@@ -194,6 +194,14 @@
 }
 
 
+#addToCartBtn {
+  cursor: pointer;
+}
+
+
+#addToCartBtn:disabled {
+  cursor: not-allowed;
+}
 
 
 

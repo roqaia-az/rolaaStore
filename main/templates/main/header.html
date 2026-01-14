@@ -33,8 +33,8 @@
                 {% endif %}
                 <a href="{% url 'profile' %}"><i class="fa-regular fa-user"></i></a>
                 <a href="#"><i class="fa-regular fa-bell"></i></a>
-                <a href="#"><i class="fa-regular fa-heart"></i></a>
-                <a href="#"><i class="fa-solid fa-cart-shopping"></i></a>
+                <a href="{% url 'orders:wishlist' %}"><i class="fa-regular fa-heart"></i></a>
+                <a href="{% url 'orders:cart' %}"><i class="fa-solid fa-cart-shopping"></i></a>
                 <!--<a href="{% url 'home' %}"><i class="fa-solid fa-store"></i></a>--><!-- home icon-->
             </div>
 
