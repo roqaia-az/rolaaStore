@@ -5,8 +5,9 @@ body {
 }
 
 .orders-page {
-    padding: 16px 16px 0 16px;
+    padding: 16px;
     max-width: 600px;
+    padding-bottom: 10px!important;
     margin: 0 auto;
     min-height: 100vh;
     display: flex;
@@ -19,7 +20,7 @@ body {
     display: flex;
     align-items: center;
     position: relative;
-    height: 56px; /* زيادة الارتفاع للهاتف */
+    height: 56px;
     min-height: 56px;
 }
 
@@ -35,54 +36,39 @@ body {
     margin: auto;
     font-size: 18px;
     font-weight: 600;
-    /* إضافة media query للهاتف */
-    padding-top: 4px; /* مسافة إضافية للهاتف */
+    padding-top: 4px;
 }
 
-/* ===== MEDIA QUERY للهاتف ===== */
-@media (max-width: 768px) {
-    .orders-header {
-        height: 60px; /* ارتفاع أكبر للهاتف */
-        min-height: 60px;
-    }
-    
-    .page-title {
-        font-size: 17px;
-        padding-top: 8px; /* إظهار النص كامل */
-    }
-    
-    .back-btn {
-        top: 2px; /* تعديل موضع الزر */
-    }
-}
-
+/* خط فاصل تحت الهيدر */
 .header-divider {
-    height: 1px;
+    height: 2px;
     background-color: rgb(233, 232, 232);
-    margin: 12px 0 16px;
+    margin: 16px auto 20px;
     width: 100%;
 }
 
 /* ===== FILTERS ===== */
 .filters {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 20px;
+    padding: 8px 4px;
+    margin-bottom: 16px;
+    -webkit-overflow-scrolling: touch;
 }
 
 .filters a {
-    min-width: 90px;
+    min-width: 85px;
     text-align: center;
-    padding: 8px 14px;
+    padding: 8px 12px;
     background: #fff;
     border: 1.5px solid #f3c2cc;
     border-radius: 12px;
     text-decoration: none;
     color: #444;
-    font-size: 14px;
+    font-size: 13px;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
@@ -94,9 +80,10 @@ body {
 
 /* ===== CONTENT ===== */
 .orders-content {
-    flex: 1;
+    flex: 0 0 auto; /* تعديل: منع التمدد */
     display: flex;
     flex-direction: column;
+    margin-bottom: 16px !important;
 }
 
 /* ===== ORDER CARD ===== */
@@ -131,7 +118,109 @@ body {
 .empty {
     text-align: center;
     color: #999;
-    margin-top: auto;
-    padding: 20px 0 0 0;
-    margin-bottom: 0;
+    margin: 0 !important;
+    padding: 40px 20px !important;
+}
+
+/* ===== FOOTER الجديد ===== */
+footer, .footer {
+    margin: 0 !important;
+    padding: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ===== MOBILE RESPONSIVE - الجوال ===== */
+@media (max-width: 768px) {
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow: auto !important;
+        height: auto !important;
+ /* تعديل: السماح بالتمرير */
+        display: block; /* تعديل: إلغاء flex */
+    }
+
+    .orders-page {
+        padding: 16px;
+        padding-bottom: 17px;
+        padding-bottom: 10px !important; /* مساحة للفوتر */
+        min-height: auto;
+        overflow-y: visible; /* تعديل: تمرير طبيعي */
+        box-sizing: border-box;
+    }
+
+    /* الفوتر ثابت في أسفل الجوال */
+ 
+
+    .orders-content {
+        padding-bottom: 20px;
+    }
+
+    .empty {
+        padding: 40px 16px !important;
+    }
+
+    .orders-header {
+        height: 60px;
+        min-height: 60px;
+        margin-top: 40px;
+    }
+
+    .page-title {
+        font-size: 17px;
+        padding-top: 8px;
+    }
+
+    .back-btn {
+        top: 20px;
+    }
+
+    .header-divider {
+        width: 100vw;
+        position: relative;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        max-width: none;
+    }
+
+    .filters {
+        gap: 6px;
+        padding: 6px 8px;
+        margin-bottom: 12px;
+    }
+
+    .filters a {
+        min-width: 75px;     /* عرض مناسب */
+        padding: 10px 8px;   /* حشوة متناسقة */
+        font-size: 12px;     /* خط مناسب */
+        border-width: 1.5px;
+        border-radius: 10px;
+        flex: 1;             /* توزيع متساوي */
+        max-width: 90px;     /* حد أقصى */
+    }
+
+    /* الفلتر النشط */
+    .filters a.active {
+        padding: 11px 9px;   /* شوية أكبر من الباقي */
+        font-weight: 600;
+    }
+    footer, .footer {
+        margin-top: 0 !important;
+        margin-bottom: 0!important;
+    }
+
+}
+
+/* ===== ديسكتوب ===== */
+@media (min-width: 769px) {
+    .orders-page {
+        min-height: auto;
+    }
+    
+    footer, .footer {
+        margin-top: 0 !important;
+    }
 }

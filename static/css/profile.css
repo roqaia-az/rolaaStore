@@ -1,12 +1,14 @@
 /* ===================== */
 /*     PROFILE PAGE      */
 /* ===================== */
-
+body{
+    background-color:  #f7f7f7;
+}
 .profile-page {
     padding: 20px;
     background: #f7f7f7;
     min-height: 100vh;
-    padding-bottom: 100px; /* space for bottom nav */
+    padding-bottom: 0; /* نزيل المساحة أسفل الفوتر */
 }
 
 /* ===== HEADER ===== */
@@ -19,6 +21,7 @@
     gap: 20px;
     margin-bottom: 20px;
     box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    flex-wrap: nowrap; /* يمنع نزول الاسم والإيميل تحت الصورة */
 }
 
 /* Avatar Circle */
@@ -32,18 +35,30 @@
     align-items: center;
     font-size: 38px;
     color: #666;
+    flex-shrink: 0;
 }
 
 /* User Info */
-.user-info h3 {
+.user-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.user-info h3, .user-info p {
     margin: 0;
+    white-space: nowrap; /* الاسم والإيميل لا ينزل */
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-info h3 {
     font-size: 20px;
     font-weight: 600;
     color: #333;
 }
 
 .user-info p {
-    margin: 3px 0 0;
     font-size: 15px;
     color: #777;
 }
@@ -61,7 +76,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: relative;
+    flex-shrink: 0;
+    margin-top: 0;
 }
 
 .points-box strong {
@@ -94,19 +110,17 @@
     transition: 0.2s ease;
 }
 
-/* Remove border from last */
 .profile-menu a:last-child {
     border-bottom: none;
 }
 
-/* Hover effect */
 .profile-menu a:hover {
     background: #f9f9f9;
     padding-left: 25px;
     font-weight: 600;
 }
 
-/* Logout style */
+/* Logout / Login style */
 .logout-btn {
     color: red !important;
 }
@@ -116,8 +130,41 @@
     font-weight: 600;
 }
 
-
 .active-tap {
     background: #ffe6f4 !important;
     transition: 0.15s;
 }
+
+/* ===== FOOTER FIXES ===== */
+footer, .bottom-nav {
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media screen and (max-width: 768px) {
+    .profile-header {
+        padding: 15px 20px;
+        gap: 15px;
+        margin-top: 0 !important;
+    }
+
+    .user-info h3 {
+        font-size: 18px;
+    }
+
+    .user-info p {
+        font-size: 14px;
+    }
+
+    .points-box {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .profile-menu a {
+        padding: 12px 15px;
+        font-size: 15px;
+    } 
+}
+
