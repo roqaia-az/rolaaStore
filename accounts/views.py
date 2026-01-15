@@ -14,6 +14,9 @@ from django.utils.encoding import force_bytes
 from django.urls import reverse
 from django.contrib.auth import logout
 
+#adding ratelimit to login view
+from django_ratelimit.decorators import ratelimit
+from main.views import ratelimit_error
 
 #from django.contrib.auth.hashers import check_password
 
@@ -23,7 +26,12 @@ User = get_user_model()
 ########################
 # SIGN UP
 ########################
+@ratelimit(key='ip', rate='3/m', block=False)
 def sign_up(request):
+    
+    if getattr(request, 'limited', False):
+        return ratelimit_error(request)
+    
     if request.method == "POST":
         full_name = request.POST.get("name")
         email = request.POST.get("email")
@@ -52,7 +60,12 @@ def sign_up(request):
 ########################
 # LOGIN
 ########################
+@ratelimit(key='ip', rate='5/m', block=False)
 def login(request):
+    
+    if getattr(request, 'limited', False):
+        return ratelimit_error(request)
+    
     if request.method == "POST":
         email = request.POST.get("email")
         password = request.POST.get("password")
@@ -72,7 +85,12 @@ def login(request):
 ########################
 # FORGET PASSWORD
 ########################
+@ratelimit(key='ip', rate='3/m', block=False)
 def forget_password(request):
+    
+    if getattr(request, 'limited', False):
+        return ratelimit_error(request)
+    
     if request.method == 'POST':
         email = request.POST.get('email')
 

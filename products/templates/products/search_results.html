@@ -1,0 +1,60 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/search_results.css' %}">
+{% endblock %}
+
+
+{% block content %}
+<div class="search-page">
+
+  <h2 class="search-title">
+    Search results for "<span>{{ query }}</span>"
+    <small>({{ results_count }} results)</small>
+  </h2>
+
+  {% if products %}
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card">
+
+      <div class="product-image">
+        <img src="{{ product.image }}" alt="{{ product.name }}">
+        {% if product.has_sale %}
+          <span class="sale-badge">SALE</span>
+        {% endif %}
+      </div>
+
+      <div class="product-info">
+        <h3>{{ product.name }}</h3>
+
+        <div class="price">
+          {% if product.has_sale %}
+            <span class="old-price">${{ product.price }}</span>
+            <span class="new-price">${{ product.discounted_price }}</span>
+          {% else %}
+            <span class="new-price">${{ product.price }}</span>
+          {% endif %}
+        </div>
+
+        <a href="{% url 'product_detail' product.id %}" class="btn-view">
+          View Product
+        </a>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="no-results">
+      <p>😕 No products match your search</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/search_results.js' %}"></script>
+{% endblock %}

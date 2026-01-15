@@ -11,3 +11,5 @@ def footer(request):
 def categories_page(request):
     return render(request, "main/categories.html")
 
+def ratelimit_error(request, exception=None):
+    return render(request, "main/error.html", status=429)

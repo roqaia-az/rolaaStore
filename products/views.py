@@ -16,6 +16,11 @@ from django.utils import timezone
 
 from orders.models import Wishlist
 
+#imports for search
+from django.db.models import Q
+from products.utils.product_helpers import get_product_display_data
+from django_ratelimit.decorators import ratelimit
+from main.views import ratelimit_error
 
 
 def product_list(request, category_slug=None):
@@ -270,3 +275,53 @@ def product_detail(request, product_id):
     }
 
     return render(request, "products/product_detail.html", context)
+
+#search function
+@ratelimit(key='ip', rate='2/m', block=False)
+def search_products(request):
+    if getattr(request, 'limited', False):
+        return ratelimit_error(request)
+    
+    query = request.GET.get("q", "").strip()
+    
+    if len(query) > 100:
+        query = query[:100]
+
+
+    products = Product.objects.available().prefetch_related(
+        "variants",
+        "images",
+        "categories"
+    )
+
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(categories__name__icontains=query)
+        ).distinct()
+
+    product_data = []
+
+    for product in products:
+        data = get_product_display_data(product, with_timer=True)
+        if not data:
+            continue
+
+        product_data.append({
+            "id": product.id,
+            "name": product.name,
+            "price": data["price"],
+            "discounted_price": data["discounted_price"],
+            "has_sale": data["has_sale"],
+            "sale_end": data["sale_end"],
+            "image": data["image"],
+        })
+
+    context = {
+        "products": product_data,
+        "query": query,
+        "results_count": len(product_data),
+    }
+
+    return render(request, "products/search_results.html", context)
