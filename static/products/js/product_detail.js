@@ -20,7 +20,9 @@ document.getElementById("qtyPlus").onclick = () => {
     qty++;
     qtyVal.textContent = qty;
   }
-
+////////////////tooooooooooo hereeeeeeeeeeeeee
+//////e7taid
+/////////////////tt
   validateQty();
 };
 
@@ -46,6 +48,8 @@ let selectedScent = null;
 
 const addToCartBtn = document.getElementById("addToCartBtn");
 const variantMsg = document.getElementById("variantMsg");
+
+const wish = document.getElementById("wishlistBtn");
 
 const hasSizeOptions = sizeBtns.length > 0;
 const hasScentOptions = scentBtns.length > 0;
@@ -287,6 +291,29 @@ function getCookie(name) {
 }
 
 
+function showToast(message, isError = false) {
+  let toast = document.getElementById("toastMsg");
+
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toastMsg";
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent = message;
+  toast.className = "toast " + (isError ? "toast-error" : "toast-success");
+
+  // إظهار
+  toast.style.opacity = "1";
+  toast.style.pointerEvents = "none";
+
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => {
+    toast.style.opacity = "0";
+  }, 1800);
+}
+
+
 
 addToCartBtn.addEventListener("click", () => {
   console.log("Clicked Add to cart, currentVariant:", currentVariant);
@@ -312,13 +339,22 @@ addToCartBtn.addEventListener("click", () => {
   .then(res => res.json())
   .then(data => {
     if (data.success) {
-      // تجربة مستخدم حلوة
-      alert("Added to cart 🛒");
-      window.location.href = "/orders/cart/";
+      showToast("Successfully added to cart 🛒");
+
+      // (اختياري) تحديث عدّاد السلة لو عندك عنصر له id="cartCount"
+      if (data.cart_count !== undefined) {
+        const cartCountEl = document.getElementById("cartCount");
+        if (cartCountEl) cartCountEl.textContent = data.cart_count;
+      }
+
+      // رجّع الزر يشتغل بعد الإضافة
+      addToCartBtn.disabled = false;
+
     } else {
-      alert(data.error || "Something went wrong");
+      showToast(data.error || "please try again", true);
       addToCartBtn.disabled = false;
     }
+
 
   //if (data.success) {
     //  showToast("Added to cart 🛒");

@@ -913,6 +913,46 @@
   }
 },
 {
+  "model": "orders.cartitem",
+  "pk": 36,
+  "fields": {
+    "cart": 1,
+    "product_variant": 3,
+    "quantity": 1,
+    "paid_with_points": false
+  }
+},
+{
+  "model": "orders.cartitem",
+  "pk": 37,
+  "fields": {
+    "cart": 1,
+    "product_variant": 6,
+    "quantity": 1,
+    "paid_with_points": false
+  }
+},
+{
+  "model": "orders.cartitem",
+  "pk": 38,
+  "fields": {
+    "cart": 1,
+    "product_variant": 14,
+    "quantity": 1,
+    "paid_with_points": false
+  }
+},
+{
+  "model": "orders.cartitem",
+  "pk": 39,
+  "fields": {
+    "cart": 1,
+    "product_variant": 10,
+    "quantity": 4,
+    "paid_with_points": false
+  }
+},
+{
   "model": "orders.wishlist",
   "pk": 1,
   "fields": {
