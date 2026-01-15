@@ -1,0 +1,30 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Too Many Requests{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/error.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-card">
+    <div class="icon error-icon">⏳</div>
+
+    <h1>Too Many Requests</h1>
+
+    <p id="message">
+        You have made too many attempts in a short period of time.<br>
+        Please wait <span id="countdown">30s</span> and try again.
+    </p>
+
+    <div class="actions">
+        <a href="/" class="btn btn-home">Go to Home</a>
+        <button class="btn btn-back" id="back-btn">Go Back</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/error.js' %}"></script>
+{% endblock %}

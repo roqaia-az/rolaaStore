@@ -149,3 +149,7 @@ EMAIL_HOST_PASSWORD = "pptc yiba rrrp otnh"  # وليس كلمة الحساب!
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/'
+
+
+# صفحة الخطأ الخاصة بـ django-ratelimit
+RATELIMIT_VIEW = 'main.views.ratelimit_error'
