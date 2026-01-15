@@ -6,10 +6,11 @@
 {% endblock %}
 
 {% block content %}
+{% include "main/header.html" %}
 <div class="wishlist-page">
 
   <div class="wishlist-header">
-    <a href="javascript:history.back()">←</a>
+    <a href="javascript:history.back()"><</a>
     <h2>Wishlist</h2>
   </div>
 
@@ -39,7 +40,6 @@
                 <img src="{% static 'images/logo.jpg' %}">
             {% endif %}
           </div>
-
 
           <h4>{{ p.name }}</h4>
         </a>
@@ -85,8 +85,7 @@
     </div>
     {% endif %}
 
-
 </div>
-
+{% include "main/footer.html" %}
 <script src="{% static 'orders/js/wishlist.js' %}"></script>
 {% endblock %}

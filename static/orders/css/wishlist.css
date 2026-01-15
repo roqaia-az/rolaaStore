@@ -1,68 +1,105 @@
-.wishlist-header{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  background:#fff;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:15px;
+body {
+  background-color: #F5F5F5;
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-sizing: border-box;
 }
 
-.empty-box{
-  background:#fff;
-  padding:40px;
-  text-align:center;
-  border-radius:16px;
+* {
+  box-sizing: inherit;
 }
 
-.shop-btn{
-  display:inline-block;
-  margin-top:15px;
-  padding:10px 25px;
-  border-radius:20px;
-  background:#000;
-  color:#fff;
-}
-
-
-.products-grid{
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 15px;
-}
-
-
-
-.product-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 10px;
-}
-
-
-.fav-btn {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: #aaa;
-}
-
-.fav-btn.active {
-  color: #c27c7c; /* وردي هادي */
-}
-
-
+/* ====== PAGE ====== */
 .wishlist-page{
-  background: #f5f5f5;   /* رمادي فاااتح */
+  background: #f5f5f5;
   padding: 15px;
+  margin-bottom: 65px;
   min-height: 100vh;
 }
 
+/* ====== HEADER ====== */
+.wishlist-header{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  padding: 13px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
 
+.wishlist-header h2{
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ====== EMPTY STATE ====== */
+.empty-box{
+  background: #fff;
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: 16px;
+  max-width: 520px;
+  margin: 30px auto 25px;
+}
+
+.empty-box .heart{
+  font-size: 28px;
+  color: #c27c7c;
+  margin-bottom: 10px;
+}
+
+.empty-box p{
+  font-size: 15px;
+  color: #666;
+  margin: 0;
+}
+
+.shop-btn{
+  display: inline-block;
+  margin-top: 15px;
+  padding: 10px 22px;
+  border-radius: 20px;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* ====== SECTION TITLE ====== */
+.section-title{
+  text-align: center;
+  margin: 25px 0 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* ====== PRODUCTS GRID ====== */
+.products-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* لابتوب: 3 */
+  gap: 15px;
+  margin: 15px 150px; /* هوامش جانبية لابتوب */
+}
+
+/* ====== PRODUCT CARD ====== */
+.product-card{
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ====== IMAGE ====== */
 .img-box{
   width: 100%;
-  height: 140px;              /* تحكّم بالطول */
-  border-radius: 14px;
+  height: 260px;
+  border-radius: 12px;
   overflow: hidden;
   margin-bottom: 8px;
 }
@@ -70,35 +107,71 @@
 .img-box img{
   width: 100%;
   height: 100%;
-  object-fit: cover;          /* أهم سطر */
+  object-fit: cover;
+  display: block;
 }
 
-
-.section-title{
-  text-align: center;
-  margin: 20px 0 15px;
+/* ====== FAVORITE BUTTON ====== */
+.fav-btn{
+  background: none;
+  border: none;
   font-size: 18px;
-  font-weight: 600;
+  color: #aaa;
+  cursor: pointer;
 }
 
-
-.product-card{
-  background: #fff;
-  border-radius: 16px;
-  padding: 10px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.fav-btn.active{
+  color: #c27c7c;
 }
 
+/* ====== RESPONSIVE (الجوال) ====== */
+@media (max-width: 780px){
+  .wishlist-page{
+    padding: 10px;
+    margin-bottom: 50px;
+    min-height: auto;
+  }
 
-@media (max-width: 480px){
-  .img-box{
-    height: 120px;
+  .wishlist-header{
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .wishlist-header h2{
+    font-size: 16px;
+  }
+
+  .empty-box{
+    padding: 20px 15px;
+    margin: 15px 10px;
+  }
+
+  .shop-btn{
+    padding: 8px 16px;
+    font-size: 13px;
   }
 
   .section-title{
     font-size: 16px;
+    margin: 15px 0 10px;
+  }
+
+  .products-grid{
+    grid-template-columns: repeat(2, 1fr); /* صفين */
+    margin: 0 10px;
+    gap: 10px;
+  }
+
+  .product-card{
+    padding: 10px;
+    width: 100%; /* كل كارد ياخذ عمود كامل */
+    box-sizing: border-box;
+  }
+
+  .img-box{
+    height: 140px; /* أصغر الصور للجوال */
   }
 }
+
+
+

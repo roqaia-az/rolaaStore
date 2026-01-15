@@ -1,19 +1,68 @@
+body {
+  background-color: #F5F5F5;
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .cart-container {
   max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
+  margin: 50px auto;
+  padding: 40px;
+  margin-bottom: 65px;
+  margin-top: 35px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 .cart-item {
   display: flex;
+  align-items: center;
   gap: 20px;
   border-bottom: 1px solid #eee;
   padding: 15px 0;
+  position: relative;
 }
 
 .cart-item img {
   width: 100px;
-  border-radius: 10px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.cart-item .item-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cart-item .qty-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.qty-btn {
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.remove-item {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: red;
+  cursor: pointer;
+  font-size: 16px;
 }
 
 .cart-summary {
@@ -31,26 +80,55 @@
   text-decoration: none;
 }
 
+.cart-em  {
+  text-align: center;
+  font-size: 20px;
+  color: #666;
+  font-weight: 500;
+  margin: 12px 0;   /* هذا هو المفتاح */
+  padding: 0;        /* إلغاء padding */
+}
+
+.cart-container > h2 {
+  text-align: center;
+}
 
 
-.qty-control {
+.you-may-also-like {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 15px;
+}
+
+.you-may-also-like .product-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.you-may-also-like .product-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.select-all-container {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 5px;
+  margin-bottom: 15px;
 }
 
-.qty-btn {
-  padding: 4px 10px;
-  border: 1px solid #ccc;
-  background: #f5f5f5;
-  cursor: pointer;
-}
-
-.remove-item {
-  margin-top: 8px;
+.remove-all {
+  margin-left: auto;
   background: none;
   border: none;
   color: red;
   cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
 }
