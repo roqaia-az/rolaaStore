@@ -18,10 +18,19 @@ body {
   margin-bottom: 15px;
 }
 
+.checkout-header h2 {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
 .back-arrow {
   font-size: 22px;
   text-decoration: none;
-  color: black;
+  color: rgb(50, 50, 50);
 }
 
 .box {
@@ -34,6 +43,9 @@ body {
 .box-title {
   text-align: center;
   margin-bottom: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
 }
 
 .row {
@@ -50,16 +62,17 @@ body {
 
 .btn {
   width: 100%;
-  background: black;
+  background: rgb(50, 50, 50);
   color: white;
   padding: 12px;
   border-radius: 8px;
   margin-top: 15px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
 }
 
-
 /* ==== Checkout Items (same as order details) ==== */
-
 .checkout-items .item-card {
   display: flex;
   align-items: center;
@@ -88,4 +101,28 @@ body {
 .checkout-items .qty {
   font-size: 14px;
   color: #666;
+}
+
+/* ===== الجوال - إزالة كل المسافات العلوية تماماً ===== */
+@media (max-width: 768px) {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  body {
+    padding-top: 0 !important;
+  }
+  
+  .checkout-page {
+    margin: 0 !important;
+    padding: 10px 10px 0 !important;
+    min-height: 100vh;
+  }
+  
+  .checkout-header {
+    margin: 0 !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px 12px 0 0;
+  }
 }

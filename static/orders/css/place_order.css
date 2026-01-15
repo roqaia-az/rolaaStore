@@ -1,14 +1,26 @@
+body {
+  background-color: #F5F5F5;
+  margin: 0;
+  padding-top: 10px !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-sizing: border-box;
+}
+
+.box-title{
+  margin-bottom: 10px;
+}
+
 .checkout-page {
   background: #f3f3f3;
   min-height: 100vh;
-  padding: 0 15px;
+  padding: 0 15px 80px 15px !important;
 }
 
 .box {
-  background: white;
+  background: white; 
   padding: 15px;
   border-radius: 10px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
 
 input, textarea, select {
@@ -19,7 +31,13 @@ input, textarea, select {
 
 .delivery-fee {
   font-weight: bold;
-  color: #444;
+  color: #333;
+}
+
+.back-arrow {
+  font-size: 22px;
+  text-decoration: none;
+  color: rgb(50, 50, 50);
 }
 
 .checkout-header {
@@ -30,11 +48,14 @@ input, textarea, select {
   padding: 15px;
   border-radius: 12px;
   margin: 15px 0;
+  justify-content: center;
 }
 
 .checkout-header h2 {
   margin: 0;
   font-size: 18px;
+  flex:1;
+  text-align: center;
 }
 
 .error-box {
@@ -56,14 +77,85 @@ input, textarea, select {
 }
 
 .btn {
-  background: black;
+  background: #333;
   color: white;
   padding: 14px;
   border-radius: 10px;
   font-size: 16px;
   cursor: pointer;
+  margin-top: 20px !important;
+
 }
 
 .btn:hover {
   opacity: 0.9;
+}
+
+/* ===== الجوال - إزالة المسافة فوق الهيدر + تحسين البوكسات ===== */
+@media (max-width: 480px) {
+  .checkout-page {
+    padding-top: 0 !important;
+    padding-bottom: 80px; /* مساحة للفوتر */
+  }
+  
+  .checkout-header {
+    margin: 0 !important;
+    margin-bottom: 10px !important;
+    border-radius: 12px 12px 0 0 !important;
+  }
+  
+  /* تحسين البوكسات الداخلية */
+  .box {
+    border-radius: 16px !important;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  
+  .box:active,
+  .box:focus-within {
+    background: #333 !important;
+    color: white !important;
+  }
+  
+  /* الألوان الداخلية تتغير للبيضاء عند الضغط */
+  .box:active input,
+  .box:active textarea,
+  .box:active select,
+  .box:active .box-title,
+  .box:active .delivery-fee,
+  .box:active label,
+  .box:active span,
+  .box:focus-within input,
+  .box:focus-within textarea,
+  .box:focus-within select,
+  .box:focus-within .box-title,
+  .box:focus-within .delivery-fee,
+  .box:focus-within label,
+  .box:focus-within span {
+    color: white !important;
+  }
+  
+  .box:active .row.total span,
+  .box:focus-within .row.total span {
+    color: #ff9999 !important; /* أحمر فاتح على الخلفية الرمادية */
+  }
+}
+
+
+input[type="radio"] {
+  margin: 0 8px 0 0 !important;
+  vertical-align: middle !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+label {
+  display: flex !important;
+  align-items: center !important;
+  margin-bottom: 8px !important;
+  direction: ltr; /* للعربي */
+}
+
+*{
+  margin-top: 0 !important;
 }
