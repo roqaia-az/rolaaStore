@@ -126,3 +126,43 @@ body {
     border-radius: 12px 12px 0 0;
   }
 }
+
+
+/* ===== Alerts (Stock notices) ===== */
+.alert-box {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0 18px;
+  border: 1px solid transparent;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.alert-title {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alert-list {
+  margin: 0;
+  padding-left: 18px; /* list indentation */
+  font-size: 13px;
+  color: #333;
+}
+
+.alert-list li {
+  margin: 6px 0;
+}
+
+.alert-warn {
+  background: #fff7dc;
+  border-color: #f0d58c;
+}
+
+.alert-warn .alert-title::before {
+  content: "⚠️";
+}
