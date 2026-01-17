@@ -8,12 +8,30 @@
 {% block content %}
 {% include "main/header.html" %}
 
-<div class="cart-container">
+
+  <!-- HEADER -->
+<div class="cart-header">
+  <a href="{% url 'home' %}" class="back-arrow"><</a>
   <h2>Your Cart</h2>
+</div>
+
+<div class="cart-container">
+
+  {% if stock_notices %}
+    <div class="alert-box alert-warn" role="alert">
+      <div class="alert-title">Stock update</div>
+      <ul class="alert-list">
+        {% for msg in stock_notices %}
+          <li>{{ msg }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
 
   {% if items %}
     {% for item in items %}
-    <div class="cart-item">
+    <div class="cart-item {% if item.is_out_of_stock %}disabled{% endif %}">
 
       <!-- checkbox -->
       <input type="checkbox"
@@ -21,7 +39,7 @@
           data-id="{{ item.id }}"
           data-price="{{ item.product_variant.get_discounted_price }}"
           data-qty="{{ item.quantity }}"
-          checked>
+          {% if item.is_out_of_stock %}disabled{% else %}checked{% endif %}>
 
       <img src="{{ item.product_variant.default_image.image.url }}">
 
@@ -29,11 +47,25 @@
         <h4>{{ item.product_variant }}</h4>
         <p>{{ item.product_variant.get_discounted_price }} EGP</p>
 
+        {% if item.is_out_of_stock %}
+          <p class="stock-badge out">Out of stock</p>
+        {% else %}
+          <p class="stock-badge">In stock: {{ item.available_qty }}</p>
+        {% endif %}
+
         <!-- quantity -->
         <div class="qty-control">
-          <button type="button" class="qty-btn minus" data-id="{{ item.id }}">−</button>
+          <button type="button"
+                  class="qty-btn minus"
+                  data-id="{{ item.id }}"
+                  {% if item.is_out_of_stock %}disabled{% endif %}>−</button>
+
           <span class="qty">{{ item.quantity }}</span>
-          <button type="button" class="qty-btn plus" data-id="{{ item.id }}">+</button>
+
+          <button type="button"
+                  class="qty-btn plus"
+                  data-id="{{ item.id }}"
+                  {% if item.is_out_of_stock %}disabled{% endif %}>+</button>
         </div>
 
         <!-- delete -->
@@ -45,24 +77,23 @@
     </div>
     {% endfor %}
 
-
     <div class="cart-summary">
       <p>Subtotal: <strong id="cartSubtotal">{{ subtotal }} EGP</strong></p>
+
       <form method="POST" action="{% url 'orders:checkout' %}" id="checkoutForm">
         {% csrf_token %}
         <input type="hidden" name="selected_items" id="selectedItems">
         <button type="submit" class="btn">Checkout</button>
       </form>
-
     </div>
+
   {% else %}
-  <p class="cart-em">
-    Your cart is empty 🛒
-  </p>
+    <p class="cart-em">
+      Your cart is empty 🛒
+    </p>
   {% endif %}
 </div>
 
 {% include "main/footer.html" %}
 <script src="{% static 'orders/js/cart.js' %}"></script>
-
 {% endblock %}

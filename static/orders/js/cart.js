@@ -2,7 +2,9 @@ document.addEventListener("DOMContentLoaded", function() {
   // تحديث الكمية + / −
   document.querySelectorAll(".qty-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      console.log("Qty clicked", btn.dataset.id); 
+      // لو الزر disabled (out of stock) تجاهل
+      if (btn.disabled) return;
+
       const itemId = btn.dataset.id;
       const action = btn.classList.contains("plus") ? "plus" : "minus";
 
@@ -22,7 +24,6 @@ document.addEventListener("DOMContentLoaded", function() {
   // حذف منتج من السلة
   document.querySelectorAll(".remove-item").forEach(btn => {
     btn.addEventListener("click", () => {
-      console.log("Remove clicked", btn.dataset.id);
       fetch("/orders/cart/remove/", {
         method: "POST",
         headers: {
@@ -36,15 +37,37 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   });
 
+  // ===== Helpers =====
+  function getItemQtyFromDom(cb) {
+    // الكرت هو أقرب parent يحمل .cart-item
+    const card = cb.closest(".cart-item");
+    if (!card) return 0;
+
+    const qtyEl = card.querySelector(".qty");
+    if (!qtyEl) return parseInt(cb.dataset.qty || "0", 10);
+
+    const q = parseInt(qtyEl.textContent.trim(), 10);
+    return Number.isFinite(q) ? q : 0;
+  }
+
   // checkbox total
   function updateTotal() {
     let total = 0;
+
     document.querySelectorAll(".select-item:checked").forEach(cb => {
+      // احتياط: لو checkbox disabled لا نحسبه (حتى لو كان checked بالـ DOM)
+      if (cb.disabled) return;
+
       const price = parseFloat(cb.dataset.price);
-      const qty = parseInt(cb.dataset.qty);
-      total += price * qty;
+      const qty = getItemQtyFromDom(cb);
+
+      if (Number.isFinite(price) && Number.isFinite(qty)) {
+        total += price * qty;
+      }
     });
-    document.getElementById("cartSubtotal").innerText = total + " EGP";
+
+    const subtotalEl = document.getElementById("cartSubtotal");
+    if (subtotalEl) subtotalEl.innerText = total + " EGP";
   }
 
   document.querySelectorAll(".select-item").forEach(cb => {
@@ -56,11 +79,18 @@ document.addEventListener("DOMContentLoaded", function() {
   // جمع المنتجات المحددة قبل submit
   const checkoutForm = document.getElementById("checkoutForm");
   if (checkoutForm) {
-    checkoutForm.addEventListener("submit", function() {
+    checkoutForm.addEventListener("submit", function(e) {
       const ids = [];
       document.querySelectorAll(".select-item:checked").forEach(cb => {
-        ids.push(cb.dataset.id);
+        if (!cb.disabled) ids.push(cb.dataset.id);
       });
+
+      if (ids.length === 0) {
+        e.preventDefault();
+        alert("Please select at least one item to checkout.");
+        return;
+      }
+
       document.getElementById("selectedItems").value = ids.join(",");
     });
   }

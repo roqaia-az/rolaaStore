@@ -12,6 +12,15 @@ import json
 from django.views.decorators.http import require_http_methods
 from django.http import HttpResponseBadRequest
 import random
+from django.db.models import F
+
+
+
+
+################يس
+###########3سي ي ي
+##################3ؤ س سي ث 
+###########يس ق ؤ ش ر #######################33 سيش
 
 
 @login_required
@@ -80,21 +89,53 @@ def order_detail(request, order_id):
     })
 
 
-
+############ت ع ع ع ع ع 
+##########ب ب ي ي 
 
 
 @login_required(login_url="login")
 def cart_view(request):
     cart, _ = Cart.objects.get_or_create(user=request.user)
 
-    items = cart.items.select_related(
+    items = list(cart.items.select_related(
         "product_variant",
-        "product_variant__product"
-    )
+        "product_variant__product",
+        "product_variant__default_image",
+    ))
 
-    subtotal = Decimal("0.00")
+    # رسائل للعميل
+    stock_notices = []
 
+    # ✅ Sync cart quantities with current stock
     for item in items:
+        v = item.product_variant
+        # أمان: لو variant حذف أو صار null (نادر)
+        if not v:
+            stock_notices.append("Some items are no longer available and were removed from your cart.")
+            item.delete()
+            continue
+
+        if v.stock <= 0:
+            # لا نحذفها تلقائيًا؛ نخليها موجودة لكن Disabled + Remove فقط
+            item.is_out_of_stock = True
+            item.available_qty = 0
+        else:
+            item.is_out_of_stock = False
+            item.available_qty = v.stock
+
+            if item.quantity > v.stock:
+                old = item.quantity
+                item.quantity = v.stock
+                item.save(update_fields=["quantity"])
+                stock_notices.append(
+                    f'Quantity adjusted for "{v}": only {v.stock} left in stock.'
+                )
+
+    # subtotal فقط للعناصر المتاحة
+    subtotal = Decimal("0.00")
+    for item in items:
+        if getattr(item, "is_out_of_stock", False):
+            continue
         price = item.product_variant.get_discounted_price()
         subtotal += price * item.quantity
 
@@ -102,9 +143,10 @@ def cart_view(request):
         "cart": cart,
         "items": items,
         "subtotal": subtotal,
+        "stock_notices": stock_notices,
     }
-
     return render(request, "orders/cart.html", context)
+
 
 
 
@@ -116,24 +158,74 @@ def checkout_view(request):
     cart = Cart.objects.get(user=user)
 
     # =========================
-    # GET SELECTED ITEMS
+    # GET SELECTED ITEMS (from cart -> session)
     # =========================
     if request.method == "POST":
         selected_ids = request.POST.get("selected_items", "")
         if selected_ids:
             request.session["checkout_items"] = selected_ids
-            
-        return redirect("orders:checkout")  # بعد تحديد العناصر و النقاط
+        return redirect("orders:checkout")
 
     selected_ids = request.session.get("checkout_items", "")
     if not selected_ids:
         return redirect("orders:cart")
 
-    selected_ids = selected_ids.split(",")
-
-    items = cart.items.select_related("product_variant").filter(id__in=selected_ids)
-    if not items.exists():
+    selected_ids_list = [x for x in selected_ids.split(",") if x.strip().isdigit()]
+    if not selected_ids_list:
+        request.session.pop("checkout_items", None)
         return redirect("orders:cart")
+
+    items_qs = cart.items.select_related(
+        "product_variant",
+        "product_variant__product",
+        "product_variant__default_image",
+    ).filter(id__in=selected_ids_list)
+
+    if not items_qs.exists():
+        request.session.pop("checkout_items", None)
+        return redirect("orders:cart")
+
+    items = list(items_qs)
+
+    # =========================
+    # SYNC SELECTED ITEMS WITH STOCK
+    # =========================
+    stock_notices = []
+    valid_selected_ids = []
+
+    for item in items:
+        v = item.product_variant
+
+        if not v:
+            stock_notices.append("Some items are no longer available and were removed from checkout.")
+            continue
+
+        if v.stock <= 0:
+            # لا ندخله في checkout أصلاً
+            stock_notices.append(f'"{v}" is out of stock and was removed from checkout.')
+            continue
+
+        # لو الكمية أكبر من المتوفر: نخفضها تلقائيًا
+        if item.quantity > v.stock:
+            item.quantity = v.stock
+            item.save(update_fields=["quantity"])
+            stock_notices.append(f'Quantity adjusted for "{v}": only {v.stock} left in stock.')
+
+        valid_selected_ids.append(str(item.id))
+
+    # لو ما بقى أي عنصر صالح
+    if not valid_selected_ids:
+        request.session.pop("checkout_items", None)
+        # تقدر تمرر messages framework لو تستخدمه، لكن هنا نرجع للسلة مباشرة
+        return redirect("orders:cart")
+
+    # تحديث session بقائمة صالحة (عشان ما يظل يحاول يدخل بعناصر out of stock)
+    request.session["checkout_items"] = ",".join(valid_selected_ids)
+
+    # إعادة جلب العناصر بعد التحديث (عشان تطابق valid_selected_ids)
+    items = list(cart.items.select_related(
+        "product_variant"
+    ).filter(id__in=valid_selected_ids))
 
     # =========================
     # CALCULATE TOTAL
@@ -156,6 +248,7 @@ def checkout_view(request):
         "cart_total": cart_total,
         "available_options": available_options,
         "user_points": user.points_balance,
+        "stock_notices": stock_notices,  # ✅ لو تحب تعرضها في checkout.html
     })
 
 
@@ -349,73 +442,117 @@ def place_order(request):
 
         total_after_discount = subtotal - discount
 
-        # =========================
-        # CREATE ORDER
-        # =========================
-        order = Order.objects.create(
-            user=user,
-            phone_number=phone,
-            province=delivery_fee.province_name,
-            city=city,
-            address_details=address_details,
-            delivery_fee=delivery_fee,
-            total_price=total_after_discount,
-            total_points_used=points_used
-        )
+        try:
+            with transaction.atomic():
+                # =========================
+                # LOCK VARIANTS + CHECK STOCK (DB-level)
+                # =========================
+                variant_ids = list(cart_items.values_list("product_variant_id", flat=True))
 
-        # =========================
-        # CREATE ORDER ITEMS
-        # =========================
-        for item in cart_items:
-            OrderItem.objects.create(
-                order=order,
-                product_variant=item.product_variant,
-                name=str(item.product_variant),
-                price=item.product_variant.get_discounted_price(),
-                quantity=item.quantity
-            )
+                locked_variants = (
+                    ProductVariant.objects
+                    .select_for_update()
+                    .filter(id__in=variant_ids)
+                    .in_bulk(field_name="id")
+                )
 
-        # =========================
-        # PAYMENT
-        # =========================
-        Payment.objects.create(
-            order=order,
-            user=user,
-            amount=total_after_discount,
-            method=payment_method,
-            payment_proof=payment_proof if payment_method == "bank_transfer" else None
-        )
+                # تحقق مخزون مضمون (قبل الخصم)
+                for item in cart_items:
+                    v = locked_variants.get(item.product_variant_id)
+                    if not v:
+                        error_message = "Variant not found."
+                        raise ValueError(error_message)
 
-        # =========================
-        # DEDUCT POINTS FROM USER
-        # =========================
-        if points_used > 0:
-            user.points_balance -= points_used
-            user.save()
+                    if v.stock < item.quantity:
+                        remaining = v.stock
+                        raise ValueError(
+                            f'Only {remaining} left in stock for "{v}". Please update your cart. New stock will be added soon.'
+                        )
 
-        # =========================
-        # SAVE AUTOFILL DATA
-        # =========================
-        user.last_phone_number = phone
-        user.last_address_city = city
-        user.last_address_street = delivery_fee.province_name
-        user.last_address_house_number = address_details
-        user.save()
 
-        # =========================
-        # DELETE ONLY ORDERED ITEMS
-        # =========================
-        cart_items.delete()
+                # =========================
+                # CREATE ORDER
+                # =========================
+                order = Order.objects.create(
+                    user=user,
+                    phone_number=phone,
+                    province=delivery_fee.province_name,
+                    city=city,
+                    address_details=address_details,
+                    delivery_fee=delivery_fee,
+                    total_price=total_after_discount,
+                    total_points_used=points_used
+                )
 
-        # =========================
-        # CLEAN SESSION
-        # =========================
-        if "checkout_items" in request.session:
-            del request.session["checkout_items"]
-        if "points_used" in request.session:
-            del request.session["points_used"]
+                # =========================
+                # CREATE ORDER ITEMS + DECREMENT STOCK
+                # =========================
+                for item in cart_items:
+                    v = locked_variants[item.product_variant_id]
 
-        return redirect("orders:order_detail", order_id=order.id)
+                    OrderItem.objects.create(
+                        order=order,
+                        product_variant=v,
+                        name=str(v),
+                        price=v.get_discounted_price(),
+                        quantity=item.quantity
+                    )
+
+                    # خصم المخزون بشكل آمن
+                    ProductVariant.objects.filter(id=v.id).update(stock=F("stock") - item.quantity)
+
+                # =========================
+                # PAYMENT
+                # =========================
+                Payment.objects.create(
+                    order=order,
+                    user=user,
+                    amount=total_after_discount,
+                    method=payment_method,
+                    payment_proof=payment_proof if payment_method == "bank_transfer" else None
+                )
+
+                # =========================
+                # DEDUCT POINTS FROM USER
+                # =========================
+                if points_used > 0:
+                    # الأفضل أيضاً تقفل المستخدم لو تخاف من نقطتين بنفس الوقت
+                    User.objects.filter(id=user.id).update(points_balance=F("points_balance") - points_used)
+                    user.refresh_from_db(fields=["points_balance"])
+
+                # =========================
+                # SAVE AUTOFILL DATA
+                # =========================
+                user.last_phone_number = phone
+                user.last_address_city = city
+                user.last_address_street = delivery_fee.province_name
+                user.last_address_house_number = address_details
+                user.save()
+
+                # =========================
+                # DELETE ONLY ORDERED ITEMS
+                # =========================
+                cart_items.delete()
+
+            # =========================
+            # CLEAN SESSION
+            # =========================
+            if "checkout_items" in request.session:
+                del request.session["checkout_items"]
+            if "points_used" in request.session:
+                del request.session["points_used"]
+
+            return redirect("orders:order_detail", order_id=order.id)
+        except ValueError as e:
+            return render(request, "orders/place_order.html", {
+                "cart_items": cart_items,
+                "delivery_fees": delivery_fees,
+                "user": user,
+                "subtotal": subtotal,
+                "available_options": available_options,
+                "error_message": str(e),
+            })
+
 
     return render(request, "orders/place_order.html", {
         "cart_items": cart_items,
