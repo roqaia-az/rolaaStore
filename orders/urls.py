@@ -14,4 +14,7 @@ urlpatterns = [
     path("place-order/", views.place_order, name="place_order"),
     path("wishlist/", views.wishlist_view, name="wishlist"),
     path("wishlist/toggle/", views.toggle_wishlist, name="toggle_wishlist"),
+    path("<int:order_id>/cancel/", views.cancel_order, name="cancel_order"),
+    path("<int:order_id>/refund-details/", views.submit_refund_details, name="submit_refund_details"),
+
 ]
