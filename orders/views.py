@@ -14,7 +14,8 @@ from django.http import HttpResponseBadRequest
 import random
 from django.db.models import F
 
-
+from django.utils import timezone
+from datetime import timedelta
 
 
 ################يس
@@ -344,6 +345,13 @@ def remove_cart_item(request):
 @require_http_methods(["GET", "POST"])
 def place_order(request):
     user = request.user
+
+    # 🚫 HARD BLOCK (admin decision)
+    if getattr(user, "is_order_blocked", False):
+        return render(request, "orders/order_blocked.html", {
+            "message": "Your account is temporarily blocked from placing orders. Please contact support."
+        })
+
     cart = get_object_or_404(Cart, user=user)
 
     # =========================
@@ -564,9 +572,9 @@ def place_order(request):
 
 
 
-    ############
-    # wishlist
-    ############
+############
+# wishlist
+############
 def get_user_wishlist(user):
     wishlist, created = Wishlist.objects.get_or_create(user=user)
     return wishlist
@@ -623,3 +631,138 @@ def wishlist_view(request):
         "items": items,
         "suggestions": suggestions
     })
+
+
+
+@login_required(login_url="login")
+@require_POST
+def cancel_order(request, order_id):
+    """
+    Customer can cancel only while order is still pending (before confirmed),
+    and within 24 hours of creation.
+    Penalty: points used are NOT returned.
+    Bank transfer (verified): refund is marked pending (manual processing).
+    Restores stock.
+    """
+
+    with transaction.atomic():
+        order = get_object_or_404(
+            Order.objects.select_related("payment").prefetch_related("items__product_variant"),
+            id=order_id,
+            user=request.user
+        )
+
+        # ✅ Use model rule
+        if not order.can_customer_cancel:
+            return redirect("orders:order_detail", order_id=order.id)
+
+        # ✅ restore stock safely (with row lock)
+        for item in order.items.select_related("product_variant").all():
+            v = ProductVariant.objects.select_for_update().get(id=item.product_variant_id)
+            ProductVariant.objects.filter(id=v.id).update(stock=F("stock") + item.quantity)
+
+        # ✅ cancel order
+        order.status = "canceled"
+        order.canceled_at = timezone.now()
+        order.canceled_by = "customer"
+        order.cancel_reason = "Customer canceled before confirmation"
+        order.save(update_fields=["status", "canceled_at", "canceled_by", "cancel_reason"])
+
+        # ✅ penalties + refund logic
+        payment = getattr(order, "payment", None)
+        if payment and payment.method == "bank_transfer":
+            if payment.status == "verified":
+                fee = Decimal("10.00")
+                refund_amount = payment.amount - fee
+                if refund_amount < 0:
+                    refund_amount = Decimal("0.00")
+
+                payment.refund_status = "pending"
+                payment.refund_fee = fee
+                payment.refund_amount = refund_amount
+                payment.refund_requested_at = timezone.now()
+                payment.refund_note = "Refund pending manual processing."
+                payment.save(update_fields=[
+                    "refund_status", "refund_fee", "refund_amount",
+                    "refund_requested_at", "refund_note"
+                ])
+            else:
+                # لا نرفض الدفع تلقائياً — نخليها pending لحد ما الأدمن يراجع
+                payment.refund_note = (payment.refund_note or "").strip() + "\nRefund will be processed after payment verification."
+                payment.save(update_fields=["refund_note"])
+
+
+        # ✅ blacklist rule (2 cancels in month OR 3 cancels in year)
+        user = request.user
+        now = timezone.now()
+
+        cancels_this_month = Order.objects.filter(
+            user=user,
+            status="canceled",
+            created_at__year=now.year,
+            created_at__month=now.month
+        ).count()
+
+        cancels_this_year = Order.objects.filter(
+            user=user,
+            status="canceled",
+            created_at__year=now.year
+        ).count()
+
+        if hasattr(user, "is_blacklisted"):
+            if cancels_this_month >= 2 or cancels_this_year >= 3:
+                user.is_blacklisted = True
+                user.save(update_fields=["is_blacklisted"])
+
+    return redirect("orders:order_detail", order_id=order.id)
+
+
+
+@login_required(login_url="login")
+@require_POST
+def submit_refund_details(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_related("payment"),
+        id=order_id,
+        user=request.user
+    )
+    payment = getattr(order, "payment", None)
+    if not payment:
+        return redirect("orders:order_detail", order_id=order.id)
+
+    # لازم يكون canceled + bank_transfer + refund pending
+    if not (order.status == "canceled" and payment.method == "bank_transfer" and payment.refund_status == "pending"):
+        return redirect("orders:order_detail", order_id=order.id)
+
+    # ✅ منع الإرسال مرة ثانية (بعد ما يتم الإرسال أول مرة)
+    if payment.refund_details_submitted:
+        return redirect("orders:order_detail", order_id=order.id)
+
+    account_name = (request.POST.get("account_name") or "").strip()
+    bank_name = (request.POST.get("bank_name") or "").strip()
+    account_number = (request.POST.get("account_number") or "").strip()
+
+    if not (account_name and bank_name and account_number):
+        payment.refund_note = (payment.refund_note or "").strip() + "\nCustomer tried submitting refund details but fields were missing."
+        payment.save(update_fields=["refund_note"])
+        return redirect("orders:order_detail", order_id=order.id)
+
+    payment.refund_note = (
+        (payment.refund_note or "").strip()
+        + "\n\n--- Refund Bank Details (Customer) ---"
+        + f"\nAccount Name: {account_name}"
+        + f"\nBank Name: {bank_name}"
+        + f"\nAccount Number / IBAN: {account_number}"
+    ).strip()
+
+    payment.refund_details_submitted = True
+    payment.refund_details_submitted_at = timezone.now()
+
+    payment.save(update_fields=[
+        "refund_note",
+        "refund_details_submitted",
+        "refund_details_submitted_at",
+    ])
+
+    return redirect("orders:order_detail", order_id=order.id)
+

@@ -8,6 +8,13 @@ from orders.models import Cart, CartItem, DeliveryFee, Order
 from products.models import Product, ProductVariant
 
 
+import threading
+from django.db import connection
+from django.test import TransactionTestCase
+from django.db import connections
+
+
+
 class StockPlaceOrderTests(TestCase):
     def setUp(self):
         # User
@@ -84,3 +91,118 @@ class StockPlaceOrderTests(TestCase):
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock, 2)  # unchanged
         self.assertEqual(Order.objects.filter(user=self.user).count(), 0)
+
+
+
+
+
+class StockConcurrencyTests(TransactionTestCase):
+    """
+    Tests race conditions on stock using real DB locking.
+    Runs ONLY on PostgreSQL.
+    """
+    reset_sequences = True
+
+    def setUp(self):
+        # Users
+        self.user1 = User.objects.create_user(
+            username="u1",
+            email="u1@test.com",
+            password="pass12345",
+            full_name="User One"
+        )
+        self.user2 = User.objects.create_user(
+            username="u2",
+            email="u2@test.com",
+            password="pass12345",
+            full_name="User Two"
+        )
+
+        # Product + Variant
+        self.product = Product.objects.create(
+            name="Concurrent Product",
+            description=""
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            price=Decimal("100.00"),
+            stock=5
+        )
+
+        # Delivery
+        self.fee = DeliveryFee.objects.create(
+            province_name="Sanaa",
+            fee=Decimal("10.00")
+        )
+
+        # Carts
+        cart1, _ = Cart.objects.get_or_create(user=self.user1)
+        cart2, _ = Cart.objects.get_or_create(user=self.user2)
+
+        self.item1 = CartItem.objects.create(
+            cart=cart1,
+            product_variant=self.variant,
+            quantity=3
+        )
+        self.item2 = CartItem.objects.create(
+            cart=cart2,
+            product_variant=self.variant,
+            quantity=3
+        )
+
+
+    def _place_order(self, email, item_id, results, index):
+        client = self.client_class()
+        client.login(email=email, password="pass12345")
+
+        session = client.session
+        session["checkout_items"] = str(item_id)
+        session.save()
+
+        response = client.post(
+            reverse("orders:place_order"),
+            data={
+                "province": str(self.fee.id),
+                "phone": "777777777",
+                "city": "Sanaa",
+                "address_details": "Street 1",
+                "payment_method": "cod",
+                "points_used": "0",
+            }
+        )
+        results[index] = response.status_code
+
+        connections.close_all()
+
+
+    def test_concurrent_orders_on_same_stock(self):
+        # 🔐 Only PostgreSQL supports reliable row-level locking
+        if connection.vendor != "postgresql":
+            self.skipTest("Concurrency test requires PostgreSQL")
+
+        results = [None, None]
+
+        t1 = threading.Thread(
+            target=self._place_order,
+            args=("u1@test.com", self.item1.id, results, 0)
+        )
+        t2 = threading.Thread(
+            target=self._place_order,
+            args=("u2@test.com", self.item2.id, results, 1)
+        )
+
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+
+        self.variant.refresh_from_db()
+
+        # ✅ Only ONE order should succeed
+        self.assertEqual(Order.objects.count(), 1)
+
+        # ✅ Stock should never go negative
+        self.assertEqual(self.variant.stock, 2)
+
+        # One request must redirect (success)
+        self.assertIn(302, results)

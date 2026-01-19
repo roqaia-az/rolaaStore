@@ -100,6 +100,87 @@
     </div>
     {% endif %}
 
+
+
+    <!-- refund form -->
+    {% if order.status == "canceled" and order.payment and order.payment.method == "bank_transfer" %}
+      {% if order.payment.refund_status == "pending" and not order.payment.refund_details_submitted %}
+        <div class="refund-box">
+          <h3>Refund Details</h3>
+
+          <div class="refund-amount-line">
+            Refund amount: <b>{{ order.payment.refund_amount }} EGP</b>
+            <span style="color:#777;">(fee: {{ order.payment.refund_fee }} EGP)</span>
+          </div>
+
+          <p>Please enter your bank details so we can refund to the same account.</p>
+
+          <form class="refund-form" method="POST" action="{% url 'orders:submit_refund_details' order.id %}">
+            {% csrf_token %}
+
+            <label>Account holder name</label>
+            <input type="text" name="account_name" required>
+
+            <label>Bank name</label>
+            <input type="text" name="bank_name" required>
+
+            <label>Account number / IBAN</label>
+            <input type="text" name="account_number" required>
+
+            <div class="refund-hint">
+              Make sure the account details match the bank transfer proof.
+            </div>
+
+            <button type="submit" class="refund-submit-btn">
+              Submit Refund Details
+            </button>
+          </form>
+        </div>
+      {% else %}
+        <div class="refund-box">
+          <h3>Refund</h3>
+          <p>
+            {% if order.payment.status != "verified" %}
+              Your refund will be processed after payment verification.
+            {% elif order.payment.refund_status == "processed" %}
+              Refund processed ✅
+            {% elif order.payment.refund_status == "rejected" %}
+              Refund rejected ❌
+            {% else %}
+              No refund request.
+            {% endif %}
+          </p>
+        </div>
+      {% endif %}
+    {% endif %}
+
+
+    <!-- display submitted refund details -->
+    {% if order.status == "canceled" and order.payment and order.payment.method == "bank_transfer" %}
+      {% if order.payment.refund_status == "pending" and order.payment.refund_details_submitted %}
+        <div class="refund-box">
+          <h3>Refund Details Submitted ✅</h3>
+          <p>We received your bank details. Our team will process the refund soon.</p>
+          <p style="color:#777; font-size:13px;">
+            If you need to change your bank details, please contact support and mention your order number.
+          </p>
+        </div>
+      {% endif %}
+    {% endif %}
+
+
+
+    <!-- cancel order -->
+    {% if order.can_customer_cancel %}
+        <form method="POST" action="{% url 'orders:cancel_order' order.id %}" style="margin-top: 12px;">
+            {% csrf_token %}
+            <button type="submit" class="cancel-btn"
+                    onclick="return confirm('Are you sure you want to cancel this order? Points used will NOT be returned.')">
+              Cancel Order
+            </button>
+        </form>
+    {% endif %}
+
 </div>
 
 {% include 'main/footer.html' %}

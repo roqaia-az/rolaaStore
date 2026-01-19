@@ -8,7 +8,7 @@ class User(AbstractUser):
     # نخزن آخر عنوان للـ Auto-fill وقت الطلب
     last_address_city = models.CharField(max_length=100, blank=True, null=True)
     last_address_street = models.CharField(max_length=255, blank=True, null=True)
-    last_address_house_number = models.CharField(max_length=20, blank=True, null=True)
+    last_address_house_number = models.CharField(max_length=255, blank=True, null=True)
 
     # آخر رقم هاتف استخدمه في الطلب
     last_phone_number = models.CharField(max_length=20, blank=True, null=True)
@@ -17,6 +17,11 @@ class User(AbstractUser):
     points_balance = models.IntegerField(default=0)
 
     is_blacklisted = models.BooleanField(default=False)
+    # 🔒 Admin-only hard block (manual)
+    is_order_blocked = models.BooleanField(
+        default=False,
+        help_text="If true, user is completely blocked from placing orders (admin decision)."
+    )
     failed_cod_attempts = models.PositiveIntegerField(default=0)
 
 

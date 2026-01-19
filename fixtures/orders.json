@@ -46,5 +46,262 @@
     "province_name": "Aswan",
     "fee": "70.00"
   }
+},
+{
+  "model": "orders.order",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Luxor",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "427.50",
+    "total_points_used": 50,
+    "status": "canceled",
+    "delivery_fee": 2,
+    "qr_token": "6d7e6d1a-c512-45cf-ab3f-d9a0fe4d2413",
+    "created_at": "2026-01-19T01:59:59.501Z",
+    "canceled_at": "2026-01-19T02:00:30.058Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Luxor",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "270.00",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 2,
+    "qr_token": "d67dbefb-b063-4018-8b48-6d246ec3e521",
+    "created_at": "2026-01-19T10:10:26.637Z",
+    "canceled_at": "2026-01-19T10:11:04.511Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Luxor",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "95.00",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 2,
+    "qr_token": "62512cfd-0193-44c7-bca6-b8d9938354ba",
+    "created_at": "2026-01-19T11:45:47.314Z",
+    "canceled_at": "2026-01-19T12:54:35.278Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Giza",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "270.00",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": 3,
+    "qr_token": "e29eb7d1-ed7c-437f-b8cf-5cd7f7352453",
+    "created_at": "2026-01-19T13:27:00.561Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "product_variant": 10,
+    "name": "Korean Scrap  Coffee / S",
+    "price": "90.00",
+    "quantity": 5,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 3,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "270.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 4,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "95.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 5,
+  "fields": {
+    "order": 5,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "270.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "427.50",
+    "method": "bank_transfer",
+    "status": "verified",
+    "payment_proof": "payment_proofs/photo_2026-01-19_14-26-06.jpg",
+    "created_at": "2026-01-19T01:59:59.526Z",
+    "refund_status": "processed",
+    "refund_amount": "417.50",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-19T08:11:08.903Z",
+    "refund_note": "Refund pending. Customer should provide bank account details.\n\n--- Refund Bank Details (Customer) ---\nAccount Name: roqaia abdulaziz alradhi\nBank Name: al kuraimi\nAccount Number: 775989144\n\n--- Refund Bank Details (Customer) ---\nAccount Name: roqaia abdulaziz alradhi\nBank Name: al kuraimi\nAccount Number / IBAN: 784223114\n[2026-01-19 11:29] Refund processed by roqaia alradhi.",
+    "refund_transaction_id": "7774456",
+    "refund_processed_at": "2026-01-19T11:29:40.019Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "refund_proofs/payment.jpg",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-19T10:21:56.052Z"
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 3,
+  "fields": {
+    "order": 3,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "270.00",
+    "method": "bank_transfer",
+    "status": "verified",
+    "payment_proof": "payment_proofs/IMG-20250112-WA0004.jpg",
+    "created_at": "2026-01-19T10:10:26.648Z",
+    "refund_status": "processed",
+    "refund_amount": "260.00",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-19T10:11:46.368Z",
+    "refund_note": "Refund will be processed after payment verification.\n\n--- Refund Bank Details (Customer) ---\nAccount Name: roqaia abdulaziz alradhi\nBank Name: al kuraimi\nAccount Number / IBAN: 774221411\n[2026-01-19 10:23] Refund marked processed by admin.",
+    "refund_transaction_id": "MANUAL",
+    "refund_processed_at": "2026-01-19T10:23:51.275Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-19T10:12:57.770Z"
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 4,
+  "fields": {
+    "order": 4,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "95.00",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-19T11:45:47.324Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 5,
+  "fields": {
+    "order": 5,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "270.00",
+    "method": "bank_transfer",
+    "status": "pending",
+    "payment_proof": "payment_proofs/payment.jpg",
+    "created_at": "2026-01-19T13:27:00.572Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.cart",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ]
+  }
 }
 ]

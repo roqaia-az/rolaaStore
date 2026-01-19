@@ -1,7 +1,11 @@
 from django.db import models
 from django.conf import settings
-from products.models import ProductVariant
+from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
 import uuid
+
+from products.models import ProductVariant
 
 User = settings.AUTH_USER_MODEL
 
@@ -61,9 +65,29 @@ class Order(models.Model):
         blank=True
     )
 
-    qr_token = models.UUIDField(default=uuid.uuid4, unique=True)
+    qr_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    canceled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=255, blank=True, default="")
+    canceled_by = models.CharField(
+        max_length=20,
+        choices=[
+            ("customer", "Customer"),
+            ("admin", "Admin"),
+            ("system", "System"),
+        ],
+        blank=True,
+        default=""
+    )
+
+    @property
+    def can_customer_cancel(self):
+        # allowed only before confirmed => pending
+        if self.status != "pending":
+            return False
+        return timezone.now() <= self.created_at + timedelta(hours=24)
 
     def __str__(self):
         return f"Order #{self.id}"
@@ -150,11 +174,11 @@ class Payment(models.Model):
         ("online", "Online"),
     ]
 
+    # Keep payment status about "payment verification", not refunds
     PAYMENT_STATUS = [
         ("pending", "Pending"),
         ("verified", "Verified"),
         ("rejected", "Rejected"),
-        ("refunded", "Refunded"),
     ]
 
     order = models.OneToOneField(
@@ -195,6 +219,43 @@ class Payment(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Refund tracking (manual processing)
+    refund_status = models.CharField(
+        max_length=20,
+        choices=[
+            ("", "None"),
+            ("pending", "Pending"),
+            ("processed", "Processed"),
+            ("rejected", "Rejected"),
+        ],
+        blank=True,
+        default=""
+    )
+    refund_amount = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    refund_fee = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    refund_requested_at = models.DateTimeField(null=True, blank=True)
+    refund_note = models.TextField(blank=True, default="")
+
+    refund_transaction_id = models.CharField(max_length=100, blank=True, default="")
+    refund_processed_at = models.DateTimeField(null=True, blank=True)
+    refund_processed_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="processed_refunds"
+    )
+
+    refund_proof = models.FileField(
+        upload_to="refund_proofs/",
+        null=True,
+        blank=True
+    )
+
+    refund_details_submitted = models.BooleanField(default=False)
+    refund_details_submitted_at = models.DateTimeField(null=True, blank=True)
+
+
     def __str__(self):
         return f"Payment for Order #{self.order_id}"
 
@@ -221,9 +282,10 @@ class CartItem(models.Model):
         on_delete=models.CASCADE
     )
 
+    # Better to PROTECT so deleting a variant doesn't wipe carts silently
     product_variant = models.ForeignKey(
         ProductVariant,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
 
     quantity = models.PositiveIntegerField(default=1)
