@@ -26,5 +26,24 @@ urlpatterns = [
 
     path("dashboard/reports/", dashboard_views.dashboard_reports, name="dashboard_reports"),
 
+    # Users CRUD
+    path("dashboard/users/new/", dashboard_views.dashboard_user_create, name="dashboard_user_create"),
+    path("dashboard/users/<int:user_id>/edit/", dashboard_views.dashboard_user_edit, name="dashboard_user_edit"),
+    path("dashboard/users/<int:user_id>/delete/", dashboard_views.dashboard_user_delete, name="dashboard_user_delete"),
+
+    # Orders update full
+    path("dashboard/orders/<int:order_id>/update/", dashboard_views.dashboard_order_update, name="dashboard_order_update"),
+
+    # Inventory actions
+    path("dashboard/variants/<int:variant_id>/stock/", dashboard_views.dashboard_variant_stock_update, name="dashboard_variant_stock_update"),
+    path("dashboard/products/new/", dashboard_views.dashboard_product_create, name="dashboard_product_create"),
+    path("dashboard/variants/new/", dashboard_views.dashboard_variant_create, name="dashboard_variant_create"),
+
+
+    path("dashboard/payments/", dashboard_views.dashboard_payments, name="dashboard_payments"),
+    path("dashboard/payments/<int:payment_id>/", dashboard_views.dashboard_payment_detail, name="dashboard_payment_detail"),
+    path("dashboard/payments/<int:payment_id>/status/", dashboard_views.dashboard_payment_set_status, name="dashboard_payment_set_status"),
+    path("dashboard/payments/<int:payment_id>/refund/processed/", dashboard_views.dashboard_refund_mark_processed, name="dashboard_refund_mark_processed"),
+    path("dashboard/payments/<int:payment_id>/refund/rejected/", dashboard_views.dashboard_refund_mark_rejected, name="dashboard_refund_mark_rejected"),
 
 ]

@@ -4,18 +4,45 @@
 {% block page_subtitle %}Search and track order statuses{% endblock %}
 
 {% block page_actions %}
-<form class="d-flex gap-2" method="get">
-  <input class="form-control" name="q" value="{{ q }}" placeholder="Search phone / city / province">
-  <select class="form-select" name="status">
-    <option value="">All statuses</option>
+<form class="d-flex gap-2 flex-wrap" method="get">
+  <input class="form-control" style="min-width:220px;" name="q" value="{{ q }}" placeholder="Search phone / city / province">
+
+  <select class="form-select" style="min-width:180px;" name="status">
+    <option value="">All order statuses</option>
     {% for key,label in status_choices %}
       <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
     {% endfor %}
   </select>
+
+  <!-- NEW: payment method -->
+  <select class="form-select" style="min-width:180px;" name="pay_method">
+    <option value="">All payment methods</option>
+    <option value="cod" {% if pay_method == "cod" %}selected{% endif %}>COD</option>
+    <option value="bank_transfer" {% if pay_method == "bank_transfer" %}selected{% endif %}>Bank Transfer</option>
+    <option value="online" {% if pay_method == "online" %}selected{% endif %}>Online</option>
+  </select>
+
+  <!-- NEW: payment status -->
+  <select class="form-select" style="min-width:180px;" name="pay_status">
+    <option value="">All payment statuses</option>
+    <option value="pending" {% if pay_status == "pending" %}selected{% endif %}>Pending</option>
+    <option value="verified" {% if pay_status == "verified" %}selected{% endif %}>Verified</option>
+    <option value="rejected" {% if pay_status == "rejected" %}selected{% endif %}>Rejected</option>
+  </select>
+
+  <!-- NEW: refund status -->
+  <select class="form-select" style="min-width:180px;" name="refund_status">
+    <option value="">Refund: Any</option>
+    <option value="pending" {% if refund_status == "pending" %}selected{% endif %}>Refund pending</option>
+    <option value="processed" {% if refund_status == "processed" %}selected{% endif %}>Refund processed</option>
+    <option value="rejected" {% if refund_status == "rejected" %}selected{% endif %}>Refund rejected</option>
+  </select>
+
   <button class="btn btn-dark">Filter</button>
   <a class="btn btn-outline-secondary" href="{% url 'dashboard_orders' %}">Reset</a>
 </form>
 {% endblock %}
+
 
 {% block content %}
   <div class="card soft-shadow rounded-2xl p-3">
@@ -63,7 +90,7 @@
       <nav class="mt-3">
         <ul class="pagination mb-0">
           {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status }}&q={{ q }}">Previous</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status }}&q={{ q }}&pay_method={{ pay_method }}&pay_status={{ pay_status }}&refund_status={{ refund_status }}">Previous</a></li>
           {% else %}
             <li class="page-item disabled"><span class="page-link">Previous</span></li>
           {% endif %}
@@ -71,7 +98,7 @@
           <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
 
           {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status }}&q={{ q }}">Next</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status }}&q={{ q }}&pay_method={{ pay_method }}&pay_status={{ pay_status }}&refund_status={{ refund_status }}">Next</a></li>
           {% else %}
             <li class="page-item disabled"><span class="page-link">Next</span></li>
           {% endif %}

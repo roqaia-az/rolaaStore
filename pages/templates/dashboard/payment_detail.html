@@ -1,0 +1,99 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Payment #{{ p.id }}{% endblock %}
+{% block page_subtitle %}Verify payment and manage refund{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-5">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Payment info</div>
+
+      <div class="small text-secondary">Order</div>
+      <div class="mb-2">{% if p.order %}<a href="{% url 'dashboard_order_detail' p.order.id %}">Order #{{ p.order.id }}</a>{% else %}-{% endif %}</div>
+
+      <div class="small text-secondary">User</div>
+      <div class="mb-2">{{ p.user|default:"-" }}</div>
+
+      <div class="small text-secondary">Method</div>
+      <div class="mb-2">{{ p.method }}</div>
+
+      <div class="small text-secondary">Amount</div>
+      <div class="mb-3 fw-bold">{{ p.amount }}</div>
+
+      <form method="post" action="{% url 'dashboard_payment_set_status' p.id %}">
+        {% csrf_token %}
+        <label class="form-label fw-semibold">Verification status</label>
+        {{ verify_form.status }}
+        <button class="btn btn-primary w-100 mt-2">Update status</button>
+      </form>
+
+      <hr class="my-3">
+
+      <div class="fw-semibold mb-2">Payment proof</div>
+      {% if p.payment_proof %}
+        <img src="{{ p.payment_proof.url }}" class="img-fluid rounded" alt="Payment proof">
+      {% else %}
+        <div class="text-secondary">No proof uploaded.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Refund</div>
+
+      <div class="mb-2">
+        <span class="text-secondary">Refund status:</span>
+        <b>{{ p.refund_status|default:"None" }}</b>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-6"><span class="text-secondary">Refund amount:</span> {{ p.refund_amount|default:"-" }}</div>
+        <div class="col-6"><span class="text-secondary">Refund fee:</span> {{ p.refund_fee|default:"-" }}</div>
+      </div>
+
+      <div class="text-secondary small mb-2">
+        Details submitted: {{ p.refund_details_submitted }} {% if p.refund_details_submitted_at %} ({{ p.refund_details_submitted_at }}){% endif %}
+      </div>
+
+      <form method="post" enctype="multipart/form-data" action="{% url 'dashboard_refund_mark_processed' p.id %}">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-12 col-md-6">
+            <label class="form-label">Refund transaction ID</label>
+            {{ refund_form.refund_transaction_id }}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">Refund proof file</label>
+            {{ refund_form.refund_proof }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Refund note</label>
+            {{ refund_form.refund_note }}
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+          <button class="btn btn-success">Mark processed</button>
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard_payments' %}">Back</a>
+        </div>
+      </form>
+
+      <form class="mt-2" method="post" action="{% url 'dashboard_refund_mark_rejected' p.id %}">
+        {% csrf_token %}
+        <button class="btn btn-danger" {% if p.refund_status != "pending" %}disabled{% endif %}>
+          Mark rejected
+        </button>
+      </form>
+
+      <hr class="my-3">
+      <div class="fw-semibold">Refund proof (current)</div>
+      {% if p.refund_proof %}
+        <a href="{{ p.refund_proof.url }}" target="_blank">Open refund proof</a>
+      {% else %}
+        <div class="text-secondary">No refund proof file.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

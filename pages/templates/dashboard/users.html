@@ -1,6 +1,9 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_title %}Users{% endblock %}
 {% block page_subtitle %}Manage accounts without Django admin{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-dark" href="{% url 'dashboard_user_create' %}">+ Add User</a>
+{% endblock %}
 
 {% block content %}
 
@@ -61,12 +64,15 @@
                       {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
                     </button>
                   </form>
+
                   <form method="post" action="{% url 'dashboard_user_toggle_staff' u.id %}">
                     {% csrf_token %}
                     <button class="btn btn-sm btn-outline-secondary">
                       {% if u.is_staff %}Remove staff{% else %}Make staff{% endif %}
                     </button>
                   </form>
+                  
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_user_edit' u.id %}">Edit</a>
                 </div>
               </td>
             </tr>

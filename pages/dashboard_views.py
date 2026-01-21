@@ -15,9 +15,17 @@ from django.db.models import Q
 from django.http import HttpResponseForbidden
 
 from accounts.models import User
+from accounts.models import UserFlagLog
 from orders.models import Order, OrderItem
 from products.models import ProductVariant, Review
 from notifications.models import Notification
+from .dashboard_forms import (
+    UserCreateForm, UserUpdateForm, UserFlagLogForm,
+    OrderUpdateForm, StockUpdateForm,
+    ProductCreateForm, VariantCreateForm
+)
+from orders.models import Payment
+from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -129,11 +137,34 @@ def dashboard_orders(request):
     status = request.GET.get("status", "").strip()
     q = request.GET.get("q", "").strip()
 
-    qs = Order.objects.select_related("user", "delivery_fee").order_by("-created_at")
+    pay_method = request.GET.get("pay_method", "").strip()          # NEW
+    pay_status = request.GET.get("pay_status", "").strip()          # NEW
+    refund_status = request.GET.get("refund_status", "").strip()    # NEW
+
+    qs = Order.objects.select_related("user").order_by("-created_at")
+
+    # Order status filter
     if status:
         qs = qs.filter(status=status)
+
+    # Payment filters (assumes related_name="payment")
+    # لو ما فيه payment لبعض الطلبات، هذه الفلاتر بتجيب فقط اللي عندها payment (طبيعي)
+    if pay_method:
+        qs = qs.filter(payment__method=pay_method)
+
+    if pay_status:
+        qs = qs.filter(payment__status=pay_status)
+
+    if refund_status:
+        qs = qs.filter(payment__refund_status=refund_status)
+
+    # Search (مهم: لازم يكون داخل Q() مع اقواس)
     if q:
-        qs = qs.filter(phone_number__icontains=q) | qs.filter(city__icontains=q) | qs.filter(province__icontains=q)
+        qs = qs.filter(
+            Q(phone_number__icontains=q)
+            | Q(city__icontains=q)
+            | Q(province__icontains=q)
+        )
 
     paginator = Paginator(qs, 20)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -142,9 +173,16 @@ def dashboard_orders(request):
         "page_obj": page_obj,
         "status": status,
         "q": q,
+
+        # NEW: pass selected values back to template
+        "pay_method": pay_method,
+        "pay_status": pay_status,
+        "refund_status": refund_status,
+
         "status_choices": Order.ORDER_STATUS,
     }
     return render(request, "dashboard/orders.html", context)
+
 
 
 @staff_member_required
@@ -163,6 +201,46 @@ def dashboard_inventory(request):
 
     context = {"page_obj": page_obj, "q": q, "only_low": only_low}
     return render(request, "dashboard/inventory.html", context)
+
+
+@require_POST
+@staff_member_required
+def dashboard_variant_stock_update(request, variant_id: int):
+    v = get_object_or_404(ProductVariant, id=variant_id)
+    form = StockUpdateForm(request.POST, instance=v)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Stock updated.")
+    else:
+        messages.error(request, "Invalid stock.")
+    return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+
+@staff_member_required
+def dashboard_product_create(request):
+    if request.method == "POST":
+        form = ProductCreateForm(request.POST)
+        if form.is_valid():
+            p = form.save()
+            messages.success(request, "Product created.")
+            return redirect("dashboard_variant_create")  # بعدها تضيفي variant
+    else:
+        form = ProductCreateForm()
+    return render(request, "dashboard/product_form.html", {"form": form})
+
+
+@staff_member_required
+def dashboard_variant_create(request):
+    if request.method == "POST":
+        form = VariantCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Variant created.")
+            return redirect("dashboard_inventory")
+    else:
+        form = VariantCreateForm()
+    return render(request, "dashboard/variant_form.html", {"form": form})
+
 
 
 @staff_member_required
@@ -202,22 +280,28 @@ def dashboard_order_detail(request, order_id: int):
         id=order_id,
     )
 
-    # عناصر الطلب (لو اسم related_name عندك مختلف عدليه)
-    # الأكثر شيوعًا: order.items أو order.order_items
-    items = getattr(order, "items", None)
-    if items is None:
-        # جربي اسم ثاني شائع
-        items = getattr(order, "order_items", None)
-    if items is None:
-        # fallback: من OrderItem مباشرة
-        items = OrderItem.objects.filter(order=order)
-
     context = {
         "order": order,
-        "items": items.all() if hasattr(items, "all") else items,
+        "items": order.items.all(),  # ✅ related_name="items"
         "status_choices": Order.ORDER_STATUS,
+        "form": OrderUpdateForm(instance=order),
     }
     return render(request, "dashboard/order_detail.html", context)
+
+
+
+@require_POST
+@staff_member_required
+def dashboard_order_update(request, order_id: int):
+    order = get_object_or_404(Order, id=order_id)
+    form = OrderUpdateForm(request.POST, instance=order)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Order updated.")
+    else:
+        messages.error(request, "Invalid data.")
+    return redirect("dashboard_order_detail", order_id=order.id)
+
 
 
 @require_POST
@@ -289,6 +373,111 @@ def dashboard_user_toggle_staff(request, user_id: int):
 
 
 @staff_member_required
+def dashboard_user_create(request):
+    if request.method == "POST":
+        form = UserCreateForm(request.POST)
+        if form.is_valid():
+            # حماية: فقط superuser يقدر ينشئ superuser
+            if form.cleaned_data.get("is_superuser") and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can create superusers.")
+            u = form.save()
+            messages.success(request, "User created.")
+            return redirect("dashboard_user_edit", user_id=u.id)
+    else:
+        form = UserCreateForm()
+    return render(request, "dashboard/user_form.html", {"form": form, "mode": "create"})
+
+
+@staff_member_required
+def dashboard_user_edit(request, user_id: int):
+    u = get_object_or_404(User, id=user_id)
+
+    if request.method == "POST":
+        form = UserUpdateForm(request.POST, instance=u)
+        log_form = UserFlagLogForm(request.POST)
+
+        if form.is_valid():
+            # snapshot قبل التعديل لتسجيل logs
+            old = User.objects.get(id=u.id)
+
+            # حماية superuser
+            if ("is_superuser" in form.changed_data) and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can change superuser flag.")
+
+            form.save()
+
+            # سجّل logs لبعض الحقول المهمة
+            def log_if_changed(field, action_on=None, action_off=None):
+                if field in form.changed_data:
+                    oldv = getattr(old, field)
+                    newv = getattr(u, field)
+                    action = None
+                    if isinstance(newv, bool) and action_on and action_off:
+                        action = action_on if newv else action_off
+                    else:
+                        action = "points_change" if field == "points_balance" else "active_change"
+                    UserFlagLog.objects.create(
+                        user=u, action=action,
+                        reason="",
+                        created_by=request.user,
+                        old_value=str(oldv), new_value=str(newv),
+                    )
+
+            log_if_changed("is_blacklisted", "blacklist_on", "blacklist_off")
+            log_if_changed("is_order_blocked", "order_block_on", "order_block_off")
+            log_if_changed("points_balance")
+            log_if_changed("is_staff", "staff_change", "staff_change")
+            if "is_superuser" in form.changed_data:
+                UserFlagLog.objects.create(
+                    user=u, action="superuser_change",
+                    created_by=request.user,
+                    old_value=str(old.is_superuser), new_value=str(u.is_superuser),
+                )
+
+            messages.success(request, "User updated.")
+            return redirect("dashboard_user_edit", user_id=u.id)
+
+        # إضافة log يدوي (سبب blacklist مثلاً)
+        if log_form.is_valid() and (request.POST.get("add_log") == "1"):
+            log = log_form.save(commit=False)
+            log.user = u
+            log.created_by = request.user
+            log.save()
+            messages.success(request, "Log added.")
+            return redirect("dashboard_user_edit", user_id=u.id)
+    else:
+        form = UserUpdateForm(instance=u)
+        log_form = UserFlagLogForm()
+
+    # cancel history (أسباب الإلغاء حق المستخدم)
+    canceled_orders = Order.objects.filter(user=u, status="canceled").order_by("-canceled_at")[:20]
+    logs = UserFlagLog.objects.filter(user=u).order_by("-created_at")[:50]
+
+    return render(request, "dashboard/user_edit.html", {
+        "u": u,
+        "form": form,
+        "log_form": log_form,
+        "logs": logs,
+        "canceled_orders": canceled_orders,
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_user_delete(request, user_id: int):
+    u = get_object_or_404(User, id=user_id)
+    if u.id == request.user.id:
+        messages.error(request, "You can't delete your own account.")
+        return redirect("dashboard_users")
+    if u.is_superuser and not request.user.is_superuser:
+        return HttpResponseForbidden("Only superusers can delete superusers.")
+    u.delete()
+    messages.success(request, "User deleted.")
+    return redirect("dashboard_users")
+
+
+
+@staff_member_required
 def dashboard_reports(request):
     period = (request.GET.get("period") or "30").strip()
     days = 30 if period not in {"7", "30"} else int(period)
@@ -326,3 +515,148 @@ def dashboard_reports(request):
         "top_customers": top_customers,
     }
     return render(request, "dashboard/reports.html", context)
+
+
+
+@staff_member_required
+def dashboard_payments(request):
+    method = (request.GET.get("method") or "").strip()
+    status = (request.GET.get("status") or "").strip()
+    refund_status = (request.GET.get("refund_status") or "").strip()
+    q = (request.GET.get("q") or "").strip()
+
+    qs = Payment.objects.select_related("order", "user").order_by("-created_at")
+
+    if method:
+        qs = qs.filter(method=method)
+    if status:
+        qs = qs.filter(status=status)
+    if refund_status:
+        qs = qs.filter(refund_status=refund_status)
+    if q:
+        qs = qs.filter(
+            Q(id__icontains=q) |
+            Q(order__id__icontains=q) |
+            Q(user__email__icontains=q) |
+            Q(user__username__icontains=q)
+        )
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(request, "dashboard/payments.html", {
+        "page_obj": page_obj,
+        "method": method,
+        "status": status,
+        "refund_status": refund_status,
+        "q": q,
+    })
+
+
+@staff_member_required
+def dashboard_payment_detail(request, payment_id: int):
+    p = get_object_or_404(Payment.objects.select_related("order", "user"), id=payment_id)
+
+    verify_form = PaymentVerifyRejectForm(instance=p)
+    refund_form = RefundAdminForm(instance=p)
+
+    return render(request, "dashboard/payment_detail.html", {
+        "p": p,
+        "verify_form": verify_form,
+        "refund_form": refund_form,
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_payment_set_status(request, payment_id: int):
+    p = get_object_or_404(Payment, id=payment_id)
+    form = PaymentVerifyRejectForm(request.POST, instance=p)
+
+    if form.is_valid():
+        new_status = form.cleaned_data["status"]
+
+        # لو bank transfer لازم proof عشان نسمح verified
+        if p.method == "bank_transfer" and new_status == "verified" and not p.payment_proof:
+            messages.error(request, "Cannot verify: missing payment proof.")
+            return redirect("dashboard_payment_detail", payment_id=p.id)
+
+        p.status = new_status
+        p.save(update_fields=["status"])
+        messages.success(request, f"Payment status updated to {new_status}.")
+
+        # نفس منطق admin: لو bank_transfer verified والطلب canceled → افتحي refund pending
+        if p.method == "bank_transfer" and p.status == "verified" and p.order:
+            if p.order.status == "canceled" and (p.refund_status or "") == "":
+                fee = max(Decimal("10.00"), (p.amount * Decimal("0.01")).quantize(Decimal("0.01")))
+                fee = min(fee, Decimal("30.00"))
+                refund_amount = p.amount - fee
+                if refund_amount < 0:
+                    refund_amount = Decimal("0.00")
+
+                p.refund_status = "pending"
+                p.refund_fee = fee
+                p.refund_amount = refund_amount
+                p.refund_requested_at = timezone.now()
+                if not p.refund_note:
+                    p.refund_note = "Refund pending. Customer should provide bank account details."
+                p.save(update_fields=["refund_status","refund_fee","refund_amount","refund_requested_at","refund_note"])
+                messages.info(request, "Refund opened (pending) automatically.")
+    else:
+        messages.error(request, "Invalid status.")
+
+    return redirect("dashboard_payment_detail", payment_id=p.id)
+
+
+@require_POST
+@staff_member_required
+def dashboard_refund_mark_processed(request, payment_id: int):
+    p = get_object_or_404(Payment, id=payment_id)
+
+    if p.refund_status != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    form = RefundAdminForm(request.POST, request.FILES, instance=p)
+    if not form.is_valid():
+        messages.error(request, "Invalid refund data.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    # شروط admin نفسها: لازم transaction_id + proof
+    if not (p.refund_transaction_id or "").strip():
+        messages.error(request, "Missing refund_transaction_id.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    if not p.refund_proof:
+        messages.error(request, "Missing refund_proof file.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    now = timezone.now()
+    p.refund_status = "processed"
+    p.refund_processed_at = now
+    p.refund_processed_by = request.user
+    p.refund_note = (p.refund_note or "") + f"\n[{now:%Y-%m-%d %H:%M}] Refund marked processed by admin."
+    p.save(update_fields=["refund_status","refund_processed_at","refund_processed_by","refund_note","refund_transaction_id","refund_proof"])
+
+    messages.success(request, "Refund marked as processed.")
+    return redirect("dashboard_payment_detail", payment_id=p.id)
+
+
+@require_POST
+@staff_member_required
+def dashboard_refund_mark_rejected(request, payment_id: int):
+    p = get_object_or_404(Payment, id=payment_id)
+
+    if p.refund_status != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    now = timezone.now()
+    p.refund_status = "rejected"
+    p.refund_processed_at = now
+    p.refund_processed_by = request.user
+    p.refund_note = (p.refund_note or "") + f"\n[{now:%Y-%m-%d %H:%M}] Refund marked rejected by admin."
+    p.save(update_fields=["refund_status","refund_processed_at","refund_processed_by","refund_note"])
+
+    messages.success(request, "Refund marked as rejected.")
+    return redirect("dashboard_payment_detail", payment_id=p.id)

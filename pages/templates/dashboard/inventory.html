@@ -12,6 +12,8 @@
   </select>
   <button class="btn btn-dark">Apply</button>
   <a class="btn btn-outline-secondary" href="{% url 'dashboard_inventory' %}">Reset</a>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_product_create' %}">+ Product</a>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_variant_create' %}">+ Variant</a>
 </form>
 {% endblock %}
 
@@ -26,6 +28,7 @@
             <th>SKU</th>
             <th class="text-end">Price</th>
             <th class="text-end">Stock</th>
+            <th class="text-end">Update</th>
             <th class="text-end">Points</th>
             <th>Created</th>
           </tr>
@@ -40,7 +43,19 @@
               </td>
               <td class="text-secondary">{{ v.sku|default:"-" }}</td>
               <td class="text-end fw-semibold">{{ v.price }}</td>
-              <td class="text-end fw-bold {% if v.stock <= 0 %}text-danger{% elif v.stock <= 3 %}text-warning{% endif %}">{{ v.stock }}</td>
+              <td class="text-end fw-bold {% if v.stock <= 0 %}text-danger{% elif v.stock <= 3 %}text-warning{% endif %}">
+                {{ v.stock }}
+              </td>
+
+              <td>
+                <form class="d-inline-flex gap-2" method="post" action="{% url 'dashboard_variant_stock_update' v.id %}">
+                  {% csrf_token %}
+                  <input type="number" name="stock" value="{{ v.stock }}" class="form-control form-control-sm" style="width:100px;">
+                  <button class="btn btn-sm btn-outline-secondary">Save</button>
+                </form>
+              </td>
+
+
               <td class="text-end">
                 {% if v.is_available_for_points %}
                   <span class="badge text-bg-success">{{ v.points_required }}</span>
@@ -51,7 +66,7 @@
               <td class="text-secondary">{{ v.created_at|date:"Y-m-d" }}</td>
             </tr>
           {% empty %}
-            <tr><td colspan="7" class="text-secondary">No variants found.</td></tr>
+            <tr><td colspan="8" class="text-secondary">No variants found.</td></tr>
           {% endfor %}
         </tbody>
       </table>

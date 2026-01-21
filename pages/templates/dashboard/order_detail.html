@@ -28,16 +28,42 @@
           <span class="badge text-bg-light">{{ order.status }}</span>
         </div>
 
-        <form method="post" action="{% url 'dashboard_order_update_status' order.id %}">
+        <form method="post" action="{% url 'dashboard_order_update' order.id %}">
           {% csrf_token %}
-          <label class="form-label fw-semibold">Change status</label>
-          <select class="form-select mb-2" name="status">
-            {% for val,label in status_choices %}
-              <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-primary w-100">Update status</button>
+          {{ form.as_p }}
+          <button class="btn btn-primary w-100">Update order</button>
         </form>
+
+        <hr class="my-3">
+
+        <!-- PAYMENT SECTION -->
+        <div class="fw-semibold mb-2">Payment</div>
+
+        {% if order.payment %}
+          <div class="mb-2">
+            <span class="text-secondary">Method:</span>
+            <b>{{ order.payment.method }}</b>
+          </div>
+
+          <div class="mb-2">
+            <span class="text-secondary">Status:</span>
+            <b>{{ order.payment.status }}</b>
+          </div>
+
+          <div class="mb-2">
+            <span class="text-secondary">Amount:</span>
+            <b>{{ order.payment.amount }}</b>
+          </div>
+
+          <a class="btn btn-outline-secondary w-100"
+            href="{% url 'dashboard_payment_detail' order.payment.id %}">
+            Open payment details →
+          </a>
+        {% else %}
+          <div class="text-secondary small">
+            No payment record for this order.
+          </div>
+        {% endif %}
 
         <hr class="my-3">
 
