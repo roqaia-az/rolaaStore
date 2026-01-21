@@ -126,10 +126,32 @@
     "address_details": "el-rahman street house NO.26",
     "total_price": "270.00",
     "total_points_used": 0,
-    "status": "pending",
+    "status": "confirmed",
     "delivery_fee": 3,
     "qr_token": "e29eb7d1-ed7c-437f-b8cf-5cd7f7352453",
     "created_at": "2026-01-19T13:27:00.561Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 6,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "760.00",
+    "total_points_used": 50,
+    "status": "pending",
+    "delivery_fee": 1,
+    "qr_token": "30646839-54d4-476f-af5e-2e8cf2324b38",
+    "created_at": "2026-01-21T11:33:13.467Z",
     "canceled_at": null,
     "cancel_reason": "",
     "canceled_by": ""
@@ -179,6 +201,58 @@
   "pk": 5,
   "fields": {
     "order": 5,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "270.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 6,
+  "fields": {
+    "order": 6,
+    "product_variant": 12,
+    "name": "Moisturizing Body Bar / S / Strawberry",
+    "price": "40.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 7,
+  "fields": {
+    "order": 6,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "95.00",
+    "quantity": 2,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 8,
+  "fields": {
+    "order": 6,
+    "product_variant": 7,
+    "name": "Hand Cream / Flowers",
+    "price": "100.00",
+    "quantity": 3,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 9,
+  "fields": {
+    "order": 6,
     "product_variant": 8,
     "name": "Niacinamide Serum",
     "price": "270.00",
@@ -282,6 +356,32 @@
     "status": "pending",
     "payment_proof": "payment_proofs/payment.jpg",
     "created_at": "2026-01-19T13:27:00.572Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 6,
+  "fields": {
+    "order": 6,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "760.00",
+    "method": "bank_transfer",
+    "status": "pending",
+    "payment_proof": "payment_proofs/payment_SQIAsDK.jpg",
+    "created_at": "2026-01-21T11:33:13.502Z",
     "refund_status": "",
     "refund_amount": null,
     "refund_fee": null,
