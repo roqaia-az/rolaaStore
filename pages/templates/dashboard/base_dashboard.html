@@ -55,8 +55,17 @@
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_inventory' %}active{% endif %}" href="{% url 'dashboard_inventory' %}">
             <i class="fa-solid fa-boxes-stacked me-2"></i> Inventory
           </a>
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_product_create' %}active{% endif %}" href="{% url 'dashboard_product_create' %}">
+            <i class="fa-solid fa-circle-plus me-2"></i> Add Product
+          </a>
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_variant_create' %}active{% endif %}" href="{% url 'dashboard_variant_create' %}">
+            <i class="fa-solid fa-tag me-2"></i> Add Variant
+          </a>
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_reviews' %}active{% endif %}" href="{% url 'dashboard_reviews' %}">
             <i class="fa-solid fa-star me-2"></i> Reviews
+          </a>
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_payments' or request.resolver_match.url_name == 'dashboard_payment_detail' %}active{% endif %}" href="{% url 'dashboard_payments' %}">
+            <i class="fa-solid fa-credit-card me-2"></i> Payments
           </a>
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_notifications' %}active{% endif %}" href="{% url 'dashboard_notifications' %}">
             <i class="fa-solid fa-bell me-2"></i> Notifications

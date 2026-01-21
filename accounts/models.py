@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 from django.db import models
 
 
@@ -37,3 +38,28 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.full_name
+
+
+class UserFlagLog(models.Model):
+    ACTIONS = [
+        ("blacklist_on", "Blacklisted"),
+        ("blacklist_off", "Unblacklisted"),
+        ("order_block_on", "Order Blocked"),
+        ("order_block_off", "Order Unblocked"),
+        ("points_change", "Points Changed"),
+        ("staff_change", "Staff Changed"),
+        ("superuser_change", "Superuser Changed"),
+        ("active_change", "Active Changed"),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="flag_logs")
+    action = models.CharField(max_length=30, choices=ACTIONS)
+    reason = models.CharField(max_length=255, blank=True, default="")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="created_flag_logs")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    old_value = models.CharField(max_length=255, blank=True, default="")
+    new_value = models.CharField(max_length=255, blank=True, default="")
+
+    def __str__(self):
+        return f"{self.user_id} {self.action} @ {self.created_at}"

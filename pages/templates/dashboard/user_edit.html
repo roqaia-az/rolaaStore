@@ -1,0 +1,66 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Edit User{% endblock %}
+{% block page_subtitle %}{{ u.username }}{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary">Save</button>
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard_users' %}">Back</a>
+        </form>
+
+        <hr class="my-3">
+        <form method="post" action="{% url 'dashboard_user_delete' u.id %}">
+          {% csrf_token %}
+          <button class="btn btn-danger" onclick="return confirm('Delete this user?')">Delete user</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card soft-shadow rounded-2xl p-3 mb-3">
+        <div class="fw-semibold mb-2">Add a log (reason)</div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="add_log" value="1">
+          {{ log_form.as_p }}
+          <button class="btn btn-outline-secondary w-100">Add log</button>
+        </form>
+      </div>
+
+      <div class="card soft-shadow rounded-2xl p-3 mb-3">
+        <div class="fw-semibold mb-2">Blacklist / Flags history</div>
+        <div class="small text-secondary">
+          {% for l in logs %}
+            <div class="mb-2">
+              <b>{{ l.get_action_display }}</b> — {{ l.created_at }}<br>
+              <span class="text-secondary">by: {{ l.created_by }}</span><br>
+              {% if l.reason %}<span>{{ l.reason }}</span><br>{% endif %}
+              {% if l.old_value or l.new_value %}<span class="text-secondary">{{ l.old_value }} → {{ l.new_value }}</span>{% endif %}
+            </div>
+          {% empty %}
+            No logs yet.
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Canceled orders history</div>
+        <div class="small text-secondary">
+          {% for o in canceled_orders %}
+            <div class="mb-2">
+              <a href="{% url 'dashboard_order_detail' o.id %}">Order #{{ o.id }}</a><br>
+              {{ o.canceled_at }} — {{ o.cancel_reason }} ({{ o.canceled_by }})
+            </div>
+          {% empty %}
+            No canceled orders.
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

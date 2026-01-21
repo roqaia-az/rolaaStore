@@ -148,13 +148,13 @@
     "address_details": "el-rahman street house NO.26",
     "total_price": "760.00",
     "total_points_used": 50,
-    "status": "pending",
+    "status": "canceled",
     "delivery_fee": 1,
     "qr_token": "30646839-54d4-476f-af5e-2e8cf2324b38",
     "created_at": "2026-01-21T11:33:13.467Z",
-    "canceled_at": null,
-    "cancel_reason": "",
-    "canceled_by": ""
+    "canceled_at": "2026-01-21T15:52:10.349Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
   }
 },
 {
@@ -353,7 +353,7 @@
     ],
     "amount": "270.00",
     "method": "bank_transfer",
-    "status": "pending",
+    "status": "verified",
     "payment_proof": "payment_proofs/payment.jpg",
     "created_at": "2026-01-19T13:27:00.572Z",
     "refund_status": "",
@@ -386,7 +386,7 @@
     "refund_amount": null,
     "refund_fee": null,
     "refund_requested_at": null,
-    "refund_note": "",
+    "refund_note": "\nRefund will be processed after payment verification.",
     "refund_transaction_id": "",
     "refund_processed_at": null,
     "refund_processed_by": null,

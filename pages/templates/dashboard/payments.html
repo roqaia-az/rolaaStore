@@ -1,0 +1,72 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Payments{% endblock %}
+{% block page_subtitle %}Verify transfers and manage refunds{% endblock %}
+
+{% block page_actions %}
+<form class="d-flex gap-2" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search payment/order/user">
+  <select class="form-select" name="method">
+    <option value="">All methods</option>
+    <option value="cod" {% if method == "cod" %}selected{% endif %}>COD</option>
+    <option value="bank_transfer" {% if method == "bank_transfer" %}selected{% endif %}>Bank Transfer</option>
+    <option value="online" {% if method == "online" %}selected{% endif %}>Online</option>
+  </select>
+  <select class="form-select" name="status">
+    <option value="">All status</option>
+    <option value="pending" {% if status == "pending" %}selected{% endif %}>Pending</option>
+    <option value="verified" {% if status == "verified" %}selected{% endif %}>Verified</option>
+    <option value="rejected" {% if status == "rejected" %}selected{% endif %}>Rejected</option>
+  </select>
+  <select class="form-select" name="refund_status">
+    <option value="">Refund: Any</option>
+    <option value="pending" {% if refund_status == "pending" %}selected{% endif %}>Refund pending</option>
+    <option value="processed" {% if refund_status == "processed" %}selected{% endif %}>Refund processed</option>
+    <option value="rejected" {% if refund_status == "rejected" %}selected{% endif %}>Refund rejected</option>
+  </select>
+  <button class="btn btn-dark">Filter</button>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_payments' %}">Reset</a>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="card soft-shadow rounded-2xl p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Order</th>
+          <th>User</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th class="text-end">Amount</th>
+          <th>Refund</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in page_obj %}
+          <tr>
+            <td class="fw-semibold"><a class="text-decoration-none" href="{% url 'dashboard_payment_detail' p.id %}">#{{ p.id }}</a></td>
+            <td>{% if p.order %}<a href="{% url 'dashboard_order_detail' p.order.id %}">#{{ p.order.id }}</a>{% else %}-{% endif %}</td>
+            <td class="text-truncate" style="max-width:220px;">{{ p.user|default:"-" }}</td>
+            <td>{{ p.method }}</td>
+            <td>
+              {% if p.status == "pending" %}<span class="badge text-bg-warning">Pending</span>{% endif %}
+              {% if p.status == "verified" %}<span class="badge text-bg-success">Verified</span>{% endif %}
+              {% if p.status == "rejected" %}<span class="badge text-bg-secondary">Rejected</span>{% endif %}
+            </td>
+            <td class="text-end fw-semibold">{{ p.amount }}</td>
+            <td>
+              {% if p.refund_status %}<span class="badge text-bg-light">{{ p.refund_status }}</span>{% else %}-{% endif %}
+            </td>
+            <td class="text-secondary">{{ p.created_at }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-secondary">No payments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

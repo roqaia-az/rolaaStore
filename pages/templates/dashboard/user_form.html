@@ -1,0 +1,14 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Create User{% endblock %}
+{% block page_subtitle %}Add a new user{% endblock %}
+
+{% block content %}
+  <div class="card soft-shadow rounded-2xl p-3">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary">Create</button>
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard_users' %}">Back</a>
+    </form>
+  </div>
+{% endblock %}
