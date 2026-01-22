@@ -2,6 +2,8 @@ from django.db import models
 from django.conf import settings
 from decimal import Decimal
 from django.utils import timezone
+from django.core.validators import MinValueValidator
+from django.db.models import Q
 
 
 class Category(models.Model):
@@ -68,16 +70,50 @@ class ProductVariant(models.Model):
     size = models.ForeignKey("Size", related_name="variants", on_delete=models.SET_NULL, null=True, blank=True)
     scent = models.ForeignKey("Scent", related_name="variants", on_delete=models.SET_NULL, null=True, blank=True)
     default_image = models.ForeignKey("ProductImage", related_name="+", on_delete=models.SET_NULL, null=True, blank=True)
-    sku = models.CharField(max_length=64, blank=True, null=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
-    stock = models.IntegerField(default=0)
+    sku = models.CharField(max_length=64, blank=True, null=True)#مستقبلا اخليه unique = true بس الان خلاص عشان اللي قدهم في قاعدة البيانات
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.01"), validators=[MinValueValidator(Decimal("0.01"))])
+    stock = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     is_available_for_points = models.BooleanField(default=False)
     points_required = models.PositiveIntegerField(null=True, blank=True)
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(check=Q(price__gt=0), name="variant_price_gt_0"),
+            models.CheckConstraint(check=Q(stock__gte=0), name="variant_stock_gte_0"),
 
+            # ✅ 1) ممنوع أكثر من Variant "بدون size و scent" لنفس المنتج
+            models.UniqueConstraint(
+                fields=["product"],
+                condition=Q(size__isnull=True, scent__isnull=True),
+                name="uniq_product_single_plain_variant",
+            ),
+
+            # ✅ 2) إذا scent فاضي و size موجود: ممنوع تكرار نفس size لنفس المنتج
+            models.UniqueConstraint(
+                fields=["product", "size"],
+                condition=Q(scent__isnull=True, size__isnull=False),
+                name="uniq_product_size_when_scent_null",
+            ),
+
+            # ✅ 3) إذا size فاضي و scent موجود: ممنوع تكرار نفس scent لنفس المنتج
+            models.UniqueConstraint(
+                fields=["product", "scent"],
+                condition=Q(size__isnull=True, scent__isnull=False),
+                name="uniq_product_scent_when_size_null",
+            ),
+
+            # ✅ 4) إذا الاثنين موجودين: ممنوع تكرار نفس (size + scent) لنفس المنتج
+            models.UniqueConstraint(
+                fields=["product", "size", "scent"],
+                condition=Q(size__isnull=False, scent__isnull=False),
+                name="uniq_product_size_scent_when_both_set",
+            ),
+        ]
+
+        
     def __str__(self):
         parts = [self.product.name]
         if self.size: parts.append(str(self.size))

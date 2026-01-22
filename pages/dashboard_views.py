@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from decimal import Decimal
+from django.urls import reverse
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -13,6 +14,8 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponseForbidden
+from django.http import HttpResponseBadRequest
+from django.http import JsonResponse
 
 from accounts.models import User
 from accounts.models import UserFlagLog
@@ -26,6 +29,10 @@ from .dashboard_forms import (
 )
 from orders.models import Payment
 from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
+
+from products.models import ProductImage, Category, Size, Scent, Product
+from .dashboard_forms import ProductImageForm
+from .dashboard_forms import CategoryForm, SizeForm, ScentForm
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -203,43 +210,131 @@ def dashboard_inventory(request):
     return render(request, "dashboard/inventory.html", context)
 
 
+@staff_member_required
+def dashboard_product_images(request, product_id: int):
+    product = get_object_or_404(Product, id=product_id)
+    images = product.images.all().order_by("order_index", "-created_at")
+
+    if request.method == "POST":
+        form = ProductImageForm(request.POST, request.FILES)
+        if form.is_valid():
+            img = form.save(commit=False)
+            img.product = product
+            img.save()
+            messages.success(request, "Image uploaded.")
+            return redirect("dashboard_product_images", product_id=product.id)
+    else:
+        form = ProductImageForm()
+
+    return render(request, "dashboard/product_images.html", {
+        "product": product,
+        "images": images,
+        "form": form,
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_image_delete(request, image_id: int):
+    img = get_object_or_404(ProductImage, id=image_id)
+    pid = img.product_id
+    img.delete()
+    messages.success(request, "Image deleted.")
+    return redirect("dashboard_product_images", product_id=pid)
+
+
+
+@staff_member_required
+def dashboard_ajax_product_images(request):
+    product_id = request.GET.get("product_id")
+    if not product_id:
+        return JsonResponse({"images": []})
+
+    qs = ProductImage.objects.filter(product_id=product_id).order_by("order_index", "-created_at")
+    return JsonResponse({
+        "images": [{"id": img.id, "label": f"#{img.id} - {img.alt_text or 'Image'}"} for img in qs]
+    })
+
+
+
+
 @require_POST
 @staff_member_required
 def dashboard_variant_stock_update(request, variant_id: int):
-    v = get_object_or_404(ProductVariant, id=variant_id)
-    form = StockUpdateForm(request.POST, instance=v)
-    if form.is_valid():
-        form.save()
-        messages.success(request, "Stock updated.")
-    else:
-        messages.error(request, "Invalid stock.")
+    variant = get_object_or_404(ProductVariant, id=variant_id)
+
+    try:
+        stock = int(request.POST.get("stock", "").strip())
+    except (TypeError, ValueError):
+        messages.error(request, "Invalid stock value.")
+        return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+    if stock < 0:
+        messages.error(request, "Stock cannot be negative.")
+        return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+    variant.stock = stock
+    variant.save(update_fields=["stock"])
+    messages.success(request, "Stock updated.")
     return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
 
 
 @staff_member_required
 def dashboard_product_create(request):
     if request.method == "POST":
-        form = ProductCreateForm(request.POST)
+        form = ProductCreateForm(request.POST, request.FILES)
         if form.is_valid():
-            p = form.save()
-            messages.success(request, "Product created.")
-            return redirect("dashboard_variant_create")  # بعدها تضيفي variant
+            product = form.save()
+
+            # ✅ Save uploaded images (if any)
+            files = request.FILES.getlist("images")
+            if files:
+                # نرتب الصور بالترتيب اللي انرفعت فيه
+                start_index = ProductImage.objects.filter(product=product).count()
+                for i, f in enumerate(files, start=start_index):
+                    ProductImage.objects.create(
+                        product=product,
+                        image=f,
+                        order_index=i,
+                        alt_text=product.name
+                    )
+
+            messages.success(request, "Product created. Now add images.")
+            # ✅ روح مباشرة لإضافة variant والمنتج محدد
+            return redirect("dashboard_product_images", product_id=product.id)
     else:
         form = ProductCreateForm()
+
     return render(request, "dashboard/product_form.html", {"form": form})
+
 
 
 @staff_member_required
 def dashboard_variant_create(request):
+    product_id = request.GET.get("product")  # من الرابط
+
     if request.method == "POST":
-        form = VariantCreateForm(request.POST, request.FILES)
+        # لو كان المنتج مقفل (disabled)، لازم ناخذه من GET أو hidden input
+        pid = request.POST.get("product") or product_id
+        form = VariantCreateForm(request.POST, request.FILES, product_id=pid)
         if form.is_valid():
-            form.save()
+            v = form.save()
             messages.success(request, "Variant created.")
-            return redirect("dashboard_inventory")
+            return redirect(f"{reverse('dashboard_variant_create')}?product={v.product_id}")
+        else:
+            messages.error(request, "Please fix the errors below.")
     else:
-        form = VariantCreateForm()
-    return render(request, "dashboard/variant_form.html", {"form": form})
+        initial = {}
+        if product_id:
+            initial["product"] = product_id
+        form = VariantCreateForm(initial=initial, product_id=product_id)
+
+        # اختياري: إذا جاء product من add product نخليه مقفل
+        if product_id and "product" in form.fields:
+            form.fields["product"].disabled = True
+
+    return render(request, "dashboard/variant_form.html", {"form": form, "product_id": product_id})
+
 
 
 
@@ -660,3 +755,94 @@ def dashboard_refund_mark_rejected(request, payment_id: int):
 
     messages.success(request, "Refund marked as rejected.")
     return redirect("dashboard_payment_detail", payment_id=p.id)
+
+
+
+@staff_member_required
+def dashboard_catalog(request):
+    # Forms (empty by default)
+    cat_form = CategoryForm(prefix="cat")
+    size_form = SizeForm(prefix="size")
+    scent_form = ScentForm(prefix="scent")
+
+    if request.method == "POST":
+        kind = (request.POST.get("kind") or "").strip()
+
+        if kind == "category":
+            cat_form = CategoryForm(request.POST, prefix="cat")
+            if cat_form.is_valid():
+                cat_form.save()
+                messages.success(request, "Category added.")
+                return redirect("dashboard_catalog")
+
+        elif kind == "size":
+            size_form = SizeForm(request.POST, prefix="size")
+            if size_form.is_valid():
+                size_form.save()
+                messages.success(request, "Size added.")
+                return redirect("dashboard_catalog")
+
+        elif kind == "scent":
+            scent_form = ScentForm(request.POST, prefix="scent")
+            if scent_form.is_valid():
+                scent_form.save()
+                messages.success(request, "Scent added.")
+                return redirect("dashboard_catalog")
+        else:
+            return HttpResponseBadRequest("Invalid kind.")
+
+    context = {
+        "categories": Category.objects.all().order_by("name"),
+        "sizes": Size.objects.all().order_by("name"),
+        "scents": Scent.objects.all().order_by("name"),
+        "cat_form": cat_form,
+        "size_form": size_form,
+        "scent_form": scent_form,
+    }
+    return render(request, "dashboard/catalog.html", context)
+
+
+@staff_member_required
+def dashboard_catalog_edit(request, kind: str, obj_id: int):
+    if kind == "category":
+        obj = get_object_or_404(Category, id=obj_id)
+        Form = CategoryForm
+        prefix = "cat"
+    elif kind == "size":
+        obj = get_object_or_404(Size, id=obj_id)
+        Form = SizeForm
+        prefix = "size"
+    elif kind == "scent":
+        obj = get_object_or_404(Scent, id=obj_id)
+        Form = ScentForm
+        prefix = "scent"
+    else:
+        return HttpResponseBadRequest("Invalid kind.")
+
+    if request.method == "POST":
+        form = Form(request.POST, instance=obj, prefix=prefix)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Updated.")
+            return redirect("dashboard_catalog")
+    else:
+        form = Form(instance=obj, prefix=prefix)
+
+    return render(request, "dashboard/catalog_edit.html", {"form": form, "kind": kind})
+
+
+@require_POST
+@staff_member_required
+def dashboard_catalog_delete(request, kind: str, obj_id: int):
+    if kind == "category":
+        obj = get_object_or_404(Category, id=obj_id)
+    elif kind == "size":
+        obj = get_object_or_404(Size, id=obj_id)
+    elif kind == "scent":
+        obj = get_object_or_404(Scent, id=obj_id)
+    else:
+        return HttpResponseBadRequest("Invalid kind.")
+
+    obj.delete()
+    messages.success(request, "Deleted.")
+    return redirect("dashboard_catalog")

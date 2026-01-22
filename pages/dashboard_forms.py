@@ -4,6 +4,7 @@ from accounts.models import UserFlagLog
 from orders.models import Order
 from products.models import Product, ProductVariant
 from orders.models import Payment
+from products.models import ProductImage, Category, Size, Scent
 
 User = get_user_model()
 
@@ -75,6 +76,14 @@ class ProductCreateForm(forms.ModelForm):
         fields = ["name", "description", "categories"]
 
 
+
+class ProductImageForm(forms.ModelForm):
+    class Meta:
+        model = ProductImage
+        fields = ["image", "order_index", "alt_text"]
+
+
+
 class VariantCreateForm(forms.ModelForm):
     class Meta:
         model = ProductVariant
@@ -84,6 +93,86 @@ class VariantCreateForm(forms.ModelForm):
             "is_available_for_points", "points_required",
             "default_image",
         ]
+
+    def __init__(self, *args, **kwargs):
+        product_id = kwargs.pop("product_id", None)
+        super().__init__(*args, **kwargs)
+
+        # الافتراضي: لا تعرض أي صور إذا المنتج غير محدد
+        self.fields["default_image"].queryset = ProductImage.objects.none()
+        self.fields["default_image"].required = True
+
+        # لو عندنا instance جاهزة (edit) أو initial أو GET
+        if not product_id:
+            # instance (في حالة edit)
+            if self.instance and getattr(self.instance, "product_id", None):
+                product_id = self.instance.product_id
+            # initial
+            elif self.initial.get("product"):
+                product_id = self.initial.get("product")
+            # POST data
+            elif self.data.get("product"):
+                product_id = self.data.get("product")
+
+        if product_id:
+            self.fields["default_image"].queryset = ProductImage.objects.filter(product_id=product_id).order_by(
+                "order_index", "-created_at"
+            )
+
+    def clean(self):
+        cleaned = super().clean()
+        product = cleaned.get("product")
+        default_image = cleaned.get("default_image")
+
+        # منع السعر/المخزون بالسالب حتى لو قبل المودل (زيادة أمان UX)
+        price = cleaned.get("price")
+        stock = cleaned.get("stock")
+        if price is not None and price <= 0:
+            self.add_error("price", "Price must be greater than 0.")
+        if stock is not None and stock < 0:
+            self.add_error("stock", "Stock cannot be negative.")
+
+        if product:
+            has_images = ProductImage.objects.filter(product=product).exists()
+            if not has_images:
+                self.add_error("default_image", "This product has no images yet. Add images first.")
+            elif not default_image:
+                self.add_error("default_image", "Default image is required.")
+            elif default_image.product_id != product.id:
+                self.add_error("default_image", "Selected image does not belong to this product.")
+
+        size = cleaned.get("size")
+        scent = cleaned.get("scent")
+
+        if product:
+            qs = ProductVariant.objects.filter(product=product)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+
+            plain_exists = qs.filter(size__isnull=True, scent__isnull=True).exists()
+
+            # إذا فيه variant بدون size/scent موجود سابقًا:
+            # ممنوع إضافة أي variant إضافي (لازم أولاً تعديل الـ plain وإعطاؤه size أو scent)
+            if plain_exists and not (size is None and scent is None):
+                self.add_error(None, "This product already has a variant without size/scent. Edit it to set size or scent before adding more variants.")
+
+
+            # حالة "بدون size و scent"
+            if size is None and scent is None:
+                if qs.filter(size__isnull=True, scent__isnull=True).exists():
+                    self.add_error(None, "You already added a variant without size/scent for this product. Add size or scent for additional variants.")
+
+            # منع تكرار نفس التركيبة
+            if size is not None and scent is None:
+                if qs.filter(size=size, scent__isnull=True).exists():
+                    self.add_error(None, "A variant with the same size (and no scent) already exists for this product.")
+            elif size is None and scent is not None:
+                if qs.filter(size__isnull=True, scent=scent).exists():
+                    self.add_error(None, "A variant with the same scent (and no size) already exists for this product.")
+            elif size is not None and scent is not None:
+                if qs.filter(size=size, scent=scent).exists():
+                    self.add_error(None, "A variant with the same size and scent already exists for this product.")
+        return cleaned
 
 
 
@@ -97,3 +186,20 @@ class RefundAdminForm(forms.ModelForm):
     class Meta:
         model = Payment
         fields = ["refund_transaction_id", "refund_proof", "refund_note"]
+
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "slug"]
+
+class SizeForm(forms.ModelForm):
+    class Meta:
+        model = Size
+        fields = ["name"]
+
+class ScentForm(forms.ModelForm):
+    class Meta:
+        model = Scent
+        fields = ["name"]

@@ -1,0 +1,133 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Catalog{% endblock %}
+{% block page_subtitle %}Categories • Sizes • Scents{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+
+  <!-- Categories -->
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Categories</div>
+
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="category">
+        <div class="mb-2">
+          <label class="form-label">Name</label>
+          {{ cat_form.name }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Slug</label>
+          {{ cat_form.slug }}
+        </div>
+        <button class="btn btn-sm btn-dark w-100">Add Category</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for c in categories %}
+              <tr>
+                <td class="text-truncate" style="max-width:180px;">{{ c.name }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_catalog_edit' 'category' c.id %}">Edit</a>
+                  <form method="post" action="{% url 'dashboard_catalog_delete' 'category' c.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-secondary">No categories.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Sizes -->
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Sizes</div>
+
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="size">
+        <div class="mb-2">
+          <label class="form-label">Name</label>
+          {{ size_form.name }}
+        </div>
+        <button class="btn btn-sm btn-dark w-100">Add Size</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for s in sizes %}
+              <tr>
+                <td class="text-truncate" style="max-width:180px;">{{ s.name }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_catalog_edit' 'size' s.id %}">Edit</a>
+                  <form method="post" action="{% url 'dashboard_catalog_delete' 'size' s.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-secondary">No sizes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scents -->
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Scents</div>
+
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="scent">
+        <div class="mb-2">
+          <label class="form-label">Name</label>
+          {{ scent_form.name }}
+        </div>
+        <button class="btn btn-sm btn-dark w-100">Add Scent</button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for s in scents %}
+              <tr>
+                <td class="text-truncate" style="max-width:180px;">{{ s.name }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_catalog_edit' 'scent' s.id %}">Edit</a>
+                  <form method="post" action="{% url 'dashboard_catalog_delete' 'scent' s.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="2" class="text-secondary">No scents.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
