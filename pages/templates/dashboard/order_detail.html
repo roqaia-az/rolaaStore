@@ -1,0 +1,115 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Order #{{ order.id }}{% endblock %}
+{% block page_subtitle %}Details + status update{% endblock %}
+
+{% block content %}
+
+  {% if messages %}
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags }} mb-3">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-4">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Order info</div>
+        <div class="small text-secondary">Created</div>
+        <div class="mb-2">{{ order.created_at }}</div>
+
+        <div class="small text-secondary">Customer</div>
+        <div class="mb-2">
+          {{ order.user }}<br>
+          <span class="text-secondary">{{ order.user.email }}</span>
+        </div>
+
+        <div class="small text-secondary">Status</div>
+        <div class="mb-3">
+          <span class="badge text-bg-light">{{ order.status }}</span>
+        </div>
+
+        <form method="post" action="{% url 'dashboard_order_update' order.id %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button class="btn btn-primary w-100">Update order</button>
+        </form>
+
+        <hr class="my-3">
+
+        <!-- PAYMENT SECTION -->
+        <div class="fw-semibold mb-2">Payment</div>
+
+        {% if order.payment %}
+          <div class="mb-2">
+            <span class="text-secondary">Method:</span>
+            <b>{{ order.payment.method }}</b>
+          </div>
+
+          <div class="mb-2">
+            <span class="text-secondary">Status:</span>
+            <b>{{ order.payment.status }}</b>
+          </div>
+
+          <div class="mb-2">
+            <span class="text-secondary">Amount:</span>
+            <b>{{ order.payment.amount }}</b>
+          </div>
+
+          <a class="btn btn-outline-secondary w-100"
+            href="{% url 'dashboard_payment_detail' order.payment.id %}">
+            Open payment details →
+          </a>
+        {% else %}
+          <div class="text-secondary small">
+            No payment record for this order.
+          </div>
+        {% endif %}
+
+        <hr class="my-3">
+
+        <div class="fw-semibold mb-2">Shipping (placeholder)</div>
+        <div class="text-secondary small">
+          QR + Tracking will appear here once you implement them.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-8">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Items</div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="text-end">Qty</th>
+                <th class="text-end">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for it in items %}
+                <tr>
+                  <td class="text-truncate" style="max-width: 420px;">
+                    {% if it.name %}{{ it.name }}{% else %}Item{% endif %}
+                  </td>
+                  <td class="text-end">{{ it.quantity }}</td>
+                  <td class="text-end">{{ it.price }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-secondary">No items.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-flex justify-content-between">
+          <div class="fw-semibold">Total</div>
+          <div class="fw-bold">{{ order.total_price }}</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endblock %}

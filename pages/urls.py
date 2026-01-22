@@ -1,17 +1,49 @@
 from django.urls import path
 from . import views
+from . import dashboard_views
 
 urlpatterns = [
     path('', views.home, name='home'),
     path("about/", views.about_us, name="about_us"),
     path("FAQ/", views.FAQ, name="FAQ"),
     path("customer-service/", views.customer_service, name="customer_service"),
-    #path('sign-up/', views.sign_up, name='sign_up'),
-    #path('login/', views.login, name='login'),
-    #path('forget-password/', views.forget_password, name='forget_password'),
-    #path('email-sent/', views.email_sent, name='email_sent'),
-    #path("set-password/<uidb64>/<token>/", views.reset_password, name="reset_password"),
-    #path('password-changed/', views.password_changed, name='password_changed'),
-    #path('token-invalid/', views.token_invalid, name='token_invalid'),
-    #path('success/', views.success, name='success'),
+
+    # --------------------
+    # Dashboard (staff only)
+    # --------------------
+    path("dashboard/", dashboard_views.dashboard_home, name="dashboard_home"),
+    path("dashboard/orders/", dashboard_views.dashboard_orders, name="dashboard_orders"),
+    path("dashboard/inventory/", dashboard_views.dashboard_inventory, name="dashboard_inventory"),
+    path("dashboard/reviews/", dashboard_views.dashboard_reviews, name="dashboard_reviews"),
+    path("dashboard/notifications/", dashboard_views.dashboard_notifications, name="dashboard_notifications"),
+    path("dashboard/notifications/<int:notif_id>/read/", dashboard_views.dashboard_notification_mark_read, name="dashboard_notification_mark_read"),
+    path("dashboard/orders/<int:order_id>/", dashboard_views.dashboard_order_detail, name="dashboard_order_detail"),
+    path("dashboard/orders/<int:order_id>/status/", dashboard_views.dashboard_order_update_status, name="dashboard_order_update_status"),
+
+    path("dashboard/users/", dashboard_views.dashboard_users, name="dashboard_users"),
+    path("dashboard/users/<int:user_id>/toggle-active/", dashboard_views.dashboard_user_toggle_active, name="dashboard_user_toggle_active"),
+    path("dashboard/users/<int:user_id>/toggle-staff/", dashboard_views.dashboard_user_toggle_staff, name="dashboard_user_toggle_staff"),
+
+    path("dashboard/reports/", dashboard_views.dashboard_reports, name="dashboard_reports"),
+
+    # Users CRUD
+    path("dashboard/users/new/", dashboard_views.dashboard_user_create, name="dashboard_user_create"),
+    path("dashboard/users/<int:user_id>/edit/", dashboard_views.dashboard_user_edit, name="dashboard_user_edit"),
+    path("dashboard/users/<int:user_id>/delete/", dashboard_views.dashboard_user_delete, name="dashboard_user_delete"),
+
+    # Orders update full
+    path("dashboard/orders/<int:order_id>/update/", dashboard_views.dashboard_order_update, name="dashboard_order_update"),
+
+    # Inventory actions
+    path("dashboard/variants/<int:variant_id>/stock/", dashboard_views.dashboard_variant_stock_update, name="dashboard_variant_stock_update"),
+    path("dashboard/products/new/", dashboard_views.dashboard_product_create, name="dashboard_product_create"),
+    path("dashboard/variants/new/", dashboard_views.dashboard_variant_create, name="dashboard_variant_create"),
+
+
+    path("dashboard/payments/", dashboard_views.dashboard_payments, name="dashboard_payments"),
+    path("dashboard/payments/<int:payment_id>/", dashboard_views.dashboard_payment_detail, name="dashboard_payment_detail"),
+    path("dashboard/payments/<int:payment_id>/status/", dashboard_views.dashboard_payment_set_status, name="dashboard_payment_set_status"),
+    path("dashboard/payments/<int:payment_id>/refund/processed/", dashboard_views.dashboard_refund_mark_processed, name="dashboard_refund_mark_processed"),
+    path("dashboard/payments/<int:payment_id>/refund/rejected/", dashboard_views.dashboard_refund_mark_rejected, name="dashboard_refund_mark_rejected"),
+
 ]

@@ -43,6 +43,11 @@
                 <a href="{% url 'orders:wishlist' %}"><i class="fa-regular fa-heart"></i></a>
                 <a href="{% url 'orders:cart' %}"><i class="fa-solid fa-cart-shopping"></i></a>
                 <!--<a href="{% url 'home' %}"><i class="fa-solid fa-store"></i></a>--><!-- home icon-->
+                
+                {% if request.user.is_authenticated and request.user.is_staff %}
+                    <a class="btn btn-sm btn-dark ms-2" href="{% url 'dashboard_home' %}">Dashboard</a>
+                {% endif %}
+
             </div>
 
         </div>
@@ -92,6 +97,11 @@
                 {% if not user.is_authenticated %}
                     <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
                 {% endif %}
+
+                {% if request.user.is_authenticated and request.user.is_staff %}
+                    <a class="btn btn-sm btn-dark ms-2" href="{% url 'dashboard_home' %}">Dashboard</a>
+                {% endif %}
+
             </div>
         </div>
 
