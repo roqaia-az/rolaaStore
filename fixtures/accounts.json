@@ -24,5 +24,31 @@
     "groups": [],
     "user_permissions": []
   }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$dvrwuWVFNgM1OKFvQ2Ijqq$xvMG8Bu7etr3k6V7CrNs916bka3Q/Y4RHtyvbMwhKn0=",
+    "last_login": "2026-01-21T18:21:47.127Z",
+    "is_superuser": false,
+    "username": "roka",
+    "first_name": "roka",
+    "last_name": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-01-21T17:30:17.868Z",
+    "full_name": "roka",
+    "last_address_city": "Maadi",
+    "last_address_street": "Cairo",
+    "last_address_house_number": "fsldnc",
+    "last_phone_number": "01147772588",
+    "points_balance": 10,
+    "is_blacklisted": true,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "roka939722@gmail.com",
+    "groups": [],
+    "user_permissions": []
+  }
 }
 ]

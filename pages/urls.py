@@ -46,4 +46,12 @@ urlpatterns = [
     path("dashboard/payments/<int:payment_id>/refund/processed/", dashboard_views.dashboard_refund_mark_processed, name="dashboard_refund_mark_processed"),
     path("dashboard/payments/<int:payment_id>/refund/rejected/", dashboard_views.dashboard_refund_mark_rejected, name="dashboard_refund_mark_rejected"),
 
+    path("dashboard/products/<int:product_id>/images/", dashboard_views.dashboard_product_images, name="dashboard_product_images"),
+    path("dashboard/images/<int:image_id>/delete/", dashboard_views.dashboard_product_image_delete, name="dashboard_product_image_delete"),
+    path("dashboard/ajax/product-images/", dashboard_views.dashboard_ajax_product_images, name="dashboard_ajax_product_images"),
+
+    path("dashboard/catalog/", dashboard_views.dashboard_catalog, name="dashboard_catalog"),
+    path("dashboard/catalog/<str:kind>/<int:obj_id>/edit/", dashboard_views.dashboard_catalog_edit, name="dashboard_catalog_edit"),
+    path("dashboard/catalog/<str:kind>/<int:obj_id>/delete/", dashboard_views.dashboard_catalog_delete, name="dashboard_catalog_delete"),
+
 ]

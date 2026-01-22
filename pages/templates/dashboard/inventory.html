@@ -36,7 +36,12 @@
         <tbody>
           {% for v in page_obj %}
             <tr>
-              <td class="text-truncate" style="max-width: 260px;">{{ v.product.name }}</td>
+              <td class="text-truncate" style="max-width: 260px;">
+                {{ v.product.name }}
+                <div class="small">
+                  <a href="{% url 'dashboard_product_images' v.product.id %}">Manage images</a>
+                </div>
+              </td>
               <td class="text-secondary">
                 {% if v.size %}{{ v.size }}{% else %}-{% endif %}
                 {% if v.scent %}<span class="text-secondary"> • {{ v.scent }}</span>{% endif %}
