@@ -1,0 +1,169 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load static %}
+
+{% block page_title %}Product: {{ product.name }}{% endblock %}
+{% block page_subtitle %}Full product details, images, and variants{% endblock %}
+
+{% block content %}
+
+  {% if messages %}
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags }} soft-shadow rounded-2xl">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Top actions -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-dark" href="{% url 'dashboard_product_edit' product.id %}">
+      <i class="fa-solid fa-pen me-1"></i> Edit Product
+    </a>
+
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard_product_images' product.id %}">
+      <i class="fa-regular fa-images me-1"></i> Manage Images
+    </a>
+
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard_variant_create' %}?product={{ product.id }}">
+      <i class="fa-solid fa-plus me-1"></i> Add Variant
+    </a>
+
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard_products' %}">
+      <i class="fa-solid fa-arrow-left me-1"></i> Back to Products
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <!-- Product info -->
+    <div class="col-12 col-xl-5">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Product Info</div>
+
+        <div class="small text-secondary">ID</div>
+        <div class="mb-2">{{ product.id }}</div>
+
+        <div class="small text-secondary">Name</div>
+        <div class="mb-2 fw-semibold">{{ product.name }}</div>
+
+        <div class="small text-secondary">Description</div>
+        <div class="mb-2">
+          {% if product.description %}{{ product.description }}{% else %}<span class="text-secondary">—</span>{% endif %}
+        </div>
+
+        <div class="small text-secondary">Categories</div>
+        <div class="mb-2">
+          {% if product.categories.all %}
+            {% for c in product.categories.all %}
+              <span class="badge text-bg-light me-1">{{ c.name }}</span>
+            {% empty %}
+              <span class="text-secondary">—</span>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div class="small text-secondary">Created</div>
+        <div class="mb-2">{{ product.created_at }}</div>
+
+        <div class="small text-secondary">Updated</div>
+        <div class="mb-0">{{ product.updated_at }}</div>
+      </div>
+
+      <!-- Images preview -->
+      <div class="card soft-shadow rounded-2xl p-3 mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold">Images</div>
+          <a class="small" href="{% url 'dashboard_product_images' product.id %}">Manage →</a>
+        </div>
+
+        {% if images %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for img in images %}
+              <div class="border rounded-2xl p-1 bg-white" style="width: 120px;">
+                <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" style="width: 100%; height: 90px; object-fit: cover; border-radius: 12px;">
+                <div class="small text-secondary mt-1">#{{ img.id }} • {{ img.order_index }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-warning mb-0">
+            No images yet. Add at least 1 image before creating variants.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Variants -->
+    <div class="col-12 col-xl-7">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="fw-semibold">Variants ({{ variants|length }})</div>
+          <a class="btn btn-sm btn-dark" href="{% url 'dashboard_variant_create' %}?product={{ product.id }}">
+            + Add Variant
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Variant</th>
+                <th>SKU</th>
+                <th class="text-end">Price</th>
+                <th class="text-end">Stock</th>
+                <th>Default image</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in variants %}
+                <tr>
+                  <td class="text-secondary">{{ v.id }}</td>
+
+                  <td>
+                    {% if v.size %}<span class="badge text-bg-light me-1">{{ v.size.name }}</span>{% endif %}
+                    {% if v.scent %}<span class="badge text-bg-light">{{ v.scent.name }}</span>{% endif %}
+                    {% if not v.size and not v.scent %}
+                      <span class="text-secondary">No size/scent</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-secondary">{{ v.sku|default:"-" }}</td>
+
+                  <td class="text-end fw-semibold">{{ v.price }}</td>
+
+                  <td class="text-end fw-bold {% if v.stock <= 0 %}text-danger{% elif v.stock <= 3 %}text-warning{% endif %}">
+                    {{ v.stock }}
+                  </td>
+
+                  <td>
+                    {% if v.default_image %}
+                      <span class="text-secondary">#{{ v.default_image.id }}</span>
+                    {% else %}
+                      <span class="text-danger small">Missing</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                      <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_variant_edit' v.id %}">Edit</a>
+                      <form method="post" action="{% url 'dashboard_variant_delete' v.id %}" onsubmit="return confirm('Delete this variant?');">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="7" class="text-secondary">No variants yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-2 small text-secondary">
+          Tip: If you add multiple variants, make sure each one differs by size or scent.
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

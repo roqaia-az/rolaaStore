@@ -3,6 +3,8 @@ from django.conf import settings
 from django.utils import timezone
 from datetime import timedelta
 from decimal import Decimal
+from django.core.validators import MinValueValidator
+from django.db.models import Q
 import uuid
 
 from products.models import ProductVariant
@@ -15,10 +17,15 @@ User = settings.AUTH_USER_MODEL
 # --------------------
 class DeliveryFee(models.Model):
     province_name = models.CharField(max_length=100)
-    fee = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    fee = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))] )
 
     def __str__(self):
         return self.province_name
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(check=Q(fee__gt=0), name="delivery_fee_gt_0"),
+        ]
 
 
 # --------------------

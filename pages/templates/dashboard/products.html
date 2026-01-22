@@ -1,0 +1,37 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Products{% endblock %}
+{% block page_subtitle %}Manage products, variants and images{% endblock %}
+
+{% block page_actions %}
+<form class="d-flex gap-2" method="get">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="Search products">
+  <button class="btn btn-dark">Search</button>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_products' %}">Reset</a>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="card soft-shadow rounded-2xl p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>ID</th><th>Name</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+          <tr>
+            <td class="text-secondary">{{ p.id }}</td>
+            <td class="fw-semibold">{{ p.name }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-dark" href="{% url 'dashboard_product_detail' p.id %}">Open</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_product_edit' p.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_product_images' p.id %}">Images</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_variant_create' %}?product={{ p.id }}">+ Variant</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="text-secondary">No products.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -19,13 +19,14 @@ from django.http import JsonResponse
 
 from accounts.models import User
 from accounts.models import UserFlagLog
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, DeliveryFee
+from orders.models import Cart, CartItem, Wishlist, WishlistItem, Payment
 from products.models import ProductVariant, Review
 from notifications.models import Notification
 from .dashboard_forms import (
     UserCreateForm, UserUpdateForm, UserFlagLogForm,
-    OrderUpdateForm, StockUpdateForm,
-    ProductCreateForm, VariantCreateForm
+    OrderUpdateForm, StockUpdateForm, DeliveryFeeForm,
+    ProductCreateForm, VariantCreateForm, ProductEditForm, VariantEditForm
 )
 from orders.models import Payment
 from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
@@ -846,3 +847,232 @@ def dashboard_catalog_delete(request, kind: str, obj_id: int):
     obj.delete()
     messages.success(request, "Deleted.")
     return redirect("dashboard_catalog")
+
+
+
+@staff_member_required
+def dashboard_products(request):
+    q = (request.GET.get("q") or "").strip()
+    qs = Product.objects.all().order_by("-id")
+    if q:
+        qs = qs.filter(name__icontains=q)
+
+    paginator = Paginator(qs, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "dashboard/products.html", {"page_obj": page_obj, "q": q})
+
+
+
+@staff_member_required
+def dashboard_product_detail(request, product_id: int):
+    product = get_object_or_404(
+        Product.objects.prefetch_related("images", "variants"),
+        id=product_id
+    )
+    variants = product.variants.select_related("size", "scent", "default_image").order_by("-id")
+    images = product.images.all()
+
+    return render(request, "dashboard/product_detail.html", {
+        "product": product,
+        "variants": variants,
+        "images": images,
+    })
+
+
+
+@staff_member_required
+def dashboard_product_edit(request, product_id: int):
+    product = get_object_or_404(Product, id=product_id)
+    if request.method == "POST":
+        form = ProductEditForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Product updated.")
+            return redirect("dashboard_product_detail", product_id=product.id)
+        messages.error(request, "Fix the errors below.")
+    else:
+        form = ProductEditForm(instance=product)
+
+    return render(request, "dashboard/product_edit.html", {"form": form, "product": product})
+
+
+
+@staff_member_required
+def dashboard_variant_edit(request, variant_id: int):
+    v = get_object_or_404(ProductVariant, id=variant_id)
+
+    # ✅ فلترة default_image لصور نفس المنتج
+    product_id = v.product_id
+
+    if request.method == "POST":
+        form = VariantEditForm(request.POST, request.FILES, instance=v)
+        # مهم: لو عندك clean قوي مثل VariantCreateForm انسخيه هنا
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Variant updated.")
+            return redirect("dashboard_product_detail", product_id=v.product_id)
+        messages.error(request, "Fix the errors below.")
+    else:
+        form = VariantEditForm(instance=v)
+
+    # فلترة قائمة الصور
+    form.fields["default_image"].queryset = ProductImage.objects.filter(product_id=product_id)
+    form.fields["default_image"].required = True
+
+    return render(request, "dashboard/variant_edit.html", {"form": form, "variant": v})
+
+
+@require_POST
+@staff_member_required
+def dashboard_variant_delete(request, variant_id: int):
+    v = get_object_or_404(ProductVariant, id=variant_id)
+    pid = v.product_id
+    v.delete()
+    messages.success(request, "Variant deleted.")
+    return redirect("dashboard_product_detail", product_id=pid)
+
+
+
+
+@staff_member_required
+def dashboard_variants(request):
+    q = (request.GET.get("q") or "").strip()
+    qs = ProductVariant.objects.select_related("product", "size", "scent").order_by("-id")
+
+    if q:
+        qs = qs.filter(
+            Q(product__name__icontains=q) |
+            Q(sku__icontains=q) |
+            Q(size__name__icontains=q) |
+            Q(scent__name__icontains=q)
+        )
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "dashboard/variants.html", {"page_obj": page_obj, "q": q})
+
+
+
+@staff_member_required
+def dashboard_delivery_fees(request):
+    fees = DeliveryFee.objects.order_by("province_name")
+    return render(request, "dashboard/delivery_fees.html", {"fees": fees})
+
+
+@staff_member_required
+def dashboard_delivery_fee_create(request):
+    if request.method == "POST":
+        form = DeliveryFeeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Delivery fee added.")
+            return redirect("dashboard_delivery_fees")
+    else:
+        form = DeliveryFeeForm()
+    return render(request, "dashboard/delivery_fee_form.html", {"form": form})
+
+
+@staff_member_required
+def dashboard_delivery_fee_edit(request, fee_id):
+    fee = get_object_or_404(DeliveryFee, id=fee_id)
+    if request.method == "POST":
+        form = DeliveryFeeForm(request.POST, instance=fee)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Delivery fee updated.")
+            return redirect("dashboard_delivery_fees")
+    else:
+        form = DeliveryFeeForm(instance=fee)
+    return render(request, "dashboard/delivery_fee_form.html", {"form": form, "fee": fee})
+
+
+@staff_member_required
+@require_POST
+def dashboard_delivery_fee_delete(request, fee_id):
+    fee = get_object_or_404(DeliveryFee, id=fee_id)
+    fee.delete()
+    messages.success(request, "Delivery fee deleted.")
+    return redirect("dashboard_delivery_fees")
+
+
+
+
+@staff_member_required
+def dashboard_user_detail(request, user_id: int):
+    u = get_object_or_404(User, id=user_id)
+
+    # Cart
+    cart = Cart.objects.filter(user=u).first()
+    cart_items = (
+        CartItem.objects
+        .filter(cart=cart)
+        .select_related("product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .order_by("-id")
+        if cart else CartItem.objects.none()
+    )
+
+    # Wishlist
+    wishlist = Wishlist.objects.filter(user=u).first()
+    wishlist_items = (
+        WishlistItem.objects
+        .filter(wishlist=wishlist)
+        .select_related("product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .order_by("-id")
+        if wishlist else WishlistItem.objects.none()
+    )
+
+    # (اختياري) آخر الطلبات
+    orders = Order.objects.filter(user=u).order_by("-created_at")[:10]
+
+    # (اختياري) آخر المدفوعات
+    payments = Payment.objects.filter(user=u).select_related("order").order_by("-created_at")[:10]
+
+    context = {
+        "u": u,
+        "cart": cart,
+        "cart_items": cart_items,
+        "wishlist": wishlist,
+        "wishlist_items": wishlist_items,
+        "orders": orders,
+        "payments": payments,
+    }
+    return render(request, "dashboard/user_detail.html", context)
+
+
+
+@staff_member_required
+@require_POST
+def dashboard_cart_item_delete(request, item_id):
+    item = get_object_or_404(CartItem, id=item_id)
+    user_id = item.cart.user_id
+    item.delete()
+    messages.success(request, "Cart item deleted.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_cart_clear(request, user_id):
+    cart = get_object_or_404(Cart, user_id=user_id)
+    cart.items.all().delete()
+    messages.success(request, "Cart cleared.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_wishlist_item_delete(request, item_id):
+    item = get_object_or_404(WishlistItem, id=item_id)
+    user_id = item.wishlist.user_id
+    item.delete()
+    messages.success(request, "Wishlist item deleted.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_wishlist_clear(request, user_id):
+    wishlist = get_object_or_404(Wishlist, user_id=user_id)
+    wishlist.items.all().delete()
+    messages.success(request, "Wishlist cleared.")
+    return redirect("dashboard_user_detail", user_id=user_id)

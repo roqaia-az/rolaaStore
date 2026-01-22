@@ -52,12 +52,27 @@
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_orders' or request.resolver_match.url_name == 'dashboard_order_detail' %}active{% endif %}" href="{% url 'dashboard_orders' %}">
             <i class="fa-solid fa-receipt me-2"></i> Orders
           </a>
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_delivery_fees' %}active{% endif %}"
+            href="{% url 'dashboard_delivery_fees' %}">
+            <i class="fa-solid fa-truck me-2"></i> Delivery Fees
+          </a>
+
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_inventory' %}active{% endif %}" href="{% url 'dashboard_inventory' %}">
             <i class="fa-solid fa-boxes-stacked me-2"></i> Inventory
           </a>
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_catalog' %}active{% endif %}" href="{% url 'dashboard_catalog' %}">
             <i class="fa-solid fa-tags me-2"></i> Catalog
           </a>
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_products' or request.resolver_match.url_name == 'dashboard_product_detail' or request.resolver_match.url_name == 'dashboard_product_edit' %}active{% endif %}"
+            href="{% url 'dashboard_products' %}">
+            <i class="fa-solid fa-tags me-2"></i> Products
+          </a>
+
+          <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_variants' or request.resolver_match.url_name == 'dashboard_variant_edit' %}active{% endif %}"
+            href="{% url 'dashboard_variants' %}">
+            <i class="fa-solid fa-layer-group me-2"></i> Variants
+          </a>
+
           <a class="p-2 {% if request.resolver_match.url_name == 'dashboard_product_create' %}active{% endif %}" href="{% url 'dashboard_product_create' %}">
             <i class="fa-solid fa-circle-plus me-2"></i> Add Product
           </a>
