@@ -1,0 +1,257 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}User: {{ u.username }}{% endblock %}
+{% block page_subtitle %}Profile + Cart + Wishlist{% endblock %}
+
+{% block content %}
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard_users' %}">
+      <i class="fa-solid fa-arrow-left me-1"></i> Back to Users
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <!-- Profile card -->
+    <div class="col-12 col-xl-4">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Profile</div>
+
+        <div class="small text-secondary">ID</div>
+        <div class="mb-2">{{ u.id }}</div>
+
+        <div class="small text-secondary">Username</div>
+        <div class="mb-2 fw-semibold">{{ u.username }}</div>
+
+        <div class="small text-secondary">Email</div>
+        <div class="mb-2">{{ u.email|default:"—" }}</div>
+
+        <div class="small text-secondary">Active</div>
+        <div class="mb-2">
+          {% if u.is_active %}
+            <span class="badge text-bg-success">Yes</span>
+          {% else %}
+            <span class="badge text-bg-danger">No</span>
+          {% endif %}
+        </div>
+
+        <div class="small text-secondary">Staff</div>
+        <div class="mb-2">
+          {% if u.is_staff %}
+            <span class="badge text-bg-primary">Yes</span>
+          {% else %}
+            <span class="badge text-bg-light">No</span>
+          {% endif %}
+        </div>
+
+        <div class="small text-secondary">Joined</div>
+        <div class="mb-0">{{ u.date_joined }}</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="col-12 col-xl-8">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <ul class="nav nav-pills gap-2" id="userTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabCart" type="button">Cart</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabWishlist" type="button">Wishlist</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabOrders" type="button">Orders</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabPayments" type="button">Payments</button>
+          </li>
+        </ul>
+
+        <div class="tab-content mt-3">
+          <!-- Cart -->
+          <div class="tab-pane fade show active" id="tabCart">
+            {% if cart %}
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="small text-secondary">Cart ID: {{ cart.id }}</div>
+
+                {% if cart_items %}
+                  <form method="post" action="{% url 'dashboard_cart_clear' u.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Clear entire cart?')">
+                      Clear cart
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Variant</th>
+                      <th class="text-end">Qty</th>
+                      <th class="text-end">Points</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for it in cart_items %}
+                      <tr>
+                        <td class="text-truncate" style="max-width: 260px;">
+                          {{ it.product_variant.product.name }}
+                        </td>
+                        <td class="text-secondary">
+                          {% if it.product_variant.size %}{{ it.product_variant.size.name }}{% else %}-{% endif %}
+                          {% if it.product_variant.scent %} • {{ it.product_variant.scent.name }}{% endif %}
+                        </td>
+                        <td class="text-end fw-semibold">{{ it.quantity }}</td>
+                        <td class="text-end">
+                          {% if it.paid_with_points %}
+                            <span class="badge text-bg-success">Yes</span>
+                          {% else %}
+                            <span class="text-secondary">No</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-end">
+                          <form method="post" action="{% url 'dashboard_cart_item_delete' it.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this cart item?')">
+                              Delete
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    {% empty %}
+                      <tr><td colspan="5" class="text-secondary">Cart is empty.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="alert alert-light mb-0">No cart for this user.</div>
+            {% endif %}
+          </div>
+
+          <!-- Wishlist -->
+          <div class="tab-pane fade" id="tabWishlist">
+            {% if wishlist %}
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="small text-secondary">Wishlist ID: {{ wishlist.id }}</div>
+
+                {% if wishlist_items %}
+                  <form method="post" action="{% url 'dashboard_wishlist_clear' u.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Clear entire wishlist?')">
+                      Clear wishlist
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Variant</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for it in wishlist_items %}
+                      <tr>
+                        <td class="text-truncate" style="max-width: 280px;">
+                          {{ it.product_variant.product.name }}
+                        </td>
+                        <td class="text-secondary">
+                          {% if it.product_variant.size %}{{ it.product_variant.size.name }}{% else %}-{% endif %}
+                          {% if it.product_variant.scent %} • {{ it.product_variant.scent.name }}{% endif %}
+                        </td>
+                        <td class="text-end">
+                          <form method="post" action="{% url 'dashboard_wishlist_item_delete' it.id %}">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this wishlist item?')">
+                              Delete
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    {% empty %}
+                      <tr><td colspan="3" class="text-secondary">Wishlist is empty.</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="alert alert-light mb-0">No wishlist for this user.</div>
+            {% endif %}
+          </div>
+
+          <!-- Orders -->
+          <div class="tab-pane fade" id="tabOrders">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for o in orders %}
+                    <tr>
+                      <td class="text-secondary">{{ o.id }}</td>
+                      <td><span class="badge text-bg-light">{{ o.status }}</span></td>
+                      <td class="text-end fw-semibold">{{ o.total_price }}</td>
+                      <td class="text-secondary">{{ o.created_at }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="4" class="text-secondary">No orders.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Payments -->
+          <div class="tab-pane fade" id="tabPayments">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th class="text-end">Amount</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for p in payments %}
+                    <tr>
+                      <td class="text-secondary">#{{ p.order_id }}</td>
+                      <td class="text-secondary">{{ p.method }}</td>
+                      <td><span class="badge text-bg-light">{{ p.status }}</span></td>
+                      <td class="text-end fw-semibold">{{ p.amount }}</td>
+                      <td class="text-secondary">{{ p.created_at }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="5" class="text-secondary">No payments.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

@@ -58,6 +58,14 @@
               </td>
               <td class="text-end">
                 <div class="d-inline-flex gap-2">
+                  <a class="btn btn-sm btn-dark" href="{% url 'dashboard_user_detail' u.id %}">
+                    Open
+                  </a>
+
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_user_edit' u.id %}">
+                    Edit
+                  </a>
+
                   <form method="post" action="{% url 'dashboard_user_toggle_active' u.id %}">
                     {% csrf_token %}
                     <button class="btn btn-sm btn-outline-secondary">
@@ -71,8 +79,6 @@
                       {% if u.is_staff %}Remove staff{% else %}Make staff{% endif %}
                     </button>
                   </form>
-                  
-                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_user_edit' u.id %}">Edit</a>
                 </div>
               </td>
             </tr>
