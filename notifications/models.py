@@ -2,6 +2,8 @@ from django.db import models
 from django.conf import settings
 from orders.models import Order, Shipment
 from products.models import ProductVariant, Material
+from orders.models import Payment  # استورد Payment
+
 
 User = settings.AUTH_USER_MODEL
 
@@ -73,6 +75,14 @@ class Notification(models.Model):
         blank=True,
         related_name="notifications"
     )
+    payment = models.ForeignKey(
+    Payment,
+    on_delete=models.CASCADE,
+    null=True,
+    blank=True,
+    related_name="notifications"
+    )
+
 
     is_read = models.BooleanField(default=False)
 

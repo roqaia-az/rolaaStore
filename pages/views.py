@@ -144,7 +144,10 @@ def home(request):
         "for_you_products": for_you_products,
        # "categories_with_images": categories_with_images
     }
-
+    if request.user.is_authenticated:
+        context["unread_notifications_count"] = request.user.notifications.filter(is_read=False).count()
+    else:
+        context["unread_notifications_count"] = 0
 
     return render(request, "pages/home.html", context)
 

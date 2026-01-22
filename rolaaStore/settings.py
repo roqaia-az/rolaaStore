@@ -42,7 +42,7 @@ INSTALLED_APPS = [
     'pages',
     'main',
     'products',
-    'orders',
+    'orders.apps.OrdersConfig',
     'notifications',
 ]
 
@@ -71,6 +71,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 "products.context_processors.categories_processor",
+                'notifications.context_processors.unread_notifications_count',
+
             ],
         },
     },

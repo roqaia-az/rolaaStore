@@ -1,0 +1,13 @@
+<div class="notification-item {% if not n.is_read %}unread{% endif %}">
+    <div class="notification-title">{{ n.title }}</div>
+    <div class="notification-message">{{ n.message }}</div>
+    <div class="notification-date">
+        {{ n.created_at|date:"M d, Y · H:i" }}
+    </div>
+
+    {% if n.order %}
+        <a href="{% url 'orders:order_detail' n.order.id %}">
+            View Order
+        </a>
+    {% endif %}
+</div>

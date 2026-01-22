@@ -1,0 +1,114 @@
+/* =========================
+   الصفحة الرئيسية (Desktop Full Width)
+========================= */
+.notifications-page {
+    width: 100%;          /* يملأ كل العرض */
+    max-width: 100%;      /* إزالة أي حد أقصى */
+    margin: 0;            /* إزالة التوسيط */
+    padding: 20px 30px;   /* مسافة داخلية مناسبة */
+    box-sizing: border-box;
+}
+
+/* ===== تنسيق الإشعارات ===== */
+.notification-item {
+    border: 1px solid #eee;
+    padding: 15px 20px;   /* زيادة padding لإعطاء مساحة داخلية */
+    border-radius: 14px;
+    margin-bottom: 15px;  /* زيادة المسافة بين كل إشعار */
+    background: #fafafa;
+    transition: background 0.2s ease;
+    cursor: pointer;
+    line-height: 1.6;
+}
+
+.notification-item.unread {
+    background: #fff4f4;
+    border-color: #e0b4b4;
+}
+
+.notification-item:hover {
+    background: #fff7f7;
+}
+
+.notification-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;  
+}
+
+.notification-message {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.notification-date {
+    font-size: 13px;
+    color: #999;
+    margin-top: 0;
+}
+
+/* ===== Header ===== */
+.notifications-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    margin-bottom: 25px;
+    border: 1px solid #f3c6d3;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.notifications-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Sections */
+.notification-section {
+    margin: 20px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e0567a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* No notifications */
+.no-notifications {
+    text-align: center;
+    color: #aaa;
+    margin-top: 40px;
+}
+
+/* =========================
+   Mobile Responsive
+========================= */
+@media (max-width: 768px) {
+    .notifications-page {
+        margin: 20px 10px;
+        padding: 12px 10px;
+    }
+
+    .notifications-title {
+        font-size: 16px;
+    }
+
+    .notification-title {
+        font-size: 14px;
+    }
+
+    .notification-message {
+        font-size: 13px;
+    }
+
+    .notification-date {
+        font-size: 11px;
+    }
+
+    .notification-section {
+        font-size: 13px;
+    }
+}

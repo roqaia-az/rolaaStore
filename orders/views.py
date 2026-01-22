@@ -17,6 +17,9 @@ from django.db.models import F
 from django.utils import timezone
 from datetime import timedelta
 
+#notifications imports
+from notifications.utils import send_notification
+
 
 ################يس
 ###########3سي ي ي
@@ -491,6 +494,18 @@ def place_order(request):
                     total_price=total_after_discount,
                     total_points_used=points_used
                 )
+                
+                #notifications added
+                from notifications.utils import send_notification
+                send_notification(
+                    user=request.user,
+                    title=f"Your Order #{order.id} Has Been Created",
+                    message=f"Thank you for your order! Order #{order.id} is now being processed.",
+                    notification_type="order",
+                    target_role="customer",
+                    order=order
+                )
+                
 
                 # =========================
                 # CREATE ORDER ITEMS + DECREMENT STOCK
@@ -667,6 +682,18 @@ def cancel_order(request, order_id):
         order.canceled_by = "customer"
         order.cancel_reason = "Customer canceled before confirmation"
         order.save(update_fields=["status", "canceled_at", "canceled_by", "cancel_reason"])
+        
+        #notifications added
+        send_notification(
+            user=request.user,
+            title=f"Your Order #{order.id} Has Been Canceled",
+            message="Your order has been successfully canceled.",
+            notification_type="order",
+            target_role="customer",
+            order=order
+        )
+
+        
 
         # ✅ penalties + refund logic
         payment = getattr(order, "payment", None)
@@ -763,6 +790,16 @@ def submit_refund_details(request, order_id):
         "refund_details_submitted",
         "refund_details_submitted_at",
     ])
+    
+    send_notification(
+        user=request.user,
+        title=f"Refund Details for Order #{order.id} Received",
+        message="Thank you! Your refund details have been received and will be processed shortly.",
+        notification_type="payment",
+        target_role="customer",
+        order=order
+    )
+
 
     return redirect("orders:order_detail", order_id=order.id)
 

@@ -32,8 +32,3 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
-
-
-
-// ممكن نضيف أنميشن smooth slide بدل الـ show/hide العادي 
-
