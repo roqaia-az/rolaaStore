@@ -365,3 +365,54 @@ header {
         display: none;
     }
 }
+/* ========================= */
+/*     Notification Badge    */
+/* ========================= */
+
+.bell-icon {
+    position: relative;
+    color: #333 !important; /* تثبيت لون الجرس الأساسي */
+}
+
+/* العدّاد الأحمر */
+.bell-icon .badge {
+    position: absolute;
+
+    bottom: -4px;
+    left: -4px;
+
+    background-color: #e53935 !important;
+    color: #fff;
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    border-radius: 999px; /* دائرة ناعمة */
+
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Segoe UI', Arial, sans-serif;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* تثبيت لون أيقونة الجرس مهما كان state */
+.bell-icon i,
+.bell-icon:visited i,
+.bell-icon:active i,
+.bell-icon:focus i {
+    color: #333 !important;
+}
+
+/* منع أي رابط من تغيير اللون بعد زيارة الرابط */
+a:visited {
+    color: inherit !important;
+}

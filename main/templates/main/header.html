@@ -32,7 +32,14 @@
                     </a>
                 {% endif %}
                 <a href="{% url 'profile' %}"><i class="fa-regular fa-user"></i></a>
-                <a href="#"><i class="fa-regular fa-bell"></i></a>
+                <a href="{% url 'notifications:list' %}" class="bell-icon">
+                    <i class="fa-regular fa-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+
+
                 <a href="{% url 'orders:wishlist' %}"><i class="fa-regular fa-heart"></i></a>
                 <a href="{% url 'orders:cart' %}"><i class="fa-solid fa-cart-shopping"></i></a>
                 <!--<a href="{% url 'home' %}"><i class="fa-solid fa-store"></i></a>--><!-- home icon-->
@@ -73,9 +80,19 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
 
-                <a href="#" class="icon-btn">
+                <a href="{% url 'notifications:list' %}" class="icon-btn bell-icon">
                     <i class="fa-regular fa-bell"></i>
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge">{{ unread_notifications_count }}</span>
+                    {% endif %}
                 </a>
+
+                <a href="{% url 'notifications:list' %}" class="view-all">View all</a>
+            </div>
+        </div>
+
+
+
 
                 {% if not user.is_authenticated %}
                     <a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i></a>
