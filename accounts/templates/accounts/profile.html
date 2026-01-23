@@ -53,18 +53,17 @@
             <div class="profile-menu">
 
                 <a href="{% url 'orders:orders_list' %}">Orders</a>
-                <a href="#">Favorite</a>
-                <a href="#">Cart</a>
-                <a href="#">Language</a>
+                <a href="{% url 'orders:wishlist' %}">Favorite</a>
+                <a href="{% url 'orders:cart' %}">Cart</a>
+               <!-- <a href="#">Language</a>-->
 
-                {% if user.is_authenticated %}
+                <!-- {% if user.is_authenticated %}
                     <a href="#">Change password</a>
-                {% endif %}
+                {% endif %}-->
 
-                <a href="{% url 'about_us' %}">About</a>
-                <a href="#">Messages</a>
+                <a href="{% url 'notifications:list' %}">Notifications</a>
                 <a href="{% url 'customer_service' %}">Customer Service</a>
-                <a href="#">Shipping</a>
+                <!--<a href="#">Shipping</a>-->
 
                 <!-- LOGIN or LOGOUT -->
                 {% if user.is_authenticated %}
