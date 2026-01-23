@@ -71,7 +71,6 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 "products.context_processors.categories_processor",
-                'main.context_processors.newsletter_context',
                 'notifications.context_processors.unread_notifications_count',
 
             ],
@@ -157,7 +156,6 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "rolastore9@gmail.com"
 EMAIL_HOST_PASSWORD = "pptc yiba rrrp otnh"  # وليس كلمة الحساب!
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 ##
 
 
