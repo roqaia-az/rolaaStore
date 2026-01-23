@@ -29,36 +29,19 @@ def home(request):
     # ProductSales النشطة حاليا
     flash_sales = (
         ProductSale.objects
-        .select_related("product_variant", "sale", "product_variant__product")
+        .select_related("product_variant", "sale", "product_variant__product", "product_variant__default_image")
         .filter(
-            Q(
-                start_time__lte=now,
-                end_time__gte=now
-            )
-            |
-            Q(
-                start_time__isnull=True,
-                end_time__isnull=True,
-                sale__start_time__lte=now,
-                sale__end_time__gte=now
-            ),
-            product_variant__stock__gt=0   # 🔥 أهم سطر
+            sale__start_time__lte=now,
+            sale__end_time__gte=now,
+            sale__is_paused=False,
+            is_paused=False,
+            product_variant__stock__gt=0,
         )
     )
 
     # 🔥 NEW — نحسب أقرب وقت انتهاء فعلاً
-    next_end_time = (
-        flash_sales
-        .annotate(
-            effective_end=Case(
-                When(end_time__isnull=False, then=F('end_time')),
-                default=F('sale__end_time'),
-                output_field=DateTimeField()
-            )
-        )
-        .aggregate(Min('effective_end'))
-        ['effective_end__min']
-    )
+    next_end_time = flash_sales.aggregate(Min("sale__end_time"))["sale__end_time__min"]
+
 
 
     # حضّر البيانات للتمبلت
@@ -80,7 +63,7 @@ def home(request):
         )
 
         # خصم المنتج (لو خاص به) وإلا حق السيل العام
-        discount = ps.discount_percentage or ps.sale.discount_percentage
+        discount = ps.sale.discount_percentage
 
         discounted_price = variant.price - (variant.price * discount / 100)
 

@@ -111,17 +111,25 @@
 }
 
 .step.done {
-    color: #000;
+    color: #379114;
 }
 
 .step.done .dot {
-    background: #000;
+    background: #379114;
 }
 
 .step.done::after {
-    background: #000;
+    background: #379114;
 }
 
+.step.done .dot {
+    background: #379114;
+    border: 3px solid #757575;
+}
+
+.step::after {
+    height: 2px;
+}
 
 .cancel-btn{
   width: 100%;

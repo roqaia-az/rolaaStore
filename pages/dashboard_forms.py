@@ -5,6 +5,8 @@ from orders.models import Order, DeliveryFee
 from products.models import Product, ProductVariant
 from orders.models import Payment
 from products.models import ProductImage, Category, Size, Scent
+from products.models import Sale, ProductSale
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -336,3 +338,59 @@ class DeliveryFeeForm(forms.ModelForm):
         if fee <= 0:
             raise forms.ValidationError("Delivery fee must be greater than 0.")
         return fee
+
+
+
+
+class SaleForm(forms.ModelForm):
+    class Meta:
+        model = Sale
+        fields = ("name", "description", "start_time", "end_time", "discount_percentage", "is_paused")
+        widgets = {
+            "start_time": forms.DateTimeInput(
+                attrs={
+                    "type": "datetime-local",
+                    "class": "form-control",
+                    "title": "Choose the start date & time (local).",
+                },
+                format="%Y-%m-%dT%H:%M",
+            ),
+            "end_time": forms.DateTimeInput(
+                attrs={
+                    "type": "datetime-local",
+                    "class": "form-control",
+                    "title": "Choose the end date & time (must be after start).",
+                },
+                format="%Y-%m-%dT%H:%M",
+            ),
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "discount_percentage": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0.01", "max": "100"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # ✅ لو إنشاء جديد: خليه شغال افتراضيًا (مش Paused)
+        if not self.instance or not self.instance.pk:
+            if "is_paused" in self.fields:
+                self.fields["is_paused"].initial = False
+
+        # عشان edit يظهر datetime-local صح
+        for f in ("start_time", "end_time"):
+            if self.instance and getattr(self.instance, f):
+                dt = timezone.localtime(getattr(self.instance, f))
+                self.initial[f] = dt.strftime("%Y-%m-%dT%H:%M")
+
+    def clean(self):
+        cleaned = super().clean()
+        # model.clean already does the rules; keep this in case you want extra UI messages
+        return cleaned
+
+
+class AddVariantsToSaleForm(forms.Form):
+    variant_ids = forms.ModelMultipleChoiceField(
+        queryset=ProductVariant.objects.select_related("product", "size", "scent").all(),
+        widget=forms.CheckboxSelectMultiple,
+        required=True,
+    )
