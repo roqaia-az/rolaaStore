@@ -17,14 +17,12 @@ from django.utils import timezone
 from orders.models import Wishlist
 
 #imports for search
-from django.db.models import Q
-from products.utils.product_helpers import get_product_display_data
-from django_ratelimit.decorators import ratelimit
-from main.views import ratelimit_error
+
+# rate limiting removed for search endpoint per request
 
 
 def product_list(request, category_slug=None):
-    products = Product.objects.available().prefetch_related(
+    product_qs = Product.objects.available().prefetch_related(
         "variants",
         "images",
         "categories"
@@ -38,7 +36,7 @@ def product_list(request, category_slug=None):
     category = None
     if category_slug:
         category = get_object_or_404(Category, slug=category_slug)
-        products = products.filter(categories=category)
+        product_qs = product_qs.filter(categories=category)
 
 
 
@@ -52,12 +50,12 @@ def product_list(request, category_slug=None):
 
     
     if skin:
-        products = products.filter(categories__slug=skin)
+        product_qs = product_qs.filter(categories__slug=skin)
 
     if gender:
-        products = products.filter(categories__slug=gender)
+        product_qs = product_qs.filter(categories__slug=gender)
 
-    products = products.distinct()
+    product_qs = product_qs.distinct()
 
     now = timezone.now()
 
@@ -66,7 +64,7 @@ def product_list(request, category_slug=None):
 
     product_data = []
 
-    for product in products:
+    for product in product_qs:
         data = get_product_display_data(product, with_timer=True)
         if not data:
             continue
@@ -92,9 +90,9 @@ def product_list(request, category_slug=None):
     if sort == "new":
         product_data.sort(key=lambda x: x["created_at"], reverse=True)
     elif sort == "price_low":
-        product_data.sort(key=lambda x: x["price"])
+        product_data.sort(key=lambda x: x["price"] or 0)
     elif sort == "price_high":
-        product_data.sort(key=lambda x: x["price"], reverse=True)
+        product_data.sort(key=lambda x: x["price"] or 0, reverse=True)
 
     context = {
         "products": product_data,
@@ -241,7 +239,7 @@ def product_detail(request, product_id):
             img = v.default_image.image.url
         else:
             first_img = v.product.images.first()
-            img = first_img.image.url if first_img else None
+            img = first_img.image.url if first_img and first_img.image else None
 
         variant_json.append({
             "id": v.id,
@@ -277,10 +275,7 @@ def product_detail(request, product_id):
     return render(request, "products/product_detail.html", context)
 
 #search function
-@ratelimit(key='ip', rate='2/m', block=False)
 def search_products(request):
-    if getattr(request, 'limited', False):
-        return ratelimit_error(request)
     
     query = request.GET.get("q", "").strip()
     
@@ -296,9 +291,7 @@ def search_products(request):
 
     if query:
         products = products.filter(
-            Q(name__icontains=query) |
-            Q(description__icontains=query) |
-            Q(categories__name__icontains=query)
+            Q(name__icontains=query)
         ).distinct()
 
     product_data = []
