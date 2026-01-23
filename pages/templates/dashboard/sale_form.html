@@ -1,0 +1,102 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block page_title %}
+  {% if mode == "create" %}Create Sale{% else %}Edit Sale{% endif %}
+{% endblock %}
+{% block page_subtitle %}Time window + discount + pause controls{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_sales' %}">
+    <i class="fa-solid fa-arrow-left me-1"></i> Back to Sales
+  </a>
+
+  {% if sale %}
+    <a class="btn btn-outline-primary" href="{% url 'dashboard_sale_detail' sale.id %}">
+      View Sale
+    </a>
+  {% endif %}
+</div>
+
+<div class="card soft-shadow rounded-2xl p-3">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Discount %</label>
+        {{ form.discount_percentage }}
+        {% if form.discount_percentage.errors %}<div class="text-danger small">{{ form.discount_percentage.errors }}</div>{% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">Start time</label>
+        <div class="d-flex gap-2 align-items-center">
+          {{ form.start_time }}
+          <button type="button" class="btn btn-outline-secondary" id="setStartNow">
+            Now
+          </button>
+        </div>
+        <div class="small text-secondary mt-1">
+          Pick the start date/time (local). You can click “Now” to fill it automatically.
+        </div>
+        {% if form.start_time.errors %}<div class="text-danger small">{{ form.start_time.errors }}</div>{% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label fw-semibold">End time</label>
+        {{ form.end_time }}
+        {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors }}</div>{% endif %}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold">Description (optional)</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+      </div>
+
+      <div class="col-12">
+        <label class="form-check">
+          {{ form.is_paused }}
+          <span class="ms-2">Paused</span>
+        </label>
+        {% if form.is_paused.errors %}<div class="text-danger small">{{ form.is_paused.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary">
+        {% if mode == "create" %}Create{% else %}Save changes{% endif %}
+      </button>
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard_sales' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    const btn = document.getElementById("setStartNow");
+    const input = document.getElementById("id_start_time");
+    if (!btn || !input) return;
+
+    btn.addEventListener("click", () => {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const val = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      input.value = val;
+      input.dispatchEvent(new Event("change"));
+    });
+  })();
+</script>
+
+{% endblock %}

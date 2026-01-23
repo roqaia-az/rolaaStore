@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 from decimal import Decimal
+from django.forms import ValidationError
+from django.urls import reverse
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -13,19 +15,29 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponseForbidden
+from django.http import HttpResponseBadRequest
+from django.http import JsonResponse
 
 from accounts.models import User
 from accounts.models import UserFlagLog
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, DeliveryFee
+from orders.models import Cart, CartItem, Wishlist, WishlistItem, Payment
 from products.models import ProductVariant, Review
 from notifications.models import Notification
 from .dashboard_forms import (
     UserCreateForm, UserUpdateForm, UserFlagLogForm,
-    OrderUpdateForm, StockUpdateForm,
-    ProductCreateForm, VariantCreateForm
+    OrderUpdateForm, StockUpdateForm, DeliveryFeeForm,
+    ProductCreateForm, VariantCreateForm, ProductEditForm, VariantEditForm
 )
 from orders.models import Payment
 from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
+
+from products.models import ProductImage, Category, Size, Scent, Product
+from .dashboard_forms import ProductImageForm
+from .dashboard_forms import CategoryForm, SizeForm, ScentForm
+
+from products.models import Sale, ProductSale
+from .dashboard_forms import SaleForm, AddVariantsToSaleForm
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -169,6 +181,26 @@ def dashboard_orders(request):
     paginator = Paginator(qs, 20)
     page_obj = paginator.get_page(request.GET.get("page"))
 
+    orders_on_page = list(page_obj.object_list.select_related("delivery_fee").prefetch_related("items"))
+    for o in orders_on_page:
+        items_subtotal = Decimal("0.00")
+        for it in o.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        delivery_amount = o.delivery_fee.fee if o.delivery_fee else Decimal("0.00")
+        total_before_discount = items_subtotal + delivery_amount
+        discount_amount = total_before_discount - (o.total_price or Decimal("0.00"))
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
+
+        # attach dynamic attrs for template
+        o.items_subtotal = items_subtotal
+        o.delivery_amount = delivery_amount
+        o.discount_amount = discount_amount
+
+
+    page_obj.object_list = orders_on_page
+
     context = {
         "page_obj": page_obj,
         "status": status,
@@ -203,43 +235,131 @@ def dashboard_inventory(request):
     return render(request, "dashboard/inventory.html", context)
 
 
+@staff_member_required
+def dashboard_product_images(request, product_id: int):
+    product = get_object_or_404(Product, id=product_id)
+    images = product.images.all().order_by("order_index", "-created_at")
+
+    if request.method == "POST":
+        form = ProductImageForm(request.POST, request.FILES)
+        if form.is_valid():
+            img = form.save(commit=False)
+            img.product = product
+            img.save()
+            messages.success(request, "Image uploaded.")
+            return redirect("dashboard_product_images", product_id=product.id)
+    else:
+        form = ProductImageForm()
+
+    return render(request, "dashboard/product_images.html", {
+        "product": product,
+        "images": images,
+        "form": form,
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_image_delete(request, image_id: int):
+    img = get_object_or_404(ProductImage, id=image_id)
+    pid = img.product_id
+    img.delete()
+    messages.success(request, "Image deleted.")
+    return redirect("dashboard_product_images", product_id=pid)
+
+
+
+@staff_member_required
+def dashboard_ajax_product_images(request):
+    product_id = request.GET.get("product_id")
+    if not product_id:
+        return JsonResponse({"images": []})
+
+    qs = ProductImage.objects.filter(product_id=product_id).order_by("order_index", "-created_at")
+    return JsonResponse({
+        "images": [{"id": img.id, "label": f"#{img.id} - {img.alt_text or 'Image'}"} for img in qs]
+    })
+
+
+
+
 @require_POST
 @staff_member_required
 def dashboard_variant_stock_update(request, variant_id: int):
-    v = get_object_or_404(ProductVariant, id=variant_id)
-    form = StockUpdateForm(request.POST, instance=v)
-    if form.is_valid():
-        form.save()
-        messages.success(request, "Stock updated.")
-    else:
-        messages.error(request, "Invalid stock.")
+    variant = get_object_or_404(ProductVariant, id=variant_id)
+
+    try:
+        stock = int(request.POST.get("stock", "").strip())
+    except (TypeError, ValueError):
+        messages.error(request, "Invalid stock value.")
+        return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+    if stock < 0:
+        messages.error(request, "Stock cannot be negative.")
+        return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+    variant.stock = stock
+    variant.save(update_fields=["stock"])
+    messages.success(request, "Stock updated.")
     return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
 
 
 @staff_member_required
 def dashboard_product_create(request):
     if request.method == "POST":
-        form = ProductCreateForm(request.POST)
+        form = ProductCreateForm(request.POST, request.FILES)
         if form.is_valid():
-            p = form.save()
-            messages.success(request, "Product created.")
-            return redirect("dashboard_variant_create")  # بعدها تضيفي variant
+            product = form.save()
+
+            # ✅ Save uploaded images (if any)
+            files = request.FILES.getlist("images")
+            if files:
+                # نرتب الصور بالترتيب اللي انرفعت فيه
+                start_index = ProductImage.objects.filter(product=product).count()
+                for i, f in enumerate(files, start=start_index):
+                    ProductImage.objects.create(
+                        product=product,
+                        image=f,
+                        order_index=i,
+                        alt_text=product.name
+                    )
+
+            messages.success(request, "Product created. Now add images.")
+            # ✅ روح مباشرة لإضافة variant والمنتج محدد
+            return redirect("dashboard_product_images", product_id=product.id)
     else:
         form = ProductCreateForm()
+
     return render(request, "dashboard/product_form.html", {"form": form})
+
 
 
 @staff_member_required
 def dashboard_variant_create(request):
+    product_id = request.GET.get("product")  # من الرابط
+
     if request.method == "POST":
-        form = VariantCreateForm(request.POST, request.FILES)
+        # لو كان المنتج مقفل (disabled)، لازم ناخذه من GET أو hidden input
+        pid = request.POST.get("product") or product_id
+        form = VariantCreateForm(request.POST, request.FILES, product_id=pid)
         if form.is_valid():
-            form.save()
+            v = form.save()
             messages.success(request, "Variant created.")
-            return redirect("dashboard_inventory")
+            return redirect(f"{reverse('dashboard_variant_create')}?product={v.product_id}")
+        else:
+            messages.error(request, "Please fix the errors below.")
     else:
-        form = VariantCreateForm()
-    return render(request, "dashboard/variant_form.html", {"form": form})
+        initial = {}
+        if product_id:
+            initial["product"] = product_id
+        form = VariantCreateForm(initial=initial, product_id=product_id)
+
+        # اختياري: إذا جاء product من add product نخليه مقفل
+        if product_id and "product" in form.fields:
+            form.fields["product"].disabled = True
+
+    return render(request, "dashboard/variant_form.html", {"form": form, "product_id": product_id})
+
 
 
 
@@ -276,17 +396,39 @@ def dashboard_notification_mark_read(request, notif_id: int):
 @staff_member_required
 def dashboard_order_detail(request, order_id: int):
     order = get_object_or_404(
-        Order.objects.select_related("user").prefetch_related("items"),
+        Order.objects.select_related("user", "delivery_fee").prefetch_related("items"),
         id=order_id,
     )
 
+    items = list(order.items.all())
+
+    items_subtotal = Decimal("0.00")
+    for it in items:
+        items_subtotal += (it.price * it.quantity)
+
+    delivery_amount = Decimal("0.00")
+    if order.delivery_fee:
+        delivery_amount = order.delivery_fee.fee
+
+    total_before_discount = items_subtotal + delivery_amount
+    discount_amount = total_before_discount - (order.total_price or Decimal("0.00"))
+    if discount_amount < 0:
+        discount_amount = Decimal("0.00")
+
     context = {
         "order": order,
-        "items": order.items.all(),  # ✅ related_name="items"
+        "items": items,
         "status_choices": Order.ORDER_STATUS,
         "form": OrderUpdateForm(instance=order),
+
+        # NEW breakdown:
+        "items_subtotal": items_subtotal,
+        "delivery_amount": delivery_amount,
+        "discount_amount": discount_amount,
+        "total_before_discount": total_before_discount,
     }
     return render(request, "dashboard/order_detail.html", context)
+
 
 
 
@@ -544,6 +686,30 @@ def dashboard_payments(request):
     paginator = Paginator(qs, 25)
     page_obj = paginator.get_page(request.GET.get("page"))
 
+    payments_on_page = list(page_obj.object_list.select_related("order__delivery_fee").prefetch_related("order__items"))
+    for p in payments_on_page:
+        if not p.order:
+            p.items_subtotal = Decimal("0.00")
+            p.delivery_amount = Decimal("0.00")
+            p.discount_amount = Decimal("0.00")
+            continue
+
+        items_subtotal = Decimal("0.00")
+        for it in p.order.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        delivery_amount = p.order.delivery_fee.fee if p.order.delivery_fee else Decimal("0.00")
+        total_before_discount = items_subtotal + delivery_amount
+        discount_amount = total_before_discount - (p.order.total_price or Decimal("0.00"))
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
+
+        p.items_subtotal = items_subtotal
+        p.delivery_amount = delivery_amount
+        p.discount_amount = discount_amount
+
+    page_obj.object_list = payments_on_page
+
     return render(request, "dashboard/payments.html", {
         "page_obj": page_obj,
         "method": method,
@@ -553,18 +719,48 @@ def dashboard_payments(request):
     })
 
 
+
 @staff_member_required
 def dashboard_payment_detail(request, payment_id: int):
-    p = get_object_or_404(Payment.objects.select_related("order", "user"), id=payment_id)
+    p = get_object_or_404(
+        Payment.objects.select_related("order__delivery_fee", "user").prefetch_related("order__items"),
+        id=payment_id
+    )
 
     verify_form = PaymentVerifyRejectForm(instance=p)
     refund_form = RefundAdminForm(instance=p)
+
+    # ===== Breakdown (مثل العميل) =====
+    items_subtotal = Decimal("0.00")
+    delivery_amount = Decimal("0.00")
+    discount_amount = Decimal("0.00")
+    total_before_discount = Decimal("0.00")
+
+    if p.order:
+        for it in p.order.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        if p.order.delivery_fee:
+            delivery_amount = p.order.delivery_fee.fee
+
+        total_before_discount = items_subtotal + delivery_amount
+        order_total = p.order.total_price or Decimal("0.00")
+        discount_amount = total_before_discount - order_total
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
 
     return render(request, "dashboard/payment_detail.html", {
         "p": p,
         "verify_form": verify_form,
         "refund_form": refund_form,
+
+        # NEW breakdown context
+        "items_subtotal": items_subtotal,
+        "delivery_amount": delivery_amount,
+        "discount_amount": discount_amount,
+        "total_before_discount": total_before_discount,
     })
+
 
 
 @require_POST
@@ -660,3 +856,497 @@ def dashboard_refund_mark_rejected(request, payment_id: int):
 
     messages.success(request, "Refund marked as rejected.")
     return redirect("dashboard_payment_detail", payment_id=p.id)
+
+
+
+@staff_member_required
+def dashboard_catalog(request):
+    # Forms (empty by default)
+    cat_form = CategoryForm(prefix="cat")
+    size_form = SizeForm(prefix="size")
+    scent_form = ScentForm(prefix="scent")
+
+    if request.method == "POST":
+        kind = (request.POST.get("kind") or "").strip()
+
+        if kind == "category":
+            cat_form = CategoryForm(request.POST, prefix="cat")
+            if cat_form.is_valid():
+                cat_form.save()
+                messages.success(request, "Category added.")
+                return redirect("dashboard_catalog")
+
+        elif kind == "size":
+            size_form = SizeForm(request.POST, prefix="size")
+            if size_form.is_valid():
+                size_form.save()
+                messages.success(request, "Size added.")
+                return redirect("dashboard_catalog")
+
+        elif kind == "scent":
+            scent_form = ScentForm(request.POST, prefix="scent")
+            if scent_form.is_valid():
+                scent_form.save()
+                messages.success(request, "Scent added.")
+                return redirect("dashboard_catalog")
+        else:
+            return HttpResponseBadRequest("Invalid kind.")
+
+    context = {
+        "categories": Category.objects.all().order_by("name"),
+        "sizes": Size.objects.all().order_by("name"),
+        "scents": Scent.objects.all().order_by("name"),
+        "cat_form": cat_form,
+        "size_form": size_form,
+        "scent_form": scent_form,
+    }
+    return render(request, "dashboard/catalog.html", context)
+
+
+@staff_member_required
+def dashboard_catalog_edit(request, kind: str, obj_id: int):
+    if kind == "category":
+        obj = get_object_or_404(Category, id=obj_id)
+        Form = CategoryForm
+        prefix = "cat"
+    elif kind == "size":
+        obj = get_object_or_404(Size, id=obj_id)
+        Form = SizeForm
+        prefix = "size"
+    elif kind == "scent":
+        obj = get_object_or_404(Scent, id=obj_id)
+        Form = ScentForm
+        prefix = "scent"
+    else:
+        return HttpResponseBadRequest("Invalid kind.")
+
+    if request.method == "POST":
+        form = Form(request.POST, instance=obj, prefix=prefix)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Updated.")
+            return redirect("dashboard_catalog")
+    else:
+        form = Form(instance=obj, prefix=prefix)
+
+    return render(request, "dashboard/catalog_edit.html", {"form": form, "kind": kind})
+
+
+@require_POST
+@staff_member_required
+def dashboard_catalog_delete(request, kind: str, obj_id: int):
+    if kind == "category":
+        obj = get_object_or_404(Category, id=obj_id)
+    elif kind == "size":
+        obj = get_object_or_404(Size, id=obj_id)
+    elif kind == "scent":
+        obj = get_object_or_404(Scent, id=obj_id)
+    else:
+        return HttpResponseBadRequest("Invalid kind.")
+
+    obj.delete()
+    messages.success(request, "Deleted.")
+    return redirect("dashboard_catalog")
+
+
+
+@staff_member_required
+def dashboard_products(request):
+    q = (request.GET.get("q") or "").strip()
+    qs = Product.objects.all().order_by("-id")
+    if q:
+        qs = qs.filter(name__icontains=q)
+
+    paginator = Paginator(qs, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "dashboard/products.html", {"page_obj": page_obj, "q": q})
+
+
+
+@staff_member_required
+def dashboard_product_detail(request, product_id: int):
+    product = get_object_or_404(
+        Product.objects.prefetch_related("images", "variants"),
+        id=product_id
+    )
+    variants = product.variants.select_related("size", "scent", "default_image").order_by("-id")
+    images = product.images.all()
+
+    return render(request, "dashboard/product_detail.html", {
+        "product": product,
+        "variants": variants,
+        "images": images,
+    })
+
+
+
+@staff_member_required
+def dashboard_product_edit(request, product_id: int):
+    product = get_object_or_404(Product, id=product_id)
+    if request.method == "POST":
+        form = ProductEditForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Product updated.")
+            return redirect("dashboard_product_detail", product_id=product.id)
+        messages.error(request, "Fix the errors below.")
+    else:
+        form = ProductEditForm(instance=product)
+
+    return render(request, "dashboard/product_edit.html", {"form": form, "product": product})
+
+
+
+@staff_member_required
+def dashboard_variant_edit(request, variant_id: int):
+    v = get_object_or_404(ProductVariant, id=variant_id)
+
+    # ✅ فلترة default_image لصور نفس المنتج
+    product_id = v.product_id
+
+    if request.method == "POST":
+        form = VariantEditForm(request.POST, request.FILES, instance=v)
+        # مهم: لو عندك clean قوي مثل VariantCreateForm انسخيه هنا
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Variant updated.")
+            return redirect("dashboard_product_detail", product_id=v.product_id)
+        messages.error(request, "Fix the errors below.")
+    else:
+        form = VariantEditForm(instance=v)
+
+    # فلترة قائمة الصور
+    form.fields["default_image"].queryset = ProductImage.objects.filter(product_id=product_id)
+    form.fields["default_image"].required = True
+
+    return render(request, "dashboard/variant_edit.html", {"form": form, "variant": v})
+
+
+@require_POST
+@staff_member_required
+def dashboard_variant_delete(request, variant_id: int):
+    v = get_object_or_404(ProductVariant, id=variant_id)
+    pid = v.product_id
+    v.delete()
+    messages.success(request, "Variant deleted.")
+    return redirect("dashboard_product_detail", product_id=pid)
+
+
+
+
+@staff_member_required
+def dashboard_variants(request):
+    q = (request.GET.get("q") or "").strip()
+    qs = ProductVariant.objects.select_related("product", "size", "scent").order_by("-id")
+
+    if q:
+        qs = qs.filter(
+            Q(product__name__icontains=q) |
+            Q(sku__icontains=q) |
+            Q(size__name__icontains=q) |
+            Q(scent__name__icontains=q)
+        )
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request, "dashboard/variants.html", {"page_obj": page_obj, "q": q})
+
+
+
+@staff_member_required
+def dashboard_delivery_fees(request):
+    fees = DeliveryFee.objects.order_by("province_name")
+    return render(request, "dashboard/delivery_fees.html", {"fees": fees})
+
+
+@staff_member_required
+def dashboard_delivery_fee_create(request):
+    if request.method == "POST":
+        form = DeliveryFeeForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Delivery fee added.")
+            return redirect("dashboard_delivery_fees")
+    else:
+        form = DeliveryFeeForm()
+    return render(request, "dashboard/delivery_fee_form.html", {"form": form})
+
+
+@staff_member_required
+def dashboard_delivery_fee_edit(request, fee_id):
+    fee = get_object_or_404(DeliveryFee, id=fee_id)
+    if request.method == "POST":
+        form = DeliveryFeeForm(request.POST, instance=fee)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Delivery fee updated.")
+            return redirect("dashboard_delivery_fees")
+    else:
+        form = DeliveryFeeForm(instance=fee)
+    return render(request, "dashboard/delivery_fee_form.html", {"form": form, "fee": fee})
+
+
+@staff_member_required
+@require_POST
+def dashboard_delivery_fee_delete(request, fee_id):
+    fee = get_object_or_404(DeliveryFee, id=fee_id)
+    fee.delete()
+    messages.success(request, "Delivery fee deleted.")
+    return redirect("dashboard_delivery_fees")
+
+
+
+
+@staff_member_required
+def dashboard_user_detail(request, user_id: int):
+    u = get_object_or_404(User, id=user_id)
+
+    # Cart
+    cart = Cart.objects.filter(user=u).first()
+    cart_items = (
+        CartItem.objects
+        .filter(cart=cart)
+        .select_related("product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .order_by("-id")
+        if cart else CartItem.objects.none()
+    )
+
+    # Wishlist
+    wishlist = Wishlist.objects.filter(user=u).first()
+    wishlist_items = (
+        WishlistItem.objects
+        .filter(wishlist=wishlist)
+        .select_related("product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .order_by("-id")
+        if wishlist else WishlistItem.objects.none()
+    )
+
+    # (اختياري) آخر الطلبات
+    orders = Order.objects.filter(user=u).order_by("-created_at")[:10]
+
+    # (اختياري) آخر المدفوعات
+    payments = Payment.objects.filter(user=u).select_related("order").order_by("-created_at")[:10]
+
+    context = {
+        "u": u,
+        "cart": cart,
+        "cart_items": cart_items,
+        "wishlist": wishlist,
+        "wishlist_items": wishlist_items,
+        "orders": orders,
+        "payments": payments,
+    }
+    return render(request, "dashboard/user_detail.html", context)
+
+
+
+@staff_member_required
+@require_POST
+def dashboard_cart_item_delete(request, item_id):
+    item = get_object_or_404(CartItem, id=item_id)
+    user_id = item.cart.user_id
+    item.delete()
+    messages.success(request, "Cart item deleted.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_cart_clear(request, user_id):
+    cart = get_object_or_404(Cart, user_id=user_id)
+    cart.items.all().delete()
+    messages.success(request, "Cart cleared.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_wishlist_item_delete(request, item_id):
+    item = get_object_or_404(WishlistItem, id=item_id)
+    user_id = item.wishlist.user_id
+    item.delete()
+    messages.success(request, "Wishlist item deleted.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+@staff_member_required
+@require_POST
+def dashboard_wishlist_clear(request, user_id):
+    wishlist = get_object_or_404(Wishlist, user_id=user_id)
+    wishlist.items.all().delete()
+    messages.success(request, "Wishlist cleared.")
+    return redirect("dashboard_user_detail", user_id=user_id)
+
+
+
+@staff_member_required
+def dashboard_sales(request):
+    q = (request.GET.get("q") or "").strip()
+    status = (request.GET.get("status") or "").strip()  # active/upcoming/ended/paused
+
+    qs = Sale.objects.all().annotate(variants_count=Count("product_sales")).order_by("-start_time")
+
+    if q:
+        qs = qs.filter(name__icontains=q)
+
+    # status filter (based on computed logic)
+    now = timezone.now()
+    if status == "active":
+        qs = qs.filter(is_paused=False, start_time__lte=now, end_time__gte=now)
+    elif status == "paused":
+        qs = qs.filter(is_paused=True, start_time__lte=now, end_time__gte=now)
+    elif status == "upcoming":
+        qs = qs.filter(start_time__gt=now)
+    elif status == "ended":
+        qs = qs.filter(end_time__lt=now)
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(request, "dashboard/sales.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "status": status,
+        "now": now,
+    })
+
+
+@staff_member_required
+def dashboard_sale_create(request):
+    if request.method == "POST":
+        form = SaleForm(request.POST)
+        if form.is_valid():
+            sale = form.save()
+            messages.success(request, "Sale created.")
+            return redirect("dashboard_sale_detail", sale_id=sale.id)
+        messages.error(request, "Please fix the errors below.")
+    else:
+        form = SaleForm()
+    return render(request, "dashboard/sale_form.html", {"form": form, "mode": "create"})
+
+
+@staff_member_required
+def dashboard_sale_edit(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    if request.method == "POST":
+        form = SaleForm(request.POST, instance=sale)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Sale updated.")
+            return redirect("dashboard_sale_detail", sale_id=sale.id)
+        messages.error(request, "Please fix the errors below.")
+    else:
+        form = SaleForm(instance=sale)
+    return render(request, "dashboard/sale_form.html", {"form": form, "mode": "edit", "sale": sale})
+
+
+@staff_member_required
+def dashboard_sale_detail(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    items = (
+        ProductSale.objects
+        .select_related("sale", "product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .filter(sale=sale)
+        .order_by("-id")
+    )
+    return render(request, "dashboard/sale_detail.html", {
+        "sale": sale,
+        "items": items,
+        "now": timezone.now(),
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_sale_toggle_pause(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    now = timezone.now()
+
+    # لو انتهت sale ما نخليها "ترجع" active
+    if now > sale.end_time and sale.is_paused:
+        messages.error(request, "Sale has ended. It cannot be resumed.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    sale.is_paused = not sale.is_paused
+    sale.save(update_fields=["is_paused"])
+    messages.success(request, "Sale updated.")
+    return redirect(request.META.get("HTTP_REFERER", "dashboard_sale_detail"))
+
+
+@staff_member_required
+def dashboard_sale_add_variants(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    now = timezone.now()
+
+    # ممنوع إضافة variants لسيل منتهية
+    if now > sale.end_time:
+        messages.error(request, "Sale has ended. You can't add variants.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    q = (request.GET.get("q") or "").strip()
+
+    qs = (
+        ProductVariant.objects
+        .select_related("product", "size", "scent")
+        .exclude(product_sales__sale=sale)
+        .exclude(
+            product_sales__sale__start_time__lt=sale.end_time,
+            product_sales__sale__end_time__gt=sale.start_time,
+        )
+        .order_by("-id")
+        .distinct()
+    )
+
+    if q:
+        qs = qs.filter(product__name__icontains=q)
+
+    if request.method == "POST":
+        ids = request.POST.getlist("variant_ids")
+        variants = qs.filter(id__in=ids)
+
+        created = 0
+        for v in variants:
+            ps = ProductSale(sale=sale, product_variant=v)
+            try:
+                ps.full_clean()  # يطبق قيود expired + overlap
+                ps.save()
+                created += 1
+            except ValidationError as e:
+                # نعرض رسالة مختصرة
+                messages.error(request, f"Variant {v.id}: {str(e)}")
+
+        if created:
+            messages.success(request, f"Added {created} variants.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    return render(request, "dashboard/sale_add_variants.html", {
+        "sale": sale,
+        "q": q,
+        "variants": qs[:200],  # UI خفيف (ممكن لاحقًا paginate)
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_sale_toggle_pause(request, ps_id: int):
+    ps = get_object_or_404(ProductSale.objects.select_related("sale"), id=ps_id)
+    now = timezone.now()
+
+    if now > ps.sale.end_time and ps.is_paused:
+        messages.error(request, "Sale ended. Variant cannot be resumed.")
+        return redirect("dashboard_sale_detail", sale_id=ps.sale_id)
+
+    ps.is_paused = not ps.is_paused
+    ps.save(update_fields=["is_paused"])
+    messages.success(request, "Variant sale updated.")
+    return redirect(request.META.get("HTTP_REFERER", "dashboard_sale_detail"))
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_sale_remove(request, ps_id: int):
+    ps = get_object_or_404(ProductSale, id=ps_id)
+    sale_id = ps.sale_id
+    ps.delete()
+    messages.success(request, "Variant removed from sale.")
+    return redirect("dashboard_sale_detail", sale_id=sale_id)

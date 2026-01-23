@@ -1,0 +1,42 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Delivery Fees{% endblock %}
+{% block page_subtitle %}Manage delivery cost per province{% endblock %}
+
+{% block page_actions %}
+<a class="btn btn-primary" href="{% url 'dashboard_delivery_fee_create' %}">
+  + Add Fee
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card soft-shadow rounded-2xl p-3">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Province</th>
+        <th class="text-end">Fee</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in fees %}
+        <tr>
+          <td>{{ f.province_name }}</td>
+          <td class="text-end fw-bold">{{ f.fee }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_delivery_fee_edit' f.id %}">
+              Edit
+            </a>
+            <form method="post" action="{% url 'dashboard_delivery_fee_delete' f.id %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="text-secondary">No delivery fees yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

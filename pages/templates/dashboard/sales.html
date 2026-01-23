@@ -1,0 +1,140 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block page_title %}Sales{% endblock %}
+{% block page_subtitle %}Create, pause, and manage product sales{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-primary" href="{% url 'dashboard_sale_create' %}">
+    <i class="fa-solid fa-plus me-1"></i> Create Sale
+  </a>
+</div>
+
+<div class="card soft-shadow rounded-2xl p-3 mb-3">
+  <form class="d-flex flex-wrap gap-2 align-items-center" method="get">
+    <input class="form-control" style="max-width: 320px;" name="q" value="{{ q }}" placeholder="Search sale name...">
+
+    <select class="form-select" style="max-width: 220px;" name="status">
+      <option value="" {% if not status %}selected{% endif %}>All statuses</option>
+      <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+      <option value="paused" {% if status == "paused" %}selected{% endif %}>Paused</option>
+      <option value="upcoming" {% if status == "upcoming" %}selected{% endif %}>Upcoming</option>
+      <option value="ended" {% if status == "ended" %}selected{% endif %}>Ended</option>
+    </select>
+
+    <button class="btn btn-outline-primary">Filter</button>
+
+    {% if q or status %}
+      <a class="btn btn-outline-secondary" href="{% url 'dashboard_sales' %}">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card soft-shadow rounded-2xl p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Time</th>
+          <th class="text-end">Discount</th>
+          <th class="text-center">Status</th>
+          <th class="text-end">Variants</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for s in page_obj %}
+          {% with st=s.status %}
+          <tr>
+            <td class="text-secondary">#{{ s.id }}</td>
+            <td>
+              <a class="fw-semibold text-decoration-none" href="{% url 'dashboard_sale_detail' s.id %}">
+                {{ s.name }}
+              </a>
+              {% if s.description %}
+                <div class="small text-secondary">{{ s.description|truncatechars:60 }}</div>
+              {% endif %}
+            </td>
+            <td class="small">
+              <div><span class="text-secondary">Start:</span> {{ s.start_time }}</div>
+              <div><span class="text-secondary">End:</span> {{ s.end_time }}</div>
+            </td>
+            <td class="text-end fw-semibold">{{ s.discount_percentage }}%</td>
+
+            <td class="text-center">
+              {% if st == "active" %}
+                <span class="badge bg-success">Active</span>
+              {% elif st == "paused" %}
+                <span class="badge bg-warning text-dark">Paused</span>
+              {% elif st == "upcoming" %}
+                <span class="badge bg-info text-dark">Upcoming</span>
+              {% else %}
+                <span class="badge bg-secondary">Ended</span>
+              {% endif %}
+            </td>
+
+            <td class="text-end">{{ s.variants_count }}</td>
+
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard_sale_edit' s.id %}">
+                Edit
+              </a>
+
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard_sale_detail' s.id %}">
+                View
+              </a>
+
+              <form class="d-inline" method="post" action="{% url 'dashboard_sale_toggle_pause' s.id %}">
+                {% csrf_token %}
+                {% if st == "ended" %}
+                  <button class="btn btn-sm btn-outline-secondary" disabled>Ended</button>
+                {% else %}
+                  {% if st == "paused" %}
+                    <button class="btn btn-sm btn-success">Resume</button>
+                  {% else %}
+                    <button class="btn btn-sm btn-warning">Pause</button>
+                  {% endif %}
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-4">
+              No sales found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="small text-secondary">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </div>
+
+    <div class="d-flex gap-2">
+      {% if page_obj.has_previous %}
+        <a class="btn btn-outline-secondary btn-sm"
+           href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+          Prev
+        </a>
+      {% endif %}
+
+      {% if page_obj.has_next %}
+        <a class="btn btn-outline-secondary btn-sm"
+           href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+          Next
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -374,6 +374,19 @@
   }
 },
 {
+  "model": "products.product",
+  "pk": 14,
+  "fields": {
+    "name": "lip balm",
+    "description": "lip gloss",
+    "created_at": "2026-01-22T14:47:23.482Z",
+    "updated_at": "2026-01-22T14:47:23.482Z",
+    "categories": [
+      6
+    ]
+  }
+},
+{
   "model": "products.size",
   "pk": 1,
   "fields": {
@@ -399,6 +412,13 @@
   "pk": 5,
   "fields": {
     "name": "One-size"
+  }
+},
+{
+  "model": "products.size",
+  "pk": 6,
+  "fields": {
+    "name": "XL"
   }
 },
 {
@@ -665,6 +685,17 @@
   }
 },
 {
+  "model": "products.productimage",
+  "pk": 21,
+  "fields": {
+    "product": 14,
+    "image": "products/IMG-20251229-WA0067.jpg",
+    "order_index": 1,
+    "alt_text": "",
+    "created_at": "2026-01-22T14:48:42.759Z"
+  }
+},
+{
   "model": "products.productvariant",
   "pk": 2,
   "fields": {
@@ -708,7 +739,7 @@
     "default_image": 13,
     "sku": null,
     "price": "75.00",
-    "stock": 43,
+    "stock": 0,
     "description": "A fast-acting pimple cream that dries blemishes, calms redness, and keeps new pimples away  all while being gentle on your skin. Smooth, clear confidence in one tube.",
     "created_at": "2025-12-29T14:15:19.124Z",
     "is_available_for_points": false,
@@ -776,7 +807,7 @@
     "default_image": 9,
     "sku": null,
     "price": "270.00",
-    "stock": 39,
+    "stock": 38,
     "description": "A lightweight, fast-absorbing serum formulated with niacinamide to help balance oil, refine the appearance of pores, and improve overall skin texture. Leaves the skin feeling smooth, fresh, and hydrated. Suitable for daily use and all skin types. Size: 55ml.",
     "created_at": "2025-12-29T14:31:01.597Z",
     "is_available_for_points": false,
@@ -793,7 +824,7 @@
     "default_image": 15,
     "sku": null,
     "price": "115.00",
-    "stock": 0,
+    "stock": 20,
     "description": "A lightweight, fast-absorbing serum designed to strengthen weak nails and deeply nourish dry cuticles. Packed with vitamins and botanical oils for healthier, longer-looking nails. Perfect for everyday use to maintain a clean, glossy, salon-fresh look at home.",
     "created_at": "2026-01-01T19:23:25.846Z",
     "is_available_for_points": false,
@@ -827,7 +858,7 @@
     "default_image": 17,
     "sku": null,
     "price": "120.00",
-    "stock": 0,
+    "stock": 6,
     "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(M)",
     "created_at": "2026-01-01T19:33:50.391Z",
     "is_available_for_points": false,
@@ -904,90 +935,62 @@
 },
 {
   "model": "products.sale",
-  "pk": 1,
-  "fields": {
-    "name": "end_of_2025",
-    "description": "The new year sale at December 2025",
-    "start_time": "2025-12-31T10:18:55Z",
-    "end_time": "2026-01-15T10:19:23Z",
-    "discount_percentage": "25.00"
-  }
-},
-{
-  "model": "products.sale",
-  "pk": 2,
-  "fields": {
-    "name": "january_sale",
-    "description": "first month discounts",
-    "start_time": "2026-01-01T22:00:00Z",
-    "end_time": "2026-02-01T22:00:00Z",
-    "discount_percentage": "15.00"
-  }
-},
-{
-  "model": "products.sale",
-  "pk": 3,
-  "fields": {
-    "name": "esraa_sale",
-    "description": "70% discount for Esraa's birthday",
-    "start_time": "2026-01-03T11:52:55Z",
-    "end_time": "2026-01-03T12:01:00Z",
-    "discount_percentage": "70.00"
-  }
-},
-{
-  "model": "products.productsale",
-  "pk": 1,
-  "fields": {
-    "sale": 1,
-    "product_variant": 6,
-    "discount_percentage": null,
-    "start_time": null,
-    "end_time": null
-  }
-},
-{
-  "model": "products.productsale",
-  "pk": 2,
-  "fields": {
-    "sale": 1,
-    "product_variant": 5,
-    "discount_percentage": "30.00",
-    "start_time": null,
-    "end_time": null
-  }
-},
-{
-  "model": "products.productsale",
-  "pk": 3,
-  "fields": {
-    "sale": 2,
-    "product_variant": 13,
-    "discount_percentage": null,
-    "start_time": null,
-    "end_time": null
-  }
-},
-{
-  "model": "products.productsale",
   "pk": 4,
   "fields": {
-    "sale": 1,
-    "product_variant": 4,
-    "discount_percentage": "5.00",
-    "start_time": null,
-    "end_time": null
+    "name": "New Year Glow Sale",
+    "description": "",
+    "start_time": "2026-01-23T15:10:00Z",
+    "end_time": "2026-01-27T21:00:00Z",
+    "discount_percentage": "10.00",
+    "is_paused": false
+  }
+},
+{
+  "model": "products.sale",
+  "pk": 5,
+  "fields": {
+    "name": "Skincare Week",
+    "description": "",
+    "start_time": "2026-01-23T15:32:00Z",
+    "end_time": "2026-01-26T15:55:00Z",
+    "discount_percentage": "9.00",
+    "is_paused": false
   }
 },
 {
   "model": "products.productsale",
-  "pk": 5,
+  "pk": 6,
   "fields": {
-    "sale": 2,
-    "product_variant": 2,
-    "discount_percentage": null,
-    "start_time": null,
-    "end_time": null
+    "sale": 4,
+    "product_variant": 9,
+    "is_paused": false
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 7,
+  "fields": {
+    "sale": 4,
+    "product_variant": 3,
+    "is_paused": false
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 10,
+  "fields": {
+    "sale": 5,
+    "product_variant": 8,
+    "is_paused": false
+  }
+},
+{
+  "model": "products.productsale",
+  "pk": 11,
+  "fields": {
+    "sale": 5,
+    "product_variant": 14,
+    "is_paused": false
   }
 }
 ]

@@ -6,6 +6,20 @@
   <div class="card soft-shadow rounded-2xl p-3">
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
+      
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          <div class="fw-semibold mb-1">There are errors in the form:</div>
+          {{ form.non_field_errors }}
+          <ul class="mb-0">
+            {% for field in form %}
+              {% for err in field.errors %}
+                <li><b>{{ field.label }}:</b> {{ err }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
 
       <div class="row g-3">
         <div class="col-12 col-md-6">
@@ -59,10 +73,81 @@
         </div>
       </div>
 
+      {% if product_id %}
+        <input type="hidden" name="product" value="{{ product_id }}">
+      {% endif %}
+
       <div class="d-flex gap-2 mt-3">
         <button class="btn btn-primary">Create</button>
         <a class="btn btn-outline-secondary" href="{% url 'dashboard_inventory' %}">Back</a>
       </div>
+
+      <script>
+        const productSel = document.getElementById("id_product");
+        const imgSel = document.getElementById("id_default_image");
+        const submitBtn = document.querySelector("form button[type='submit']");
+
+        async function loadImages(productId) {
+          if (!imgSel) return;
+
+          imgSel.innerHTML = "";
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "---------";
+          imgSel.appendChild(placeholder);
+
+          if (!productId) return;
+
+          const res = await fetch("{% url 'dashboard_ajax_product_images' %}?product_id=" + productId);
+          const data = await res.json();
+
+          if (!data.images.length) {
+            // ما فيه صور: نخلي زر الحفظ disabled ونوضح رسالة
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+          }
+
+          if (submitBtn) submitBtn.disabled = false;
+
+          for (const img of data.images) {
+            const opt = document.createElement("option");
+            opt.value = img.id;
+            opt.textContent = img.label;
+            imgSel.appendChild(opt);
+          }
+        }
+
+        if (productSel) {
+          productSel.addEventListener("change", () => loadImages(productSel.value));
+          // تحميل أولي (إذا جينا من ?product=)
+          if (productSel.value) loadImages(productSel.value);
+        }
+      </script>
+
+      <script>
+        const pointsToggle = document.getElementById("id_is_available_for_points");
+        const pointsInput  = document.getElementById("id_points_required");
+
+        function syncPointsUI() {
+          if (!pointsToggle || !pointsInput) return;
+
+          const enabled = pointsToggle.checked;
+
+          pointsInput.disabled = !enabled;
+          pointsInput.required = enabled;
+
+          if (!enabled) {
+            pointsInput.value = "";
+          }
+        }
+
+        if (pointsToggle) {
+          pointsToggle.addEventListener("change", syncPointsUI);
+          syncPointsUI(); // initial
+        }
+      </script>
+
+
     </form>
   </div>
 {% endblock %}

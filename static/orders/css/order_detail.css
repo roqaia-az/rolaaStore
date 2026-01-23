@@ -1,6 +1,18 @@
-.order-details {
-    padding: 16px;
+.order-details{
+  padding: 18px;
+  background: #ffffff;
 }
+
+/* كرت موحد لكل قسم */
+.section-card{
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border: 1px solid #eee;
+  margin-bottom: 16px;  /* مسافة بين الأقسام */
+}
+
 
 .order-header {
     display: flex;
@@ -19,7 +31,7 @@
 .status.delivered { background: #d4edda; }
 
 .section-title {
-    margin: 20px 0 10px;
+    margin: 0 0 12px;
 }
 
 .item-card {
@@ -53,7 +65,7 @@
 }
 
 .summary {
-    margin-top: 20px;
+    margin-top: 0px;
 }
 
 .summary div {
@@ -71,56 +83,75 @@
     background: #fff;
     border-radius: 12px;
     padding: 14px;
-    margin-top: 16px;
+    margin-top: 0;
+    margin-bottom: 16px;
 }
 
 
 .order-timeline {
     display: flex;
     justify-content: space-between;
-    margin: 20px 0;
+    margin-top: 20px;
 }
 
 .step {
-    text-align: center;
     flex: 1;
+    text-align: center;
     position: relative;
     color: #bbb;
 }
 
+/* النص فوق */
+.step .label {
+    display: block;
+    font-size: 14px;
+    line-height: 18px;
+    min-height: 18px;
+    margin-bottom: 8px;
+}
+
+/* النقطة تحت النص */
+.step .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ccc;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+/* الخط تحت النص وعلى مستوى النقطة */
 .step::after {
     content: "";
     position: absolute;
-    top: 10px;
-    right: -50%;
+    left: 50%;
+    top: calc(18px + 8px + 6px);  /* line-height + margin-bottom + نصف النقطة */
     width: 100%;
     height: 2px;
-    background: #ddd;
+    background: #ccc;
+    z-index: 1;
 }
 
 .step:last-child::after {
     display: none;
 }
 
-.step .dot {
-    width: 14px;
-    height: 14px;
-    background: #ddd;
-    border-radius: 50%;
-    margin: auto;
-}
-
+/* done */
 .step.done {
-    color: #000;
+    color: #379114;
 }
 
 .step.done .dot {
-    background: #000;
+    background: #379114;
 }
 
 .step.done::after {
-    background: #000;
+    background: #379114;
 }
+
+
+
 
 
 .cancel-btn{

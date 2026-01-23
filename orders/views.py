@@ -87,9 +87,23 @@ def order_detail(request, order_id):
             "done": index <= current_index
         })
 
+    items_subtotal = Decimal("0.00")
+    for it in order.items.all():
+        items_subtotal += (it.price * it.quantity)
+
+    delivery_amount = order.delivery_fee.fee if order.delivery_fee else Decimal("0.00")
+    total_before_discount = items_subtotal + delivery_amount
+    discount_amount = total_before_discount - order.total_price
+    if discount_amount < 0:
+        discount_amount = Decimal("0.00")
+
     return render(request, "orders/order_detail.html", {
         "order": order,
-        "timeline": timeline
+        "timeline": timeline,
+        "items_subtotal": items_subtotal,
+        "delivery_amount": delivery_amount,
+        "discount_amount": discount_amount,
+        "total_before_discount": total_before_discount,
     })
 
 
@@ -152,7 +166,8 @@ def cart_view(request):
     return render(request, "orders/cart.html", context)
 
 
-
+#🍳🍳🍳🍳🍳🍳
+#🍰🍨🍩
 
 
 
@@ -238,20 +253,9 @@ def checkout_view(request):
     for item in items:
         cart_total += item.product_variant.get_discounted_price() * item.quantity
 
-    # =========================
-    # AVAILABLE POINT OPTIONS (DISPLAY ONLY)
-    # =========================
-    available_options = []
-    if cart_total >= 200 and user.points_balance >= 50:
-        available_options.append({"points": 50, "percentage": 5})
-    if cart_total >= 500 and user.points_balance >= 100:
-        available_options.append({"points": 100, "percentage": 10})
 
     return render(request, "orders/checkout.html", {
         "items": items,
-        "cart_total": cart_total,
-        "available_options": available_options,
-        "user_points": user.points_balance,
         "stock_notices": stock_notices,  # ✅ لو تحب تعرضها في checkout.html
     })
 
@@ -451,7 +455,9 @@ def place_order(request):
                 return redirect("orders:checkout")
             discount = subtotal * allowed_options[points_used]
 
-        total_after_discount = subtotal - discount
+        total_before_discount = subtotal + delivery_fee.fee
+        total_after_discount = total_before_discount - discount
+
 
         try:
             with transaction.atomic():

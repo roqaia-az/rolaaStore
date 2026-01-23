@@ -1,0 +1,68 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Images{% endblock %}
+{% block page_subtitle %}{{ product.name }}{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-5">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Upload new image</div>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-2">
+            <label class="form-label">Image</label>
+            {{ form.image }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Order</label>
+            {{ form.order_index }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Alt text</label>
+            {{ form.alt_text }}
+          </div>
+          <button class="btn btn-dark w-100">Upload</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+      <div class="card soft-shadow rounded-2xl p-3">
+        <div class="fw-semibold mb-2">Current images</div>
+
+        {% if not images %}
+            <div class="alert alert-warning">
+                No images uploaded yet. It's recommended to add at least 1 image before creating variants.
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+          {% for img in images %}
+            <div class="col-6 col-md-4">
+              <div class="border rounded-2xl p-2 bg-white">
+                <img src="{{ img.image.url }}" class="img-fluid rounded" alt="">
+                <div class="small text-secondary mt-2">Order: {{ img.order_index }}</div>
+                <div class="small text-secondary">Alt: {{ img.alt_text|default:"-" }}</div>
+
+                <form method="post" action="{% url 'dashboard_product_image_delete' img.id %}" class="mt-2">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Delete image?')">Delete</button>
+                </form>
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-secondary">No images yet.</div>
+          {% endfor %}
+        </div>
+
+        <div class="mt-3">
+          <a class="btn btn-outline-secondary" href="{% url 'dashboard_inventory' %}">Back</a>
+          <a class="btn btn-primary" href="{% url 'dashboard_variant_create' %}?product={{ product.id }}">
+            Continue to Variants →
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endblock %}

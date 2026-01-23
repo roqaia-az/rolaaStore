@@ -46,4 +46,42 @@ urlpatterns = [
     path("dashboard/payments/<int:payment_id>/refund/processed/", dashboard_views.dashboard_refund_mark_processed, name="dashboard_refund_mark_processed"),
     path("dashboard/payments/<int:payment_id>/refund/rejected/", dashboard_views.dashboard_refund_mark_rejected, name="dashboard_refund_mark_rejected"),
 
+    path("dashboard/products/<int:product_id>/images/", dashboard_views.dashboard_product_images, name="dashboard_product_images"),
+    path("dashboard/images/<int:image_id>/delete/", dashboard_views.dashboard_product_image_delete, name="dashboard_product_image_delete"),
+    path("dashboard/ajax/product-images/", dashboard_views.dashboard_ajax_product_images, name="dashboard_ajax_product_images"),
+
+    path("dashboard/products/", dashboard_views.dashboard_products, name="dashboard_products"),
+    path("dashboard/variants/", dashboard_views.dashboard_variants, name="dashboard_variants"),
+    path("dashboard/products/<int:product_id>/", dashboard_views.dashboard_product_detail, name="dashboard_product_detail"),
+    path("dashboard/products/<int:product_id>/edit/", dashboard_views.dashboard_product_edit, name="dashboard_product_edit"),
+    path("dashboard/variants/<int:variant_id>/edit/", dashboard_views.dashboard_variant_edit, name="dashboard_variant_edit"),
+    path("dashboard/variants/<int:variant_id>/delete/", dashboard_views.dashboard_variant_delete, name="dashboard_variant_delete"),
+
+    path("dashboard/catalog/", dashboard_views.dashboard_catalog, name="dashboard_catalog"),
+    path("dashboard/catalog/<str:kind>/<int:obj_id>/edit/", dashboard_views.dashboard_catalog_edit, name="dashboard_catalog_edit"),
+    path("dashboard/catalog/<str:kind>/<int:obj_id>/delete/", dashboard_views.dashboard_catalog_delete, name="dashboard_catalog_delete"),
+
+    path("dashboard/delivery-fees/", dashboard_views.dashboard_delivery_fees, name="dashboard_delivery_fees"),
+    path("dashboard/delivery-fees/new/", dashboard_views.dashboard_delivery_fee_create, name="dashboard_delivery_fee_create"),
+    path("dashboard/delivery-fees/<int:fee_id>/edit/", dashboard_views.dashboard_delivery_fee_edit, name="dashboard_delivery_fee_edit"),
+    path("dashboard/delivery-fees/<int:fee_id>/delete/", dashboard_views.dashboard_delivery_fee_delete, name="dashboard_delivery_fee_delete"),
+
+    path("dashboard/users/<int:user_id>/", dashboard_views.dashboard_user_detail, name="dashboard_user_detail"),
+    path("dashboard/cart/item/<int:item_id>/delete/", dashboard_views.dashboard_cart_item_delete, name="dashboard_cart_item_delete"),
+    path("dashboard/cart/<int:user_id>/clear/", dashboard_views.dashboard_cart_clear, name="dashboard_cart_clear"),
+
+    path("dashboard/wishlist/item/<int:item_id>/delete/", dashboard_views.dashboard_wishlist_item_delete, name="dashboard_wishlist_item_delete"),
+    path("dashboard/wishlist/<int:user_id>/clear/", dashboard_views.dashboard_wishlist_clear, name="dashboard_wishlist_clear"),
+
+    path("sales/", dashboard_views.dashboard_sales, name="dashboard_sales"),
+    path("sales/create/", dashboard_views.dashboard_sale_create, name="dashboard_sale_create"),
+    path("sales/<int:sale_id>/", dashboard_views.dashboard_sale_detail, name="dashboard_sale_detail"),
+    path("sales/<int:sale_id>/edit/", dashboard_views.dashboard_sale_edit, name="dashboard_sale_edit"),
+    path("sales/<int:sale_id>/toggle-pause/", dashboard_views.dashboard_sale_toggle_pause, name="dashboard_sale_toggle_pause"),
+
+    path("sales/<int:sale_id>/add-variants/", dashboard_views.dashboard_sale_add_variants, name="dashboard_sale_add_variants"),
+    path("product-sale/<int:ps_id>/toggle-pause/", dashboard_views.dashboard_product_sale_toggle_pause, name="dashboard_product_sale_toggle_pause"),
+    path("product-sale/<int:ps_id>/remove/", dashboard_views.dashboard_product_sale_remove, name="dashboard_product_sale_remove"),
+
+
 ]

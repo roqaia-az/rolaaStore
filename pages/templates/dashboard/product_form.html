@@ -4,7 +4,7 @@
 
 {% block content %}
   <div class="card soft-shadow rounded-2xl p-3">
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
 
       <div class="row g-3">
@@ -23,7 +23,7 @@
           {{ form.categories }}
           <div class="form-text">Hold Ctrl (or Cmd) to select multiple.</div>
         </div>
-      </div>
+        
 
       <div class="d-flex gap-2 mt-3">
         <button class="btn btn-primary">Create</button>

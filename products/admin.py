@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from django.utils import timezone
+
 
 from .models import (
     Category,
@@ -46,6 +48,9 @@ class ProductVariantInline(admin.TabularInline):
 class ProductSaleInline(admin.TabularInline):
     model = ProductSale
     extra = 1
+    fields = ("product_variant",)
+    autocomplete_fields = ("product_variant",)
+
 
 
 # ===============================
@@ -124,10 +129,18 @@ class SaleAdmin(admin.ModelAdmin):
         "start_time",
         "end_time",
         "discount_percentage",
+        "is_active_display",
     )
     search_fields = ("name",)
     list_filter = ("start_time", "end_time")
     inlines = [ProductSaleInline]
+
+    def is_active_display(self, obj):
+        return obj.is_active()
+
+    is_active_display.boolean = True
+    is_active_display.short_description = "Active"
+
 
 
 # ربط العروض بمنتجات محددة
@@ -137,23 +150,36 @@ class ProductSaleAdmin(admin.ModelAdmin):
         "id",
         "sale",
         "product_variant",
-        "discount_percentage",
-        "start_time",
-        "end_time",
+        "sale_discount",
+        "sale_start",
+        "sale_end",
         "is_active_display",
     )
-
-    def is_active_display(self, obj):
-        return obj.is_active()
-
-    is_active_display.boolean = True
-    is_active_display.short_description = "Active"
-
     search_fields = (
         "sale__name",
         "product_variant__product__name",
     )
     list_filter = ("sale",)
+
+    autocomplete_fields = ("sale", "product_variant")
+
+    def is_active_display(self, obj):
+        return obj.is_active()
+    is_active_display.boolean = True
+    is_active_display.short_description = "Active"
+
+    def sale_discount(self, obj):
+        return obj.sale.discount_percentage
+    sale_discount.short_description = "Discount %"
+
+    def sale_start(self, obj):
+        return obj.sale.start_time
+    sale_start.short_description = "Start"
+
+    def sale_end(self, obj):
+        return obj.sale.end_time
+    sale_end.short_description = "End"
+
 
 
 # إدارة التقييمات
