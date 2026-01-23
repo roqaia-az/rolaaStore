@@ -1,0 +1,60 @@
+.news-page-body {
+  background: #fff0f6; /* light pink background matching store */
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color: #333;
+}
+
+.news-box {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
+  max-width: 720px;
+  width: 100%;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.news-box h2 {
+  margin: 0 0 12px 0;
+  font-size: 22px;
+  color: #2b2b2b;
+}
+
+.news-box p {
+  margin: 0 0 20px 0;
+  color: #555;
+  line-height: 1.45;
+}
+
+.news-button {
+  display: inline-block;
+  background: linear-gradient(180deg,#ff7ab6 0%,#ff5fa0 100%);
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(255,90,140,0.18);
+}
+
+.news-button:hover {
+  transform: translateY(-1px);
+}
+
+.news-note {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #777;
+}
+
+@media (max-width: 480px) {
+  .news-box { padding: 22px; border-radius: 10px; }
+  .news-box h2 { font-size: 18px; }
+}

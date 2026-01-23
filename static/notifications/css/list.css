@@ -22,8 +22,15 @@
 }
 
 .notification-item.unread {
-    background: #fff4f4;
-    border-color: #e0b4b4;
+    border: 1px solid #e0567a; /* إطار وردي */
+    background: #fff0f3; /* خلفية فاتحة */
+    border-radius: 14px;
+    transition: background 0.2s, border 0.2s;
+}
+
+/* اختياري: يمكن تغيير الخلفية عند Hover */
+.notification-item.unread:hover {
+    background: #ffe6ef; /* وردي فاتح عند المرور */
 }
 
 .notification-item:hover {
@@ -111,4 +118,26 @@
     .notification-section {
         font-size: 13px;
     }
+}
+
+
+/* =========================
+ for adding "See More" button   
+========================= */
+.see-more-wrapper {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.see-more-btn {
+    background: none;
+    border: none;
+    color: #e0567a;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.see-more-btn:hover {
+    text-decoration: underline;
 }

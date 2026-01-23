@@ -1,0 +1,41 @@
+.newsletter-profile {
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.newsletter-profile button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-subscribe {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.btn-unsubscribe {
+    background-color: #f44336;
+    color: white;
+}
+
+.alert-container {
+    margin-top: 15px;
+}
+
+.alert {
+    padding: 10px;
+    background-color: #e0f7fa;
+    border: 1px solid #81d4fa;
+    border-radius: 8px;
+    color: #0277bd;
+    transition: opacity 0.5s ease;
+}

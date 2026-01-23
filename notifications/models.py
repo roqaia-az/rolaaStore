@@ -3,6 +3,7 @@ from django.conf import settings
 from orders.models import Order, Shipment
 from products.models import ProductVariant, Material
 from orders.models import Payment  # استورد Payment
+from django.urls import reverse
 
 
 User = settings.AUTH_USER_MODEL
@@ -90,3 +91,40 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.title
+
+
+    # ✅ هذا هو الجديد
+    def get_admin_url(self):
+        if self.order:
+            return reverse("admin:orders_order_change", args=[self.order.id])
+
+        if self.payment:
+            return reverse("admin:orders_payment_change", args=[self.payment.id])
+
+        if self.product_variant:
+            return reverse(
+                "admin:products_productvariant_change",
+                args=[self.product_variant.id]
+            )
+
+        if self.shipment:
+            return reverse(
+                "admin:orders_shipment_change",
+                args=[self.shipment.id]
+            )
+
+        return "#"
+    
+    @property
+    def get_dashboard_url(self):
+        """
+        Returns the direct dashboard URL based on notification type.
+        """
+        if self.notification_type == "low_stock":
+            return "/dashboard/inventory/"
+        elif self.notification_type == "new_order":
+            return "/dashboard/orders/"
+        elif self.notification_type == "payment_received":
+            return "/dashboard/payments/"
+        else:
+            return "/dashboard/notifications/"
