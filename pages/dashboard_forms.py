@@ -89,8 +89,33 @@ class VariantEditForm(forms.ModelForm):
             "is_available_for_points", "points_required", "default_image"
         ]
         
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["points_required"].required = False
+
+        is_points = False
+        if self.data:
+            is_points = self.data.get("is_available_for_points") in ("on", "true", "True", "1")
+        else:
+            is_points = bool(getattr(self.instance, "is_available_for_points", False))
+
+        self.fields["points_required"].disabled = not is_points
+
     def clean(self):
         cleaned = super().clean()
+
+        is_points = cleaned.get("is_available_for_points")
+        points = cleaned.get("points_required")
+
+        if is_points:
+            if points in (None, ""):
+                self.add_error("points_required", "Points required is mandatory when variant is available for points.")
+            elif points <= 0:
+                self.add_error("points_required", "Points required must be greater than 0.")
+        else:
+            cleaned["points_required"] = None
+
         product = cleaned.get("product")
         default_image = cleaned.get("default_image")
 
@@ -166,6 +191,19 @@ class VariantCreateForm(forms.ModelForm):
         product_id = kwargs.pop("product_id", None)
         super().__init__(*args, **kwargs)
 
+        # خليها مبدئياً مش required (بعدين نخليها required بشرط)
+        self.fields["points_required"].required = False
+
+        # (اختياري UX) خليها disabled بالبداية إذا checkbox غير مفعّل
+        is_points = False
+        if self.data:
+            is_points = self.data.get("is_available_for_points") in ("on", "true", "True", "1")
+        else:
+            is_points = bool(self.initial.get("is_available_for_points")) or bool(getattr(self.instance, "is_available_for_points", False))
+
+        self.fields["points_required"].disabled = not is_points
+
+
         # الافتراضي: لا تعرض أي صور إذا المنتج غير محدد
         self.fields["default_image"].queryset = ProductImage.objects.none()
         self.fields["default_image"].required = True
@@ -189,6 +227,20 @@ class VariantCreateForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+
+        is_points = cleaned.get("is_available_for_points")
+        points = cleaned.get("points_required")
+
+        if is_points:
+            if points in (None, ""):
+                self.add_error("points_required", "Points required is mandatory when variant is available for points.")
+            elif points <= 0:
+                self.add_error("points_required", "Points required must be greater than 0.")
+        else:
+            # لو مش متاح بالنقاط: صفّر القيمة عشان ما تنحفظ بالغلط
+            cleaned["points_required"] = None
+
+
         product = cleaned.get("product")
         default_image = cleaned.get("default_image")
 

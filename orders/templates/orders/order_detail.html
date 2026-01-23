@@ -62,18 +62,25 @@
         </div>
         {% endfor %}
     </div>
+    
+    <!-- 🥗🥗🥗🥗 -->
 
     <!-- Summary -->
     <div class="summary">
         <div>
             <span>Subtotal</span>
-            <span>{{ order.total_price }} EGP</span>
+            <span>{{ items_subtotal }} EGP</span>
         </div>
 
-        {% if order.delivery_fee %}
         <div>
             <span>Delivery</span>
-            <span>{{ order.delivery_fee.fee }} EGP</span>
+            <span>{{ delivery_amount }} EGP</span>
+        </div>
+
+        {% if discount_amount > 0 %}
+        <div>
+            <span>Discount</span>
+            <span>-{{ discount_amount }} EGP</span>
         </div>
         {% endif %}
 
@@ -82,6 +89,8 @@
             <span>{{ order.total_price }} EGP</span>
         </div>
     </div>
+
+
 
     <!-- Payment -->
     {% if order.payment %}

@@ -177,6 +177,26 @@ def dashboard_orders(request):
     paginator = Paginator(qs, 20)
     page_obj = paginator.get_page(request.GET.get("page"))
 
+    orders_on_page = list(page_obj.object_list.select_related("delivery_fee").prefetch_related("items"))
+    for o in orders_on_page:
+        items_subtotal = Decimal("0.00")
+        for it in o.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        delivery_amount = o.delivery_fee.fee if o.delivery_fee else Decimal("0.00")
+        total_before_discount = items_subtotal + delivery_amount
+        discount_amount = total_before_discount - (o.total_price or Decimal("0.00"))
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
+
+        # attach dynamic attrs for template
+        o.items_subtotal = items_subtotal
+        o.delivery_amount = delivery_amount
+        o.discount_amount = discount_amount
+
+
+    page_obj.object_list = orders_on_page
+
     context = {
         "page_obj": page_obj,
         "status": status,
@@ -372,17 +392,39 @@ def dashboard_notification_mark_read(request, notif_id: int):
 @staff_member_required
 def dashboard_order_detail(request, order_id: int):
     order = get_object_or_404(
-        Order.objects.select_related("user").prefetch_related("items"),
+        Order.objects.select_related("user", "delivery_fee").prefetch_related("items"),
         id=order_id,
     )
 
+    items = list(order.items.all())
+
+    items_subtotal = Decimal("0.00")
+    for it in items:
+        items_subtotal += (it.price * it.quantity)
+
+    delivery_amount = Decimal("0.00")
+    if order.delivery_fee:
+        delivery_amount = order.delivery_fee.fee
+
+    total_before_discount = items_subtotal + delivery_amount
+    discount_amount = total_before_discount - (order.total_price or Decimal("0.00"))
+    if discount_amount < 0:
+        discount_amount = Decimal("0.00")
+
     context = {
         "order": order,
-        "items": order.items.all(),  # ✅ related_name="items"
+        "items": items,
         "status_choices": Order.ORDER_STATUS,
         "form": OrderUpdateForm(instance=order),
+
+        # NEW breakdown:
+        "items_subtotal": items_subtotal,
+        "delivery_amount": delivery_amount,
+        "discount_amount": discount_amount,
+        "total_before_discount": total_before_discount,
     }
     return render(request, "dashboard/order_detail.html", context)
+
 
 
 
@@ -640,6 +682,30 @@ def dashboard_payments(request):
     paginator = Paginator(qs, 25)
     page_obj = paginator.get_page(request.GET.get("page"))
 
+    payments_on_page = list(page_obj.object_list.select_related("order__delivery_fee").prefetch_related("order__items"))
+    for p in payments_on_page:
+        if not p.order:
+            p.items_subtotal = Decimal("0.00")
+            p.delivery_amount = Decimal("0.00")
+            p.discount_amount = Decimal("0.00")
+            continue
+
+        items_subtotal = Decimal("0.00")
+        for it in p.order.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        delivery_amount = p.order.delivery_fee.fee if p.order.delivery_fee else Decimal("0.00")
+        total_before_discount = items_subtotal + delivery_amount
+        discount_amount = total_before_discount - (p.order.total_price or Decimal("0.00"))
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
+
+        p.items_subtotal = items_subtotal
+        p.delivery_amount = delivery_amount
+        p.discount_amount = discount_amount
+
+    page_obj.object_list = payments_on_page
+
     return render(request, "dashboard/payments.html", {
         "page_obj": page_obj,
         "method": method,
@@ -649,18 +715,48 @@ def dashboard_payments(request):
     })
 
 
+
 @staff_member_required
 def dashboard_payment_detail(request, payment_id: int):
-    p = get_object_or_404(Payment.objects.select_related("order", "user"), id=payment_id)
+    p = get_object_or_404(
+        Payment.objects.select_related("order__delivery_fee", "user").prefetch_related("order__items"),
+        id=payment_id
+    )
 
     verify_form = PaymentVerifyRejectForm(instance=p)
     refund_form = RefundAdminForm(instance=p)
+
+    # ===== Breakdown (مثل العميل) =====
+    items_subtotal = Decimal("0.00")
+    delivery_amount = Decimal("0.00")
+    discount_amount = Decimal("0.00")
+    total_before_discount = Decimal("0.00")
+
+    if p.order:
+        for it in p.order.items.all():
+            items_subtotal += (it.price * it.quantity)
+
+        if p.order.delivery_fee:
+            delivery_amount = p.order.delivery_fee.fee
+
+        total_before_discount = items_subtotal + delivery_amount
+        order_total = p.order.total_price or Decimal("0.00")
+        discount_amount = total_before_discount - order_total
+        if discount_amount < 0:
+            discount_amount = Decimal("0.00")
 
     return render(request, "dashboard/payment_detail.html", {
         "p": p,
         "verify_form": verify_form,
         "refund_form": refund_form,
+
+        # NEW breakdown context
+        "items_subtotal": items_subtotal,
+        "delivery_amount": delivery_amount,
+        "discount_amount": discount_amount,
+        "total_before_discount": total_before_discount,
     })
+
 
 
 @require_POST

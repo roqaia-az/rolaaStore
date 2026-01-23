@@ -56,7 +56,16 @@
               {% if p.status == "verified" %}<span class="badge text-bg-success">Verified</span>{% endif %}
               {% if p.status == "rejected" %}<span class="badge text-bg-secondary">Rejected</span>{% endif %}
             </td>
-            <td class="text-end fw-semibold">{{ p.amount }}</td>
+            <td class="text-end">
+              <div class="fw-semibold">{{ p.amount }}</div>
+              {% if p.order %}
+                <div class="small text-secondary">
+                  Sub: {{ p.items_subtotal }} • Del: {{ p.delivery_amount }}
+                  {% if p.discount_amount > 0 %} • Disc: {{ p.discount_amount }}{% endif %}
+                </div>
+              {% endif %}
+            </td>
+
             <td>
               {% if p.refund_status %}<span class="badge text-bg-light">{{ p.refund_status }}</span>{% else %}-{% endif %}
             </td>

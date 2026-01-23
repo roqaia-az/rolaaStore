@@ -104,7 +104,7 @@
     "address_details": "el-rahman street house NO.26",
     "total_price": "95.00",
     "total_points_used": 0,
-    "status": "canceled",
+    "status": "confirmed",
     "delivery_fee": 2,
     "qr_token": "62512cfd-0193-44c7-bca6-b8d9938354ba",
     "created_at": "2026-01-19T11:45:47.314Z",
@@ -243,6 +243,28 @@
     "canceled_at": "2026-01-21T18:54:51.566Z",
     "cancel_reason": "Customer canceled before confirmation",
     "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 11,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "288.50",
+    "total_points_used": 50,
+    "status": "pending",
+    "delivery_fee": 1,
+    "qr_token": "388f20e6-5ec2-4289-985d-225275baf1f1",
+    "created_at": "2026-01-23T09:05:29.855Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
   }
 },
 {
@@ -410,6 +432,19 @@
     "name": "Niacinamide Serum",
     "price": "270.00",
     "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 15,
+  "fields": {
+    "order": 11,
+    "product_variant": 9,
+    "name": "Nail Serum",
+    "price": "115.00",
+    "quantity": 2,
     "paid_with_points": false,
     "points_cost": 0
   }
@@ -653,6 +688,32 @@
   }
 },
 {
+  "model": "orders.payment",
+  "pk": 11,
+  "fields": {
+    "order": 11,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "288.50",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-23T09:05:29.876Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
   "model": "orders.cart",
   "pk": 1,
   "fields": {
@@ -668,6 +729,16 @@
     "user": [
       "roka939722@gmail.com"
     ]
+  }
+},
+{
+  "model": "orders.cartitem",
+  "pk": 15,
+  "fields": {
+    "cart": 1,
+    "product_variant": 3,
+    "quantity": 3,
+    "paid_with_points": false
   }
 },
 {
