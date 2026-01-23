@@ -7,6 +7,7 @@ from orders.models import Payment
 from products.models import ProductImage, Category, Size, Scent
 from products.models import Sale, ProductSale
 from django.utils import timezone
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -64,6 +65,94 @@ class OrderUpdateForm(forms.ModelForm):
             "cancel_reason", "canceled_by",
             "total_points_used",
         ]
+
+    FINAL_STATUSES = {"delivered", "canceled"}
+    LOCK_ADDRESS_AFTER = {"shipped", "delivered", "canceled"}  # بعد الشحن قفل العنوان + الرسوم
+
+    # ترتيب الحالات (لمنع الرجوع للخلف)
+    STATUS_RANK = {
+        "pending": 10,
+        "confirmed": 20,
+        "processing": 30,
+        "shipped": 40,
+        "delivered": 50,
+        # canceled خارج الرانك لأنه مسموح من أي مرحلة (قبل final)
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # ✅ النقاط ممنوع تعديلها دائمًا (حتى قبل الشحن)
+        if "total_points_used" in self.fields:
+            self.fields["total_points_used"].disabled = True
+
+        # ✅ لو الطلب صار shipped أو أكثر: اقفل العنوان والرسوم (UX)
+        if self.instance and self.instance.pk and self.instance.status in self.LOCK_ADDRESS_AFTER:
+            for f in ("phone_number", "city", "province", "address_details", "delivery_fee"):
+                if f in self.fields:
+                    self.fields[f].disabled = True
+
+        # ✅ لو Final: اقفل كل شيء (UX)
+        if self.instance and self.instance.pk and self.instance.status in self.FINAL_STATUSES:
+            for f in self.fields:
+                self.fields[f].disabled = True
+
+    def clean(self):
+        cleaned = super().clean()
+
+        if not self.instance or not self.instance.pk:
+            return cleaned
+
+        old_status = self.instance.status
+        new_status = cleaned.get("status", old_status)
+
+        # 1) FINAL = Read-only (Delivered / Canceled)
+        if old_status in self.FINAL_STATUSES:
+            if self.has_changed():
+                raise ValidationError("This order is final (Delivered/Canceled) and cannot be edited.")
+            return cleaned
+
+        # 2) قفل points_used دائمًا (حتى لو أحد لعب بالـ POST)
+        # (لو field disabled غالبًا ما يجي في cleaned_data، بس نخليها حماية)
+        if "total_points_used" in self.changed_data:
+            raise ValidationError({"total_points_used": "Points used cannot be modified."})
+
+        # 3) قفل العنوان + delivery_fee بعد shipped
+        if old_status in self.LOCK_ADDRESS_AFTER:
+            locked_fields = {"phone_number", "city", "province", "address_details", "delivery_fee"}
+            changed_locked = locked_fields.intersection(set(self.changed_data))
+            if changed_locked:
+                raise ValidationError("Address and delivery fee cannot be edited after shipping.")
+
+        # 4) منع الرجوع للخلف (لكن اسمحي بـ cancel من أي مرحلة غير Final)
+        if new_status != "canceled":
+            old_rank = self.STATUS_RANK.get(old_status)
+            new_rank = self.STATUS_RANK.get(new_status)
+            if old_rank is not None and new_rank is not None and new_rank < old_rank:
+                raise ValidationError({"status": "You cannot move the order status backwards."})
+
+        # 5) Bank transfer: لازم payment verified قبل shipped/delivered
+        # COD: مسموح delivered حتى لو pending (عشان QR confirmation)
+        payment = getattr(self.instance, "payment", None)
+        if payment and getattr(payment, "method", None) == "bank_transfer":
+            if new_status in ("shipped", "delivered"):
+                # عدلي "verified" حسب أسماء statuses عندك
+                if getattr(payment, "status", None) != "verified":
+                    raise ValidationError({"status": "Bank transfer orders cannot be shipped/delivered until payment is verified."})
+
+        # 6) cancel_reason/canceled_by: ينعبي فقط لو الحالة canceled
+        if new_status == "canceled":
+            if not cleaned.get("cancel_reason"):
+                raise ValidationError({"cancel_reason": "Cancel reason is required when canceling an order."})
+            if not cleaned.get("canceled_by"):
+                raise ValidationError({"canceled_by": "Canceled by is required when canceling an order."})
+        else:
+            # تنظيف بيانات الإلغاء لو مش canceled
+            cleaned["cancel_reason"] = ""
+            cleaned["canceled_by"] = None
+
+        return cleaned
+
 
 
 class StockUpdateForm(forms.ModelForm):

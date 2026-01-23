@@ -28,11 +28,19 @@
           <span class="badge text-bg-light">{{ order.status }}</span>
         </div>
 
-        <form method="post" action="{% url 'dashboard_order_update' order.id %}">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-primary w-100">Update order</button>
-        </form>
+        {% if is_final %}
+          <div class="alert alert-warning">
+            This order is <b>{{ order.status|capfirst }}</b>. No further edits are allowed.
+          </div>
+        {% else %}
+          <form method="post" action="{% url 'dashboard_order_update' order.id %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary w-100">Update order</button>
+          </form>
+        {% endif %}
+
+
 
         <hr class="my-3">
 
