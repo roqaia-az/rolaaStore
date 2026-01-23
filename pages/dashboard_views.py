@@ -420,7 +420,7 @@ def dashboard_order_detail(request, order_id: int):
         "items": items,
         "status_choices": Order.ORDER_STATUS,
         "form": OrderUpdateForm(instance=order),
-
+        "is_final": (order.status in ("delivered", "canceled")),
         # NEW breakdown:
         "items_subtotal": items_subtotal,
         "delivery_amount": delivery_amount,
@@ -456,6 +456,26 @@ def dashboard_order_update_status(request, order_id: int):
     if new_status not in valid_statuses:
         messages.error(request, "Invalid status.")
         return redirect("dashboard_order_detail", order_id=order.id)
+
+    # ✅ FINAL = لا تعديل
+    if order.status in ("delivered", "canceled"):
+        messages.error(request, "This order is final (Delivered/Canceled) and cannot be modified.")
+        return redirect("dashboard_order_detail", order_id=order.id)
+
+    # ✅ منع الرجوع للخلف (مع السماح بـ canceled)
+    status_rank = {"pending": 10, "confirmed": 20, "processing": 30, "shipped": 40, "delivered": 50}
+    if new_status != "canceled":
+        if new_status in status_rank and order.status in status_rank:
+            if status_rank[new_status] < status_rank[order.status]:
+                messages.error(request, "You cannot move the order status backwards.")
+                return redirect("dashboard_order_detail", order_id=order.id)
+
+    # ✅ bank transfer: verified قبل shipped/delivered
+    p = getattr(order, "payment", None)
+    if p and p.method == "bank_transfer" and new_status in ("shipped", "delivered"):
+        if p.status != "verified":
+            messages.error(request, "Bank transfer orders cannot be shipped/delivered until payment is verified.")
+            return redirect("dashboard_order_detail", order_id=order.id)
 
     order.status = new_status
     order.save(update_fields=["status"])

@@ -85,6 +85,7 @@ class Order(models.Model):
             ("admin", "Admin"),
             ("system", "System"),
         ],
+        null=True,
         blank=True,
         default=""
     )
