@@ -41,6 +41,22 @@
         {% endfor %}
     {% endif %}
 
+    {% if older_notifications_by_month %}
+    <div class="see-more-wrapper">
+        <button id="seeMoreBtn" class="see-more-btn">See more</button>
+    </div>
+
+    <div id="olderNotifications" style="display:none;">
+        {% for month, notifications in older_notifications_by_month.items %}
+            <div class="notification-section">{{ month }}</div>
+            {% for n in notifications %}
+                {% include "notifications/notification_item.html" %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}
+
+
     {% if not today_notifications and not yesterday_notifications and not last_7_days_notifications %}
         <p class="no-notifications">No notifications yet.</p>
     {% endif %}

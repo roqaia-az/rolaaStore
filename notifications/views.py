@@ -12,7 +12,10 @@ def notifications_list(request):
     # علّم غير المقروء كمقروء
     user.notifications.filter(is_read=False).update(is_read=True)
 
-    notifications = user.notifications.order_by("-created_at")
+    user.notifications.filter(is_read=False).exclude(target_role="admin").update(is_read=True)
+    
+    notifications = user.notifications.exclude(target_role="admin").order_by("-created_at")
+
 
     today = now().date()
     yesterday = today - timedelta(days=1)
@@ -42,5 +45,5 @@ def notifications_list(request):
 
 @login_required
 def unread_count_api(request):
-    count = Notification.objects.filter(user=request.user, is_read=False).count()
+    count = Notification.objects.filter(user=request.user, is_read=False).exclude(target_role="admin").count()
     return JsonResponse({"unread_count": count})

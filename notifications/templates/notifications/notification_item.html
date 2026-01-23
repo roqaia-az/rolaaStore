@@ -1,13 +1,27 @@
+{% load notification_extras %}
+
 <div class="notification-item {% if not n.is_read %}unread{% endif %}">
     <div class="notification-title">{{ n.title }}</div>
     <div class="notification-message">{{ n.message }}</div>
     <div class="notification-date">
-        {{ n.created_at|date:"M d, Y · H:i" }}
+        {{ n.created_at|time_ago }}
     </div>
 
     {% if n.order %}
         <a href="{% url 'orders:order_detail' n.order.id %}">
             View Order
+        </a>
+    {% endif %}
+
+    {% if n.product_variant %}
+        <a href="{% url 'product_detail' n.product_variant.product.id %}">
+            View Details
+        </a>
+    {% endif %}
+
+    {% if not n.order and not n.product_variant %}
+        <a href="{% url 'products' %}?flash=1">
+            View Deals
         </a>
     {% endif %}
 </div>

@@ -30,20 +30,29 @@
             </div>
         </div>
 
-        <hr class="divider">
+            <hr class="divider">
 
         <div class="newsletter">
             <p>Be the first to receive discounts and new products directly to your Email</p>
 
-            <div class="newsletter-form">
-                <input type="email" placeholder="Enter your Email address">
-                <button>Subscribe</button>
-            </div>
+            {% if subscriber %}
+                <form method="POST" action="{% url 'unsubscribe_newsletter' subscriber.id subscriber.token %}" class="newsletter-form">
+                    {% csrf_token %}
+                    <button type="submit">Unsubscribe</button>
+                </form>
+            {% else %}
+                <form method="POST" action="{% url 'subscribe_newsletter' %}" class="newsletter-form">
+                    {% csrf_token %}
+                    <input type="email" name="email" placeholder="Enter your Email address" required value="{{ subscriber_email|default:'' }}">
+                    <button type="submit">Subscribe</button>
+                </form>
+            {% endif %}
 
             <small class="newsletter-note">
                 Your email address will be used to send you health newsletters, emails about Rola products, and special offers. You can unsubscribe at any time by clicking the unsubscribe link in each email. For more information about our use of your personal information and your rights, see our
             </small>
         </div>
+
 
         <div class="footer-social">
             <h4>Contact Us</h4>
@@ -127,19 +136,29 @@
             </div>
     
             <div class="vertical-line"></div>
-    
-            <div class="newsletter-col">
-                <p class="main-text">
-                    Be the first to receive discounts and new products directly to your Email
-                </p>
-                <div class="newsletter-form">
-                    <input type="email" placeholder="Enter your Email address">
-                    <button>Subscribe</button>
+                <div class="newsletter-col">
+                    <p class="main-text">
+                        Be the first to receive discounts and new products directly to your Email
+                    </p>
+
+                    {% if subscriber %}
+                        <form method="POST" action="{% url 'unsubscribe_newsletter' subscriber.id subscriber.token %}" class="newsletter-form">
+                            {% csrf_token %}
+                            <button type="submit">Unsubscribe</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{% url 'subscribe_newsletter' %}" class="newsletter-form">
+                            {% csrf_token %}
+                            <input type="email" name="email" placeholder="Enter your Email address" required value="{{ subscriber_email|default:'' }}">
+                            <button type="submit">Subscribe</button>
+                        </form>
+                    {% endif %}
+
+                    <small class="newsletter-note">
+                        Your email address will be used to send you health newsletters, emails about Rola products, and special offers. You can unsubscribe at any time by clicking the unsubscribe link in each email.
+                    </small>
                 </div>
-                <small class="newsletter-note">
-                    Your email address will be used to send you health newsletters, emails about Rola products, and special offers. You can unsubscribe at any time by clicking the unsubscribe link in each email. For more information about our use of your personal information and your rights, see our
-                </small>
-            </div>
+
         </div>
         <hr class="divider">
       

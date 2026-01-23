@@ -376,33 +376,34 @@ header {
 
 /* العدّاد الأحمر */
 .bell-icon .badge {
-    position: absolute;
+    position: absolute !important;
 
-    bottom: -4px;
-    left: -4px;
+    bottom: -4px !important;
+    left: -4px !important;
 
     background-color: #e53935 !important;
-    color: #fff;
+    color: #fff !important;
 
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 5px !important;
 
-    border-radius: 999px; /* دائرة ناعمة */
+    border-radius: 999px !important;
 
-    font-size: 11px;
-    font-weight: 600;
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    font-family: 'Segoe UI', Arial, sans-serif !important;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
 
-    line-height: 1;
-    pointer-events: none;
+    line-height: 1 !important;
+    pointer-events: none !important;
 }
+
 
 /* تثبيت لون أيقونة الجرس مهما كان state */
 .bell-icon i,
