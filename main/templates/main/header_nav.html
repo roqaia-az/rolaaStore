@@ -1,8 +1,10 @@
 <nav class="navbar-desktop">
     <ul>
-        <li><a href="{% url 'home' %}">Home</a></li>
+        <li></li><a href="{% url 'about_us' %}">About Us</a></li>
 
-        <li><a href="{% url 'products' %}">Shop</a></li>
+        <li><a href="{% url 'home' %}">Shop</a></li>
+
+        <li><a href="{% url 'products' %}">Products</a></li>
 
         {% for category in nav_categories %}
             <li>
