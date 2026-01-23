@@ -10,84 +10,89 @@
 
 <div class="order-details">
 
-    <!-- Order Header -->
-    <div class="order-header">
-        <h2>Order #{{ order.id }}</h2>
-        <p class="date">{{ order.created_at|date:"d M Y" }}</p>
-        <span class="status {{ order.status }}">{{ order.get_status_display }}</span>
+    <div class="section-card">
+      <!-- Order Header -->
+      <div class="order-header">
+          <h2>Order #{{ order.id }}</h2>
+          <p class="date">{{ order.created_at|date:"d M Y" }}</p>
+          <span class="status {{ order.status }}">{{ order.get_status_display }}</span>
+      </div>
+
+
+      <div class="order-timeline">
+          {% for step in timeline %}
+          <div class="step {% if step.done %}done{% endif %}">
+              <span class="label">{{ step.label }}</span>
+              <span class="dot"></span>
+          </div>
+          {% endfor %}
+      </div>
     </div>
-
-
-    <div class="order-timeline">
-        {% for step in timeline %}
-        <div class="step {% if step.done %}done{% endif %}">
-            <span class="dot"></span>
-            <span class="label">{{ step.label }}</span>
-        </div>
-        {% endfor %}
-    </div>
-
 
 
     <!-- Order Items -->
-    <h3 class="section-title">Order Items</h3>
+    <div class="section-card">
+      <h3 class="section-title">Order Items</h3>
 
-    <div class="items">
-        {% for item in order.items.all %}
-        <div class="item-card">
+      <div class="items">
+          {% for item in order.items.all %}
+          <div class="item-card">
 
-            <img
-              src="{{ item.product_variant.default_image.image.url }}"
-              alt="{{ item.name }}"
-            >
+              <img
+                src="{{ item.product_variant.default_image.image.url }}"
+                alt="{{ item.name }}"
+              >
 
-            <div class="info">
-                <h4>{{ item.name }}</h4>
+              <div class="info">
+                  <h4>{{ item.name }}</h4>
 
-                {% if item.product_variant.size or item.product_variant.scent %}
-                <p class="variant">
-                    {{ item.product_variant.size }} {{ item.product_variant.scent }}
-                </p>
-                {% endif %}
+                  {% if item.product_variant.size or item.product_variant.scent %}
+                  <p class="variant">
+                      {{ item.product_variant.size }} {{ item.product_variant.scent }}
+                  </p>
+                  {% endif %}
 
-                <p class="price">
-                    {{ item.price }} EGP
-                </p>
-            </div>
+                  <p class="price">
+                      {{ item.price }} EGP
+                  </p>
+              </div>
 
-            <div class="qty">
-                Qty: {{ item.quantity }}
-            </div>
+              <div class="qty">
+                  Qty: {{ item.quantity }}
+              </div>
 
-        </div>
-        {% endfor %}
+          </div>
+          {% endfor %}
+      </div>
     </div>
     
     <!-- 🥗🥗🥗🥗 -->
 
     <!-- Summary -->
-    <div class="summary">
-        <div>
-            <span>Subtotal</span>
-            <span>{{ items_subtotal }} EGP</span>
-        </div>
+    <div class="section-card">
+      <div class="summary">
+          <div>
+              <span>Subtotal</span>
+              <span>{{ items_subtotal }} EGP</span>
+          </div>
 
-        <div>
-            <span>Delivery</span>
-            <span>{{ delivery_amount }} EGP</span>
-        </div>
+          <div>
+              <span>Delivery</span>
+              <span>{{ delivery_amount }} EGP</span>
+          </div>
 
-        {% if discount_amount > 0 %}
-        <div>
-            <span>Discount</span>
-            <span>-{{ discount_amount }} EGP</span>
-        </div>
-        {% endif %}
+          {% if discount_amount > 0 %}
+          <div>
+              <span>Discount</span>
+              <span>-{{ discount_amount }} EGP</span>
+          </div>
+          {% endif %}
 
-        <div class="total">
-            <span>Total</span>
-            <span>{{ order.total_price }} EGP</span>
-        </div>
+          <div class="total">
+              <span>Total</span>
+              <span>{{ order.total_price }} EGP</span>
+          </div>
+      </div>
     </div>
 
 
