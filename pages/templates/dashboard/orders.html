@@ -76,7 +76,14 @@
                 {% if o.status == 'delivered' %}<span class="badge text-bg-success">Delivered</span>{% endif %}
                 {% if o.status == 'canceled' %}<span class="badge text-bg-secondary">Canceled</span>{% endif %}
               </td>
-              <td class="text-end fw-bold">{{ o.total_price }}</td>
+              <td class="text-end">
+                <div class="fw-bold">{{ o.total_price }}</div>
+                <div class="small text-secondary">
+                  Sub: {{ o.items_subtotal }} • Del: {{ o.delivery_amount }}
+                  {% if o.discount_amount > 0 %} • Disc: {{ o.discount_amount }}{% endif %}
+                </div>
+              </td>
+
               <td class="text-secondary">{{ o.created_at }}</td>
             </tr>
           {% empty %}

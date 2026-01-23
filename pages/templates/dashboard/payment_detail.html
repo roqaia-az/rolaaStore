@@ -18,7 +18,35 @@
       <div class="mb-2">{{ p.method }}</div>
 
       <div class="small text-secondary">Amount</div>
-      <div class="mb-3 fw-bold">{{ p.amount }}</div>
+      <div class="mb-2 fw-bold">{{ p.amount }}</div>
+
+      {% if p.order %}
+        <div class="small text-secondary">Order breakdown</div>
+
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small text-secondary">Subtotal</span>
+          <span class="small fw-semibold">{{ items_subtotal }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small text-secondary">Delivery</span>
+          <span class="small fw-semibold">{{ delivery_amount }}</span>
+        </div>
+
+        {% if discount_amount > 0 %}
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small text-secondary">Discount</span>
+          <span class="small fw-semibold text-danger">-{{ discount_amount }}</span>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between mb-2">
+          <span class="small text-secondary">Total</span>
+          <span class="small fw-bold">{{ p.order.total_price }}</span>
+        </div>
+      {% endif %}
+
+
 
       <form method="post" action="{% url 'dashboard_payment_set_status' p.id %}">
         {% csrf_token %}

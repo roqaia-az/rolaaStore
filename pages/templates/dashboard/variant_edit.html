@@ -133,4 +133,28 @@
     </div>
   </div>
 
+  <script>
+    const pointsToggle = document.getElementById("id_is_available_for_points");
+    const pointsInput  = document.getElementById("id_points_required");
+
+    function syncPointsUI() {
+      if (!pointsToggle || !pointsInput) return;
+
+      const enabled = pointsToggle.checked;
+
+      pointsInput.disabled = !enabled;
+      pointsInput.required = enabled;
+
+      if (!enabled) {
+        pointsInput.value = "";
+      }
+    }
+
+    if (pointsToggle) {
+      pointsToggle.addEventListener("change", syncPointsUI);
+      syncPointsUI(); // initial
+    }
+  </script>
+
+
 {% endblock %}

@@ -8,6 +8,8 @@
 {% block content %}
 <div class="checkout-page">
 
+  <!-- 🍦🍦🍦🥧🍦🍦🍦 -->
+
   <!-- HEADER -->
   <div class="checkout-header">
     <a href="{% url 'orders:checkout' %}" class="back-arrow"><</a>
@@ -106,9 +108,22 @@
     {% if available_options %}
     <div class="box">
       <h3 class="box-title">Use Points</h3>
+
+      <label>
+        <input type="radio"
+              name="points_option"
+              data-points="0"
+              data-percentage="0"
+              checked>
+        No points discount
+      </label>
+
       {% for opt in available_options %}
         <label>
-          <input type="radio" name="points_option" data-points="{{ opt.points }}" data-percentage="{{ opt.percentage }}">
+          <input type="radio"
+                name="points_option"
+                data-points="{{ opt.points }}"
+                data-percentage="{{ opt.percentage }}">
           Use {{ opt.points }} points ({{ opt.percentage }}%)
         </label>
       {% endfor %}
@@ -118,18 +133,34 @@
     <!-- Hidden input لنقاط المستخدم -->
   <input type="hidden" name="points_used" id="pointsUsed" value="0">
 
-  <!-- SUMMARY -->
-    <div class="box">
-      <div class="row">
-        <span>Subtotal</span>
-        <span id="subtotal">{{ subtotal }} EGP</span>
-      </div>
-      <div class="row total">
-        <span>Total after discount</span>
-        <span id="finalTotal">{{ subtotal }} EGP</span>
-      </div>
-      <button class="btn">Confirm Order</button>
+    <!-- SUMMARY -->
+  <div class="box">
+    <h3 class="box-title">Order Summary</h3>
+
+    <div class="row">
+      <span>Subtotal</span>
+      <span id="subtotal">{{ subtotal }} EGP</span>
     </div>
+
+    <div class="row">
+      <span>Delivery fee</span>
+      <span id="deliveryFee">0 EGP</span>
+    </div>
+
+    <div class="row">
+      <span>You saved</span>
+      <span id="discountAmount">0 EGP</span>
+    </div>
+
+    <div class="row total">
+      <span>Total</span>
+      <span id="finalTotal">{{ subtotal }} EGP</span>
+    </div>
+
+    <button class="btn">Confirm Order</button>
+  </div>
+
+
 
 </form>
 
