@@ -769,6 +769,17 @@ def dashboard_payment_detail(request, payment_id: int):
         if discount_amount < 0:
             discount_amount = Decimal("0.00")
 
+    can_edit_payment = (p.status == "pending")
+
+    can_refund_actions = (
+        (p.refund_status or "") == "pending"
+        and p.method == "bank_transfer"
+        and p.status == "verified"
+        and p.order is not None
+        and p.order.status == "canceled"
+    )
+
+
     return render(request, "dashboard/payment_detail.html", {
         "p": p,
         "verify_form": verify_form,
@@ -779,6 +790,9 @@ def dashboard_payment_detail(request, payment_id: int):
         "delivery_amount": delivery_amount,
         "discount_amount": discount_amount,
         "total_before_discount": total_before_discount,
+        "can_edit_payment": can_edit_payment,
+        "can_refund_actions": can_refund_actions,
+
     })
 
 
@@ -791,6 +805,16 @@ def dashboard_payment_set_status(request, payment_id: int):
 
     if form.is_valid():
         new_status = form.cleaned_data["status"]
+
+        # 🔒 قفل نهائي: ممنوع تغيير verified/rejected لأي شيء
+        if p.status in ("verified", "rejected") and new_status != p.status:
+            messages.error(request, "This payment is finalized. You cannot change it.")
+            return redirect("dashboard_payment_detail", payment_id=p.id)
+
+        # ممنوع الرجوع لـ pending بعد اتخاذ قرار
+        if p.status in ("verified", "rejected") and new_status == "pending":
+            messages.error(request, "Cannot revert payment back to pending.")
+            return redirect("dashboard_payment_detail", payment_id=p.id)
 
         # لو bank transfer لازم proof عشان نسمح verified
         if p.method == "bank_transfer" and new_status == "verified" and not p.payment_proof:
@@ -829,6 +853,17 @@ def dashboard_payment_set_status(request, payment_id: int):
 def dashboard_refund_mark_processed(request, payment_id: int):
     p = get_object_or_404(Payment, id=payment_id)
 
+    # 🔒 Refund actions مسموحة فقط لو:
+    # bank_transfer + payment verified + order canceled + refund_status pending
+    if (p.refund_status or "") != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    if not (p.method == "bank_transfer" and p.status == "verified" and p.order and p.order.status == "canceled"):
+        messages.error(request, "Refund cannot be processed in the current state.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+
     if p.refund_status != "pending":
         messages.error(request, "Refund is not pending.")
         return redirect("dashboard_payment_detail", payment_id=p.id)
@@ -862,6 +897,15 @@ def dashboard_refund_mark_processed(request, payment_id: int):
 @staff_member_required
 def dashboard_refund_mark_rejected(request, payment_id: int):
     p = get_object_or_404(Payment, id=payment_id)
+
+    if (p.refund_status or "") != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    if not (p.method == "bank_transfer" and p.status == "verified" and p.order and p.order.status == "canceled"):
+        messages.error(request, "Refund cannot be rejected in the current state.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
 
     if p.refund_status != "pending":
         messages.error(request, "Refund is not pending.")

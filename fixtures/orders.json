@@ -268,6 +268,28 @@
   }
 },
 {
+  "model": "orders.order",
+  "pk": 12,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "526.50",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 1,
+    "qr_token": "329422d8-94e2-4431-9032-30246f89da8a",
+    "created_at": "2026-01-23T20:29:07.140Z",
+    "canceled_at": "2026-01-23T20:29:13.958Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
   "model": "orders.orderitem",
   "pk": 2,
   "fields": {
@@ -450,6 +472,32 @@
   }
 },
 {
+  "model": "orders.orderitem",
+  "pk": 16,
+  "fields": {
+    "order": 12,
+    "product_variant": 13,
+    "name": "Moisturizing Body Bar / M / Strawberry",
+    "price": "50.00",
+    "quantity": 4,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 17,
+  "fields": {
+    "order": 12,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "85.50",
+    "quantity": 3,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
   "model": "orders.payment",
   "pk": 2,
   "fields": {
@@ -567,20 +615,22 @@
     ],
     "amount": "760.00",
     "method": "bank_transfer",
-    "status": "pending",
+    "status": "verified",
     "payment_proof": "payment_proofs/payment_SQIAsDK.jpg",
     "created_at": "2026-01-21T11:33:13.502Z",
-    "refund_status": "",
-    "refund_amount": null,
-    "refund_fee": null,
-    "refund_requested_at": null,
-    "refund_note": "\nRefund will be processed after payment verification.",
-    "refund_transaction_id": "",
-    "refund_processed_at": null,
-    "refund_processed_by": null,
-    "refund_proof": "",
-    "refund_details_submitted": false,
-    "refund_details_submitted_at": null
+    "refund_status": "processed",
+    "refund_amount": "750.00",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-23T19:11:11.350Z",
+    "refund_note": "Refund will be processed after payment verification.\r\n\r\n--- Refund Bank Details (Customer) ---\r\nAccount Name: roqaia alradhi\r\nBank Name: el kuraimi\r\nAccount Number / IBAN: 786101315\n[2026-01-23 19:14] Refund marked processed by admin.",
+    "refund_transaction_id": "F457A35E7",
+    "refund_processed_at": "2026-01-23T19:14:12.514Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "refund_proofs/payment_EU3jfkf.jpg",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-23T19:12:09.862Z"
   }
 },
 {
@@ -674,17 +724,19 @@
     "status": "verified",
     "payment_proof": "payment_proofs/eyes.png",
     "created_at": "2026-01-21T18:54:47.026Z",
-    "refund_status": "pending",
+    "refund_status": "processed",
     "refund_amount": "260.00",
     "refund_fee": "10.00",
     "refund_requested_at": "2026-01-21T18:55:32.329Z",
-    "refund_note": "\nRefund will be processed after payment verification.",
-    "refund_transaction_id": "",
-    "refund_processed_at": null,
-    "refund_processed_by": null,
-    "refund_proof": "",
-    "refund_details_submitted": false,
-    "refund_details_submitted_at": null
+    "refund_note": "Refund will be processed after payment verification.\r\n\r\n--- Refund Bank Details (Customer) ---\r\nAccount Name: roka alradhi\r\nBank Name: al kuraimi\r\nAccount Number / IBAN: 4DS4SD1A\n[2026-01-23 20:10] Refund marked processed by admin.",
+    "refund_transaction_id": "F457A35E7",
+    "refund_processed_at": "2026-01-23T20:10:56.407Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "refund_proofs/payment_K3e7b4F.jpg",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-23T20:09:22.227Z"
   }
 },
 {
@@ -714,6 +766,34 @@
   }
 },
 {
+  "model": "orders.payment",
+  "pk": 12,
+  "fields": {
+    "order": 12,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "526.50",
+    "method": "bank_transfer",
+    "status": "verified",
+    "payment_proof": "payment_proofs/payment_nfbaCyn.jpg",
+    "created_at": "2026-01-23T20:29:07.168Z",
+    "refund_status": "rejected",
+    "refund_amount": "516.50",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-23T20:29:34.407Z",
+    "refund_note": "Refund will be processed after payment verification.\n\n--- Refund Bank Details (Customer) ---\nAccount Name: roqaia alradhi\nBank Name: el kuraimi\nAccount Number / IBAN: E21D24\n[2026-01-23 20:31] Refund marked rejected by admin.",
+    "refund_transaction_id": "",
+    "refund_processed_at": "2026-01-23T20:31:17.877Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-23T20:30:06.944Z"
+  }
+},
+{
   "model": "orders.cart",
   "pk": 1,
   "fields": {
@@ -729,16 +809,6 @@
     "user": [
       "roka939722@gmail.com"
     ]
-  }
-},
-{
-  "model": "orders.cartitem",
-  "pk": 15,
-  "fields": {
-    "cart": 1,
-    "product_variant": 3,
-    "quantity": 3,
-    "paid_with_points": false
   }
 },
 {
