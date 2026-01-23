@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from decimal import Decimal
+from django.forms import ValidationError
 from django.urls import reverse
 
 from django.contrib.admin.views.decorators import staff_member_required
@@ -34,6 +35,9 @@ from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
 from products.models import ProductImage, Category, Size, Scent, Product
 from .dashboard_forms import ProductImageForm
 from .dashboard_forms import CategoryForm, SizeForm, ScentForm
+
+from products.models import Sale, ProductSale
+from .dashboard_forms import SaleForm, AddVariantsToSaleForm
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -1172,3 +1176,177 @@ def dashboard_wishlist_clear(request, user_id):
     wishlist.items.all().delete()
     messages.success(request, "Wishlist cleared.")
     return redirect("dashboard_user_detail", user_id=user_id)
+
+
+
+@staff_member_required
+def dashboard_sales(request):
+    q = (request.GET.get("q") or "").strip()
+    status = (request.GET.get("status") or "").strip()  # active/upcoming/ended/paused
+
+    qs = Sale.objects.all().annotate(variants_count=Count("product_sales")).order_by("-start_time")
+
+    if q:
+        qs = qs.filter(name__icontains=q)
+
+    # status filter (based on computed logic)
+    now = timezone.now()
+    if status == "active":
+        qs = qs.filter(is_paused=False, start_time__lte=now, end_time__gte=now)
+    elif status == "paused":
+        qs = qs.filter(is_paused=True, start_time__lte=now, end_time__gte=now)
+    elif status == "upcoming":
+        qs = qs.filter(start_time__gt=now)
+    elif status == "ended":
+        qs = qs.filter(end_time__lt=now)
+
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(request, "dashboard/sales.html", {
+        "page_obj": page_obj,
+        "q": q,
+        "status": status,
+        "now": now,
+    })
+
+
+@staff_member_required
+def dashboard_sale_create(request):
+    if request.method == "POST":
+        form = SaleForm(request.POST)
+        if form.is_valid():
+            sale = form.save()
+            messages.success(request, "Sale created.")
+            return redirect("dashboard_sale_detail", sale_id=sale.id)
+        messages.error(request, "Please fix the errors below.")
+    else:
+        form = SaleForm()
+    return render(request, "dashboard/sale_form.html", {"form": form, "mode": "create"})
+
+
+@staff_member_required
+def dashboard_sale_edit(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    if request.method == "POST":
+        form = SaleForm(request.POST, instance=sale)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Sale updated.")
+            return redirect("dashboard_sale_detail", sale_id=sale.id)
+        messages.error(request, "Please fix the errors below.")
+    else:
+        form = SaleForm(instance=sale)
+    return render(request, "dashboard/sale_form.html", {"form": form, "mode": "edit", "sale": sale})
+
+
+@staff_member_required
+def dashboard_sale_detail(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    items = (
+        ProductSale.objects
+        .select_related("sale", "product_variant", "product_variant__product", "product_variant__size", "product_variant__scent")
+        .filter(sale=sale)
+        .order_by("-id")
+    )
+    return render(request, "dashboard/sale_detail.html", {
+        "sale": sale,
+        "items": items,
+        "now": timezone.now(),
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_sale_toggle_pause(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    now = timezone.now()
+
+    # لو انتهت sale ما نخليها "ترجع" active
+    if now > sale.end_time and sale.is_paused:
+        messages.error(request, "Sale has ended. It cannot be resumed.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    sale.is_paused = not sale.is_paused
+    sale.save(update_fields=["is_paused"])
+    messages.success(request, "Sale updated.")
+    return redirect(request.META.get("HTTP_REFERER", "dashboard_sale_detail"))
+
+
+@staff_member_required
+def dashboard_sale_add_variants(request, sale_id: int):
+    sale = get_object_or_404(Sale, id=sale_id)
+    now = timezone.now()
+
+    # ممنوع إضافة variants لسيل منتهية
+    if now > sale.end_time:
+        messages.error(request, "Sale has ended. You can't add variants.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    q = (request.GET.get("q") or "").strip()
+
+    qs = (
+        ProductVariant.objects
+        .select_related("product", "size", "scent")
+        .exclude(product_sales__sale=sale)
+        .exclude(
+            product_sales__sale__start_time__lt=sale.end_time,
+            product_sales__sale__end_time__gt=sale.start_time,
+        )
+        .order_by("-id")
+        .distinct()
+    )
+
+    if q:
+        qs = qs.filter(product__name__icontains=q)
+
+    if request.method == "POST":
+        ids = request.POST.getlist("variant_ids")
+        variants = qs.filter(id__in=ids)
+
+        created = 0
+        for v in variants:
+            ps = ProductSale(sale=sale, product_variant=v)
+            try:
+                ps.full_clean()  # يطبق قيود expired + overlap
+                ps.save()
+                created += 1
+            except ValidationError as e:
+                # نعرض رسالة مختصرة
+                messages.error(request, f"Variant {v.id}: {str(e)}")
+
+        if created:
+            messages.success(request, f"Added {created} variants.")
+        return redirect("dashboard_sale_detail", sale_id=sale.id)
+
+    return render(request, "dashboard/sale_add_variants.html", {
+        "sale": sale,
+        "q": q,
+        "variants": qs[:200],  # UI خفيف (ممكن لاحقًا paginate)
+    })
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_sale_toggle_pause(request, ps_id: int):
+    ps = get_object_or_404(ProductSale.objects.select_related("sale"), id=ps_id)
+    now = timezone.now()
+
+    if now > ps.sale.end_time and ps.is_paused:
+        messages.error(request, "Sale ended. Variant cannot be resumed.")
+        return redirect("dashboard_sale_detail", sale_id=ps.sale_id)
+
+    ps.is_paused = not ps.is_paused
+    ps.save(update_fields=["is_paused"])
+    messages.success(request, "Variant sale updated.")
+    return redirect(request.META.get("HTTP_REFERER", "dashboard_sale_detail"))
+
+
+@require_POST
+@staff_member_required
+def dashboard_product_sale_remove(request, ps_id: int):
+    ps = get_object_or_404(ProductSale, id=ps_id)
+    sale_id = ps.sale_id
+    ps.delete()
+    messages.success(request, "Variant removed from sale.")
+    return redirect("dashboard_sale_detail", sale_id=sale_id)

@@ -229,24 +229,39 @@ if (!hasSizeOptions && !hasScentOptions && window.variants.length) {
 
 
 
-
+// ✅ NEW: نخزن interval عشان ما يصير أكثر من عدّاد شغال
+window.__saleTimerIntervals = window.__saleTimerIntervals || {};
 
 function startTimer(id, end) {
   if (!end) return;
   const el = document.getElementById(id);
+  if (!el) return;
+
+  // ✅ NEW: وقف أي عداد سابق لنفس العنصر
+  if (window.__saleTimerIntervals[id]) {
+    clearInterval(window.__saleTimerIntervals[id]);
+  }
+
   const endTime = new Date(end).getTime();
-  const interval = setInterval(() => {
+
+  const tick = () => {
     const diff = endTime - Date.now();
     if (diff <= 0) {
       el.innerHTML = "Ended";
-      clearInterval(interval);
+      clearInterval(window.__saleTimerIntervals[id]);
+      window.__saleTimerIntervals[id] = null;
       return;
     }
     const h = Math.floor(diff / 1000 / 60 / 60);
     const m = Math.floor((diff / 1000 / 60) % 60);
     const s = Math.floor((diff / 1000) % 60);
     el.innerHTML = `${h}h ${m}m ${s}s`;
-  }, 1000);
+  };
+
+  // ✅ NEW: نفذ أول تحديث فورًا بدل ما ينتظر 1 ثانية
+  tick();
+
+  window.__saleTimerIntervals[id] = setInterval(tick, 1000);
 }
 
 /*added to here */
@@ -269,6 +284,16 @@ scentBtns.forEach(btn => {
     selectedScent = btn.dataset.scent;
     updateVariant();
   });
+});
+
+
+// ✅ NEW: شغّل updateVariant مرة عند تحميل الصفحة عشان التايمر يشتغل بدون ما يضغط المستخدم
+document.addEventListener("DOMContentLoaded", () => {
+  if (hasSizeOptions || hasScentOptions) {
+    updateVariant();
+  } else if (currentVariant && currentVariant.has_sale && currentVariant.end_time) {
+    startTimer("detailTimer", currentVariant.end_time);
+  }
 });
 
 

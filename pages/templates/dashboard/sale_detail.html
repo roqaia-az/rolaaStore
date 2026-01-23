@@ -1,0 +1,159 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block page_title %}Sale #{{ sale.id }}{% endblock %}
+{% block page_subtitle %}Manage sale status and linked variants{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard_sales' %}">
+    <i class="fa-solid fa-arrow-left me-1"></i> Back to Sales
+  </a>
+
+  <a class="btn btn-outline-primary" href="{% url 'dashboard_sale_edit' sale.id %}">
+    Edit Sale
+  </a>
+
+  <a class="btn btn-primary" href="{% url 'dashboard_sale_add_variants' sale.id %}">
+    <i class="fa-solid fa-plus me-1"></i> Add Variants
+  </a>
+
+  <form class="d-inline" method="post" action="{% url 'dashboard_sale_toggle_pause' sale.id %}">
+    {% csrf_token %}
+    {% with st=sale.status %}
+      {% if st == "ended" %}
+        <button class="btn btn-outline-secondary" disabled>Ended</button>
+      {% else %}
+        {% if st == "paused" %}
+          <button class="btn btn-success">Resume Sale</button>
+        {% else %}
+          <button class="btn btn-warning">Pause Sale</button>
+        {% endif %}
+      {% endif %}
+    {% endwith %}
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Sale info</div>
+
+      <div class="small text-secondary">Name</div>
+      <div class="mb-2 fw-semibold">{{ sale.name }}</div>
+
+      {% if sale.description %}
+        <div class="small text-secondary">Description</div>
+        <div class="mb-2">{{ sale.description }}</div>
+      {% endif %}
+
+      <div class="small text-secondary">Start</div>
+      <div class="mb-2">{{ sale.start_time }}</div>
+
+      <div class="small text-secondary">End</div>
+      <div class="mb-2">{{ sale.end_time }}</div>
+
+      <div class="small text-secondary">Discount</div>
+      <div class="mb-2 fw-semibold">{{ sale.discount_percentage }}%</div>
+
+      <div class="small text-secondary">Status</div>
+      <div class="mb-2">
+        {% with st=sale.status %}
+          {% if st == "active" %}
+            <span class="badge bg-success">Active</span>
+          {% elif st == "paused" %}
+            <span class="badge bg-warning text-dark">Paused</span>
+          {% elif st == "upcoming" %}
+            <span class="badge bg-info text-dark">Upcoming</span>
+          {% else %}
+            <span class="badge bg-secondary">Ended</span>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="small text-secondary">Linked variants</div>
+      <div class="fw-semibold">{{ items|length }}</div>
+
+      <hr class="my-3">
+      <div class="small text-secondary">
+        Note: Ending time always overrides pause. If sale time ends, status becomes Ended automatically.
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Variants in this sale</div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Variant</th>
+              <th class="text-center">Variant status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ps in items %}
+              <tr>
+                <td class="text-secondary">#{{ ps.product_variant.id }}</td>
+                <td>
+                  <div class="fw-semibold">{{ ps.product_variant.product.name }}</div>
+                  <div class="small text-secondary">
+                    {% if ps.product_variant.size %}Size: {{ ps.product_variant.size }}{% endif %}
+                    {% if ps.product_variant.scent %} • Scent: {{ ps.product_variant.scent }}{% endif %}
+                    • Price: {{ ps.product_variant.price }}
+                  </div>
+                </td>
+
+                <td class="text-center">
+                  {% if sale.status == "ended" %}
+                    <span class="badge bg-secondary">Ended</span>
+                  {% else %}
+                    {% if ps.is_paused %}
+                      <span class="badge bg-warning text-dark">Paused</span>
+                    {% else %}
+                      <span class="badge bg-success">Active</span>
+                    {% endif %}
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  <form class="d-inline" method="post" action="{% url 'dashboard_product_sale_toggle_pause' ps.id %}">
+                    {% csrf_token %}
+                    {% if sale.status == "ended" %}
+                      <button class="btn btn-sm btn-outline-secondary" disabled>Ended</button>
+                    {% else %}
+                      {% if ps.is_paused %}
+                        <button class="btn btn-sm btn-success">Resume</button>
+                      {% else %}
+                        <button class="btn btn-sm btn-warning">Pause</button>
+                      {% endif %}
+                    {% endif %}
+                  </form>
+
+                  <form class="d-inline" method="post" action="{% url 'dashboard_product_sale_remove' ps.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Remove this variant from the sale?');">
+                      Remove
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-secondary py-4">
+                  No variants linked to this sale yet.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

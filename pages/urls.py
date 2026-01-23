@@ -73,4 +73,15 @@ urlpatterns = [
     path("dashboard/wishlist/item/<int:item_id>/delete/", dashboard_views.dashboard_wishlist_item_delete, name="dashboard_wishlist_item_delete"),
     path("dashboard/wishlist/<int:user_id>/clear/", dashboard_views.dashboard_wishlist_clear, name="dashboard_wishlist_clear"),
 
+    path("sales/", dashboard_views.dashboard_sales, name="dashboard_sales"),
+    path("sales/create/", dashboard_views.dashboard_sale_create, name="dashboard_sale_create"),
+    path("sales/<int:sale_id>/", dashboard_views.dashboard_sale_detail, name="dashboard_sale_detail"),
+    path("sales/<int:sale_id>/edit/", dashboard_views.dashboard_sale_edit, name="dashboard_sale_edit"),
+    path("sales/<int:sale_id>/toggle-pause/", dashboard_views.dashboard_sale_toggle_pause, name="dashboard_sale_toggle_pause"),
+
+    path("sales/<int:sale_id>/add-variants/", dashboard_views.dashboard_sale_add_variants, name="dashboard_sale_add_variants"),
+    path("product-sale/<int:ps_id>/toggle-pause/", dashboard_views.dashboard_product_sale_toggle_pause, name="dashboard_product_sale_toggle_pause"),
+    path("product-sale/<int:ps_id>/remove/", dashboard_views.dashboard_product_sale_remove, name="dashboard_product_sale_remove"),
+
+
 ]

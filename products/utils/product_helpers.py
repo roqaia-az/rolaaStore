@@ -41,10 +41,7 @@ def get_product_display_data(product, with_timer=False):
     sale_end = None
 
     if has_sale and with_timer:
-        if active_sale.end_time:
-            sale_end = active_sale.end_time
-        else:
-            sale_end = active_sale.sale.end_time
+        sale_end = active_sale.sale.end_time
 
     return {
         "product": product,
