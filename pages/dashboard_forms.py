@@ -8,11 +8,26 @@ from products.models import ProductImage, Category, Size, Scent
 from products.models import Sale, ProductSale
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import Group, Permission
 
 User = get_user_model()
 
 class UserCreateForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput, required=True)
+
+    # ✅ Groups + Permissions
+    groups = forms.ModelMultipleChoiceField(
+        queryset=Group.objects.all(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={"size": 6}),
+        help_text="Assign role group(s) for staff users."
+    )
+    user_permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.all(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={"size": 8}),
+        help_text="(Optional) Add specific permissions. Prefer using Groups."
+    )
 
     class Meta:
         model = User
@@ -20,6 +35,10 @@ class UserCreateForm(forms.ModelForm):
             "username", "email", "full_name",
             "first_name", "last_name",
             "is_active", "is_staff", "is_superuser",
+
+            # ✅ add these:
+            "groups", "user_permissions",
+
             "points_balance",
             "last_phone_number",
             "last_address_city", "last_address_street", "last_address_house_number",
@@ -33,6 +52,16 @@ class UserCreateForm(forms.ModelForm):
             u.save()
             self.save_m2m()
         return u
+    
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("is_staff"):
+            cleaned["groups"] = Group.objects.none()
+            cleaned["user_permissions"] = Permission.objects.none()
+        return cleaned
+
+
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -42,11 +71,23 @@ class UserUpdateForm(forms.ModelForm):
             "username", "email", "full_name",
             "first_name", "last_name",
             "is_active", "is_staff", "is_superuser",
+
+            # ✅ add these:
+            "groups", "user_permissions",
+
             "points_balance",
             "last_phone_number",
             "last_address_city", "last_address_street", "last_address_house_number",
             "is_blacklisted", "is_order_blocked", "failed_cod_attempts",
         ]
+    
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("is_staff"):
+            cleaned["groups"] = Group.objects.none()
+            cleaned["user_permissions"] = Permission.objects.none()
+        return cleaned
+
 
 
 class UserFlagLogForm(forms.ModelForm):

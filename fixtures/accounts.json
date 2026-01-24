@@ -52,6 +52,156 @@
   }
 },
 {
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$aEmPleauPyf6AfkNq9lfgN$gvFGNYzwepOj+16VsaUDWXC8DBPibKTtHiYD4pza0ew=",
+    "last_login": "2026-01-24T17:37:33.450Z",
+    "is_superuser": false,
+    "username": "Product_Manager",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-01-24T17:03:49.780Z",
+    "full_name": "Product Manager",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "fad24m3d@gmail.com",
+    "groups": [
+      [
+        "catalog_manager"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$N5uuVSw0J7t18Ngj7gI9uq$tZdT5faGv4+DyB7p7jacjZvC8ouWCyQuoPyco0NPJps=",
+    "last_login": "2026-01-24T17:51:27.203Z",
+    "is_superuser": false,
+    "username": "support_stuff",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-01-24T17:11:29.030Z",
+    "full_name": "support stuff",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "supportstuff@gmail.com",
+    "groups": [
+      [
+        "support"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$y95DYzNN9QnhpygoXcTZr0$7GQC5M6tlFwp7f8JFi2lDOB71vd/X7YEyawZQVchgU4=",
+    "last_login": "2026-01-24T17:48:55.061Z",
+    "is_superuser": false,
+    "username": "warehouse_stuff",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-01-24T17:14:03.468Z",
+    "full_name": "warehouse",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "warehouse@gmail.com",
+    "groups": [
+      [
+        "warehouse"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ybv7TCNRokqekQxzBPR6pm$d0eNdEH+FdY+iRUdx9XCMbQ8SHprBieWd+H9sxcDasY=",
+    "last_login": "2026-01-24T17:44:23.174Z",
+    "is_superuser": false,
+    "username": "finance_stuff",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-01-24T17:16:07.883Z",
+    "full_name": "finance",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "finance@gmail.com",
+    "groups": [
+      [
+        "finance"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$hMIu6IcaE7xvLaVik0Xr3P$P7dH5l64/S8NKMEIl78v1GlQxva6TO6wqCz5ejdyuek=",
+    "last_login": "2026-01-24T17:42:25.814Z",
+    "is_superuser": false,
+    "username": "analyst_stuff",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-01-24T17:17:58.072Z",
+    "full_name": "analyst",
+    "last_address_city": null,
+    "last_address_street": null,
+    "last_address_house_number": null,
+    "last_phone_number": null,
+    "points_balance": 0,
+    "is_blacklisted": false,
+    "is_order_blocked": false,
+    "failed_cod_attempts": 0,
+    "email": "analyst@gmail.com",
+    "groups": [
+      [
+        "analyst"
+      ]
+    ],
+    "user_permissions": []
+  }
+},
+{
   "model": "accounts.userflaglog",
   "pk": 1,
   "fields": {
