@@ -1,95 +1,469 @@
 {% extends "dashboard/base_dashboard.html" %}
 {% block page_title %}Reports{% endblock %}
-{% block page_subtitle %}Sales & customers overview{% endblock %}
+{% block page_subtitle %}Interactive analytics (AJAX){% endblock %}
 
 {% block content %}
-  <div class="row g-3 mb-3">
-    <div class="col-12 col-xl-8">
-      <div class="card soft-shadow rounded-2xl p-3">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="fw-semibold">Daily trend</div>
-          <form method="get" class="d-flex gap-2">
-            <select class="form-select form-select-sm" name="period">
-              <option value="7" {% if period == "7" %}selected{% endif %}>Last 7 days</option>
-              <option value="30" {% if period == "30" %}selected{% endif %}>Last 30 days</option>
-            </select>
-            <button class="btn btn-sm btn-outline-secondary">Apply</button>
-          </form>
-        </div>
-        <div class="mt-3">
-          <canvas id="repChart" height="90"></canvas>
-        </div>
-      </div>
+
+<div class="card soft-shadow rounded-2xl p-3 mb-3">
+  <div class="fw-semibold mb-2">Filters</div>
+
+  <form id="filtersForm" class="row g-2 align-items-end">
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">From</label>
+      <input type="date" class="form-control" name="from" id="fromDate">
     </div>
 
-    <div class="col-12 col-xl-4">
-      <div class="card soft-shadow rounded-2xl p-3 mb-3">
-        <div class="text-secondary small">Total orders</div>
-        <div class="fs-4 fw-bold">{{ total_orders }}</div>
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">To</label>
+      <input type="date" class="form-control" name="to" id="toDate">
+    </div>
+
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">Order Status</label>
+      <select class="form-select" name="order_status" id="orderStatus">
+        <option value="">All</option>
+        {% for val,label in order_status_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">Payment Status</label>
+      <select class="form-select" name="pay_status" id="payStatus">
+        <option value="">All</option>
+        {% for val,label in payment_status_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">Payment Method</label>
+      <select class="form-select" name="pay_method" id="payMethod">
+        <option value="">All</option>
+        {% for val,label in payment_method_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+      <label class="form-label small text-secondary mb-1">Group By</label>
+      <select class="form-select" name="group_by" id="groupBy">
+        <option value="day" selected>Day</option>
+        <option value="week">Week</option>
+        <option value="month">Month</option>
+      </select>
+    </div>
+
+    <div class="col-12 d-flex gap-2 mt-2">
+      <button type="button" id="applyBtn" class="btn btn-primary">
+        <i class="fa-solid fa-filter me-1"></i> Apply
+      </button>
+      <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+        Reset
+      </button>
+
+      <a id="exportCsvBtn" class="btn btn-outline-success" href="#">
+        Export CSV
+      </a>
+      
+
+      <div class="ms-auto small text-secondary" id="loadingText" style="display:none;">
+        Loading...
       </div>
-      <div class="card soft-shadow rounded-2xl p-3">
-        <div class="text-secondary small">Revenue</div>
-        <div class="fs-4 fw-bold">{{ revenue }}</div>
-      </div>
+    </div>
+  </form>
+</div>
+
+
+<!-- KPIs -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="small text-secondary">Total Orders</div>
+      <div class="fs-4 fw-semibold" id="kpiTotalOrders">—</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="small text-secondary">Pending Orders</div>
+      <div class="fs-4 fw-semibold" id="kpiPendingOrders">—</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="small text-secondary">Verified Revenue</div>
+      <div class="fs-4 fw-semibold" id="kpiVerifiedRevenue">—</div>
+      <div class="small text-secondary">Only orders with payment = verified</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Charts -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-8">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Sales Over Time</div>
+      <canvas id="timeSeriesChart" height="120"></canvas>
     </div>
   </div>
 
-  <div class="card soft-shadow rounded-2xl p-3">
-    <div class="fw-semibold mb-2">Top customers</div>
-    <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0">
-        <thead>
-          <tr>
-            <th>User</th>
-            <th>Email</th>
-            <th class="text-end">Orders</th>
-            <th class="text-end">Spent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for r in top_customers %}
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Quarterly Verified Revenue</div>
+      <canvas id="quarterlyChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-xl-6">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Order Status Breakdown</div>
+      <canvas id="orderStatusChart" height="160"></canvas>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Payment Status Breakdown</div>
+      <canvas id="paymentStatusChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+
+<!-- Tables -->
+<div class="row g-3">
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Top Products</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
             <tr>
-              <td class="text-truncate" style="max-width: 240px;">{{ r.user__username }}</td>
-              <td class="text-truncate" style="max-width: 280px;">{{ r.user__email }}</td>
-              <td class="text-end">{{ r.orders }}</td>
-              <td class="text-end">{{ r.spent }}</td>
+              <th>Product</th>
+              <th class="text-end">Qty</th>
+              <th class="text-end">Revenue</th>
             </tr>
-          {% empty %}
-            <tr><td colspan="4" class="text-secondary">No data.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody id="topProductsBody">
+            <tr><td colspan="3" class="text-secondary small">—</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
-{% endblock %}
 
-{% block extra_js %}
-  {{ daily_series|json_script:"daily_series" }}
-  <script>
-    const daily = JSON.parse(document.getElementById("daily_series").textContent);
-    const labels = daily.map(([d, c, s]) => {
-      const dt = new Date(d);
-      return dt.toLocaleDateString(undefined, { month: 'short', day: '2-digit' });
-    });
-    const ordersData = daily.map(([d, c, s]) => c);
-    const revenueData = daily.map(([d, c, s]) => s);
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Top Customers</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th class="text-end">Orders</th>
+              <th class="text-end">Spent</th>
+            </tr>
+          </thead>
+          <tbody id="topCustomersBody">
+            <tr><td colspan="3" class="text-secondary small">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-    new Chart(document.getElementById("repChart"), {
+  <div class="col-12 col-xl-4">
+    <div class="card soft-shadow rounded-2xl p-3">
+      <div class="fw-semibold mb-2">Top Categories</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th class="text-end">Qty</th>
+              <th class="text-end">Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="topCategoriesBody">
+            <tr><td colspan="3" class="text-secondary small">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  const dataUrl = "{% url 'dashboard_reports_data' %}";
+
+  const exportCsvUrl = "{% url 'dashboard_reports_export_csv' %}";
+  const ordersUrl = "{% url 'dashboard_orders' %}";
+
+  const loadingText = document.getElementById("loadingText");
+
+  const kpiTotalOrders = document.getElementById("kpiTotalOrders");
+  const kpiPendingOrders = document.getElementById("kpiPendingOrders");
+  const kpiVerifiedRevenue = document.getElementById("kpiVerifiedRevenue");
+
+  const topProductsBody = document.getElementById("topProductsBody");
+  const topCustomersBody = document.getElementById("topCustomersBody");
+  const topCategoriesBody = document.getElementById("topCategoriesBody");
+
+  const form = document.getElementById("filtersForm");
+  const applyBtn = document.getElementById("applyBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  let timeSeriesChart = null;
+  let quarterlyChart = null;
+  let orderStatusChart = null;
+  let paymentStatusChart = null;
+
+  function updateExportLinks() {
+    const query = qsFromForm();
+    document.getElementById("exportCsvBtn").href = query ? `${exportCsvUrl}?${query}` : exportCsvUrl;
+  }
+
+
+  function qsFromForm() {
+    const params = new URLSearchParams();
+    const fd = new FormData(form);
+    for (const [k, v] of fd.entries()) {
+      if (v !== null && String(v).trim() !== "") params.append(k, v);
+    }
+    return params.toString();
+  }
+
+  function formatMoney(x) {
+    const n = Number(x || 0);
+    return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function safeText(t) {
+    return (t === null || t === undefined) ? "" : String(t);
+  }
+
+  function setLoading(isLoading) {
+    loadingText.style.display = isLoading ? "block" : "none";
+    applyBtn.disabled = isLoading;
+  }
+
+  function renderKPIs(data) {
+    kpiTotalOrders.textContent = data.kpis.total_orders ?? "—";
+    kpiPendingOrders.textContent = data.kpis.pending_orders ?? "—";
+    kpiVerifiedRevenue.textContent = formatMoney(data.kpis.verified_revenue);
+  }
+
+  function renderTables(data) {
+    // Products
+    topProductsBody.innerHTML = "";
+    if (!data.top_products || data.top_products.length === 0) {
+      topProductsBody.innerHTML = `<tr><td colspan="3" class="text-secondary small">No data</td></tr>`;
+    } else {
+      for (const r of data.top_products) {
+        topProductsBody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${safeText(r.name)}</td>
+            <td class="text-end">${r.qty}</td>
+            <td class="text-end">${formatMoney(r.revenue)}</td>
+          </tr>
+        `);
+      }
+    }
+
+    // Customers
+    topCustomersBody.innerHTML = "";
+    if (!data.top_customers || data.top_customers.length === 0) {
+      topCustomersBody.innerHTML = `<tr><td colspan="3" class="text-secondary small">No data</td></tr>`;
+    } else {
+      for (const r of data.top_customers) {
+        topCustomersBody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>
+              <div class="fw-semibold">${safeText(r.username)}</div>
+              <div class="small text-secondary">${safeText(r.email)}</div>
+            </td>
+            <td class="text-end">${r.orders}</td>
+            <td class="text-end">${formatMoney(r.spent)}</td>
+          </tr>
+        `);
+      }
+    }
+
+    // Categories
+    topCategoriesBody.innerHTML = "";
+    if (!data.top_categories || data.top_categories.length === 0) {
+      topCategoriesBody.innerHTML = `<tr><td colspan="3" class="text-secondary small">No data</td></tr>`;
+    } else {
+      for (const r of data.top_categories) {
+        topCategoriesBody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${safeText(r.name)}</td>
+            <td class="text-end">${r.qty}</td>
+            <td class="text-end">${formatMoney(r.revenue)}</td>
+          </tr>
+        `);
+      }
+    }
+  }
+
+  function destroyChart(ch) {
+    if (ch) ch.destroy();
+    return null;
+  }
+
+  function renderCharts(data) {
+    // ----- Time series chart -----
+    timeSeriesChart = destroyChart(timeSeriesChart);
+    const tsLabels = (data.time_series || []).map(x => x.t);
+    const tsOrders = (data.time_series || []).map(x => x.orders);
+    const tsVerified = (data.time_series || []).map(x => x.verified_revenue);
+
+    const tsCtx = document.getElementById("timeSeriesChart");
+    timeSeriesChart = new Chart(tsCtx, {
       type: "line",
       data: {
-        labels,
+        labels: tsLabels,
         datasets: [
-          { label: "Orders", data: ordersData, tension: 0.35 },
-          { label: "Revenue", data: revenueData, tension: 0.35, yAxisID: "y1" },
+          { label: "Orders", data: tsOrders, tension: 0.2 },
+          { label: "Verified Revenue", data: tsVerified, tension: 0.2 }
         ]
       },
       options: {
         responsive: true,
-        scales: {
-          y: { beginAtZero: true },
-          y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false } }
+        interaction: { mode: "index", intersect: false },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // ----- Quarterly chart (FIXED + DRILLDOWN) -----
+    quarterlyChart = destroyChart(quarterlyChart);
+
+    const qMap = {1:"Q1",2:"Q2",3:"Q3",4:"Q4"};
+    const qLabels = (data.quarterly_series || []).map(x => qMap[x.q] || ("Q"+x.q));
+    const qValues = (data.quarterly_series || []).map(x => x.total);
+
+    const qCtx = document.getElementById("quarterlyChart");
+    quarterlyChart = new Chart(qCtx, {
+      type: "bar",
+      data: {
+        labels: qLabels,
+        datasets: [{ label: "Verified Revenue", data: qValues }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } },
+
+        onClick: (evt) => {
+          const points = quarterlyChart.getElementsAtEventForMode(
+            evt, "nearest", { intersect: true }, true
+          );
+          if (!points.length) return;
+
+          const idx = points[0].index;
+          const qLabel = quarterlyChart.data.labels[idx]; // "Q1"
+          const q = Number(String(qLabel).replace("Q", "")) || 1;
+
+          const fromVal = document.getElementById("fromDate").value;
+          const year = fromVal ? Number(fromVal.slice(0, 4)) : (new Date()).getFullYear();
+
+          const startMonth = (q - 1) * 3 + 1;
+          const endMonth = startMonth + 2;
+
+          const start = `${year}-${String(startMonth).padStart(2,'0')}-01`;
+          const lastDay = new Date(year, endMonth, 0).getDate();
+          const end = `${year}-${String(endMonth).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
+
+          const params = new URLSearchParams(qsFromForm());
+          params.set("from", start);
+          params.set("to", end);
+
+          // ✅ orders page عندك يستخدم status مش order_status
+          if (params.get("order_status")) {
+            params.set("status", params.get("order_status"));
+            params.delete("order_status");
+          }
+
+          params.delete("group_by");
+          if (!params.get("pay_status")) params.set("pay_status", "verified");
+
+          window.location.href = `${ordersUrl}?${params.toString()}`;
         }
       }
     });
-  </script>
+
+
+    // ----- Order status doughnut -----
+    orderStatusChart = destroyChart(orderStatusChart);
+    const osLabels = (data.orders_breakdown || []).map(x => x.status);
+    const osValues = (data.orders_breakdown || []).map(x => x.c);
+
+    const osCtx = document.getElementById("orderStatusChart");
+    orderStatusChart = new Chart(osCtx, {
+      type: "doughnut",
+      data: { labels: osLabels, datasets: [{ label: "Orders", data: osValues }] },
+      options: { responsive: true }
+    });
+
+    // ----- Payment status doughnut -----
+    paymentStatusChart = destroyChart(paymentStatusChart);
+    const psLabels = (data.payments_breakdown || []).map(x => x.status);
+    const psValues = (data.payments_breakdown || []).map(x => x.c);
+
+    const psCtx = document.getElementById("paymentStatusChart");
+    paymentStatusChart = new Chart(psCtx, {
+      type: "doughnut",
+      data: { labels: psLabels, datasets: [{ label: "Payments", data: psValues }] },
+      options: { responsive: true }
+    });
+  }
+
+  async function loadReports() {
+    setLoading(true);
+    try {
+      const query = qsFromForm();
+      const url = query ? `${dataUrl}?${query}` : dataUrl;
+
+      const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+      const data = await res.json();
+
+      renderKPIs(data);
+      renderCharts(data);
+      renderTables(data);
+      updateExportLinks();
+
+    } catch (e) {
+      console.error(e);
+      alert("Failed to load report data. Check console for details.");
+    } finally {
+      setLoading(false);
+    }
+
+    
+  }
+
+  applyBtn.addEventListener("click", loadReports);
+
+  resetBtn.addEventListener("click", () => {
+    form.reset();
+    // لأن reset بيرجع selects لأول خيار، نضمن group_by يرجع day
+    document.getElementById("groupBy").value = "day";
+    loadReports();
+  });
+
+  // Auto refresh on change
+  form.addEventListener("change", () => {
+    loadReports();
+  });
+
+  // first load
+  loadReports();
+</script>
+
 {% endblock %}

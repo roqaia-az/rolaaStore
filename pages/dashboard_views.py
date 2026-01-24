@@ -13,7 +13,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Sum, Count, Q, F, DecimalField, ExpressionWrapper
+import csv
+import io
+from datetime import date
+from django.http import HttpResponse
+
+
 from django.http import HttpResponseForbidden
 from django.http import HttpResponseBadRequest
 from django.http import JsonResponse
@@ -38,6 +44,7 @@ from .dashboard_forms import CategoryForm, SizeForm, ScentForm
 
 from products.models import Sale, ProductSale
 from .dashboard_forms import SaleForm, AddVariantsToSaleForm
+from django.db.models.functions import TruncMonth, TruncWeek, ExtractQuarter
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -146,6 +153,9 @@ def dashboard_home(request):
 
 @staff_member_required
 def dashboard_orders(request):
+    date_from = request.GET.get("from", "").strip()
+    date_to   = request.GET.get("to", "").strip()
+
     status = request.GET.get("status", "").strip()
     q = request.GET.get("q", "").strip()
 
@@ -154,6 +164,12 @@ def dashboard_orders(request):
     refund_status = request.GET.get("refund_status", "").strip()    # NEW
 
     qs = Order.objects.select_related("user").order_by("-created_at")
+
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
 
     # Order status filter
     if status:
@@ -638,7 +654,7 @@ def dashboard_user_delete(request, user_id: int):
     return redirect("dashboard_users")
 
 
-
+'''
 @staff_member_required
 def dashboard_reports(request):
     period = (request.GET.get("period") or "30").strip()
@@ -677,6 +693,246 @@ def dashboard_reports(request):
         "top_customers": top_customers,
     }
     return render(request, "dashboard/reports.html", context)
+
+'''
+
+@staff_member_required
+def dashboard_reports(request):
+    # نحاول نجيب الخيارات من choices لو موجودة
+    order_status_choices = []
+    payment_status_choices = []
+    payment_method_choices = []
+
+    try:
+        order_status_choices = list(getattr(Order, "STATUS_CHOICES", []))
+    except Exception:
+        order_status_choices = []
+
+    try:
+        payment_status_choices = list(getattr(Payment, "STATUS_CHOICES", []))
+    except Exception:
+        payment_status_choices = []
+
+    try:
+        payment_method_choices = list(getattr(Payment, "METHOD_CHOICES", []))
+    except Exception:
+        payment_method_choices = []
+
+    context = {
+        # ✅ هذه هي الـ choices الصحيحة من موديلاتك
+        "order_status_choices": Order.ORDER_STATUS,
+        "payment_status_choices": Payment.PAYMENT_STATUS,
+        "payment_method_choices": Payment.PAYMENT_METHODS,
+    }
+    return render(request, "dashboard/reports.html", context)
+
+
+def _reports_payload_from_request(request):
+    date_from = (request.GET.get("from") or "").strip()   # YYYY-MM-DD
+    date_to   = (request.GET.get("to") or "").strip()
+    order_status = (request.GET.get("order_status") or "").strip()
+    pay_status   = (request.GET.get("pay_status") or "").strip()
+    pay_method   = (request.GET.get("pay_method") or "").strip()
+    group_by     = (request.GET.get("group_by") or "day").strip()  # day/week/month
+
+    qs = Order.objects.select_related("user")
+
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
+
+    if order_status:
+        qs = qs.filter(status=order_status)
+
+    if pay_status:
+        qs = qs.filter(payment__status=pay_status)
+    if pay_method:
+        qs = qs.filter(payment__method=pay_method)
+
+    # KPIs
+    total_orders = qs.count()
+    pending_orders = qs.filter(status="pending").count()
+    verified_orders = qs.filter(payment__status="verified")
+    verified_revenue = verified_orders.aggregate(s=Sum("total_price"))["s"] or Decimal("0.00")
+
+    # breakdowns
+    orders_breakdown = list(
+        qs.values("status").annotate(c=Count("id")).order_by("status")
+    )
+
+    payments_breakdown = list(
+        Payment.objects.filter(order__in=qs)
+        .values("status")
+        .annotate(c=Count("id"))
+        .order_by("status")
+    )
+
+    # time series
+    if group_by == "month":
+        trunc = TruncMonth("created_at")
+    elif group_by == "week":
+        trunc = TruncWeek("created_at")
+    else:
+        trunc = TruncDate("created_at")
+
+    series = (
+        qs.annotate(t=trunc)
+        .values("t")
+        .annotate(
+            orders=Count("id"),
+            revenue=Sum("total_price"),
+            verified_revenue=Sum("total_price", filter=Q(payment__status="verified")),
+        )
+        .order_by("t")
+    )
+
+    time_series = [{
+        "t": row["t"].isoformat() if row["t"] else None,
+        "orders": int(row["orders"] or 0),
+        "revenue": float(row["revenue"] or 0),
+        "verified_revenue": float(row["verified_revenue"] or 0),
+    } for row in series]
+
+    # quarterly verified revenue
+    quarterly = (
+        verified_orders
+        .annotate(q=ExtractQuarter("created_at"))
+        .values("q")
+        .annotate(total=Sum("total_price"))
+        .order_by("q")
+    )
+    quarterly_series = [{"q": int(r["q"]), "total": float(r["total"] or 0)} for r in quarterly]
+
+    # top products
+    revenue_expr = ExpressionWrapper(
+        F("price") * F("quantity"),
+        output_field=DecimalField(max_digits=12, decimal_places=2)
+    )
+
+    top_products_qs = (
+        OrderItem.objects.filter(order__in=qs)
+        .values("product_variant__product__name")
+        .annotate(qty=Sum("quantity"), revenue=Sum(revenue_expr))
+        .order_by("-revenue")[:10]
+    )
+    top_products = [{
+        "name": r["product_variant__product__name"],
+        "qty": int(r["qty"] or 0),
+        "revenue": float(r["revenue"] or 0),
+    } for r in top_products_qs]
+
+    # top categories
+    top_categories_qs = (
+        OrderItem.objects.filter(order__in=qs)
+        .values("product_variant__product__categories__name")
+        .annotate(qty=Sum("quantity"), revenue=Sum(revenue_expr))
+        .order_by("-revenue")[:10]
+    )
+    top_categories = [{
+        "name": r["product_variant__product__categories__name"] or "Uncategorized",
+        "qty": int(r["qty"] or 0),
+        "revenue": float(r["revenue"] or 0),
+    } for r in top_categories_qs]
+
+    # top customers
+    top_customers_qs = (
+        qs.values("user__username", "user__email")
+        .annotate(orders=Count("id"), spent=Sum("total_price"))
+        .order_by("-spent")[:10]
+    )
+    top_customers = [{
+        "username": r["user__username"],
+        "email": r["user__email"],
+        "orders": int(r["orders"] or 0),
+        "spent": float(r["spent"] or 0),
+    } for r in top_customers_qs]
+
+    payload = {
+        "filters": {
+            "from": date_from,
+            "to": date_to,
+            "order_status": order_status,
+            "pay_status": pay_status,
+            "pay_method": pay_method,
+            "group_by": group_by,
+        },
+        "kpis": {
+            "total_orders": total_orders,
+            "pending_orders": pending_orders,
+            "verified_revenue": float(verified_revenue),
+        },
+        "orders_breakdown": orders_breakdown,
+        "payments_breakdown": payments_breakdown,
+        "time_series": time_series,
+        "quarterly_series": quarterly_series,
+        "top_products": top_products,
+        "top_categories": top_categories,
+        "top_customers": top_customers,
+    }
+    return payload
+
+
+
+@staff_member_required
+def dashboard_reports_data(request):
+    return JsonResponse(_reports_payload_from_request(request))
+
+
+
+@staff_member_required
+def dashboard_reports_export_csv(request):
+    data = _reports_payload_from_request(request)
+
+    resp = HttpResponse(content_type="text/csv")
+    resp["Content-Disposition"] = 'attachment; filename="reports.csv"'
+    w = csv.writer(resp)
+
+    # Summary
+    w.writerow(["SECTION", "KEY", "VALUE"])
+    w.writerow(["KPIS", "total_orders", data["kpis"]["total_orders"]])
+    w.writerow(["KPIS", "pending_orders", data["kpis"]["pending_orders"]])
+    w.writerow(["KPIS", "verified_revenue", data["kpis"]["verified_revenue"]])
+    w.writerow([])
+
+    # Quarterly
+    w.writerow(["Quarter", "Verified Revenue"])
+    for r in data["quarterly_series"]:
+        w.writerow([f"Q{r['q']}", r["total"]])
+    w.writerow([])
+
+    # Orders breakdown
+    w.writerow(["Order Status", "Count"])
+    for r in data["orders_breakdown"]:
+        w.writerow([r["status"], r["c"]])
+    w.writerow([])
+
+    # Payments breakdown
+    w.writerow(["Payment Status", "Count"])
+    for r in data["payments_breakdown"]:
+        w.writerow([r["status"], r["c"]])
+    w.writerow([])
+
+    # Top products
+    w.writerow(["Top Products", "Qty", "Revenue"])
+    for r in data["top_products"]:
+        w.writerow([r["name"], r["qty"], r["revenue"]])
+    w.writerow([])
+
+    # Top categories
+    w.writerow(["Top Categories", "Qty", "Revenue"])
+    for r in data["top_categories"]:
+        w.writerow([r["name"], r["qty"], r["revenue"]])
+    w.writerow([])
+
+    # Top customers
+    w.writerow(["Top Customers", "Orders", "Spent", "Email"])
+    for r in data["top_customers"]:
+        w.writerow([r["username"], r["orders"], r["spent"], r["email"]])
+
+    return resp
+
 
 
 
