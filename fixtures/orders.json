@@ -104,13 +104,13 @@
     "address_details": "el-rahman street house NO.26",
     "total_price": "95.00",
     "total_points_used": 0,
-    "status": "confirmed",
+    "status": "shipped",
     "delivery_fee": 2,
     "qr_token": "62512cfd-0193-44c7-bca6-b8d9938354ba",
     "created_at": "2026-01-19T11:45:47.314Z",
     "canceled_at": "2026-01-19T12:54:35.278Z",
-    "cancel_reason": "Customer canceled before confirmation",
-    "canceled_by": "customer"
+    "cancel_reason": "",
+    "canceled_by": null
   }
 },
 {
@@ -368,7 +368,7 @@
     "address_details": "fsldnc",
     "total_price": "1318.40",
     "total_points_used": 0,
-    "status": "shipped",
+    "status": "delivered",
     "delivery_fee": 5,
     "qr_token": "328f8398-cc4a-487a-b811-289b3e344c7d",
     "created_at": "2026-01-24T03:36:26.364Z",
@@ -900,7 +900,7 @@
     ],
     "amount": "270.00",
     "method": "cod",
-    "status": "pending",
+    "status": "rejected",
     "payment_proof": "",
     "created_at": "2026-01-21T18:53:31.048Z",
     "refund_status": "",
@@ -1086,7 +1086,7 @@
     ],
     "amount": "506.70",
     "method": "cod",
-    "status": "pending",
+    "status": "rejected",
     "payment_proof": "",
     "created_at": "2026-01-24T02:05:47.403Z",
     "refund_status": "",

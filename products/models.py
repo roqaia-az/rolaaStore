@@ -221,6 +221,11 @@ class Sale(models.Model):
     def is_active(self):
         return self.status() == "active"
 
+    class Meta:
+        permissions = [
+            ("can_manage_sales", "Can manage sales"),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -232,6 +237,9 @@ class ProductSale(models.Model):
 
     class Meta:
         unique_together = ("sale", "product_variant")
+        permissions = [
+            ("can_manage_product_sales", "Can manage product sales"),
+        ]
 
     def clean(self):
         now = timezone.now()

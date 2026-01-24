@@ -395,13 +395,6 @@
 },
 {
   "model": "products.size",
-  "pk": 2,
-  "fields": {
-    "name": "M"
-  }
-},
-{
-  "model": "products.size",
   "pk": 3,
   "fields": {
     "name": "L"
@@ -419,6 +412,13 @@
   "pk": 6,
   "fields": {
     "name": "XL"
+  }
+},
+{
+  "model": "products.size",
+  "pk": 7,
+  "fields": {
+    "name": "M"
   }
 },
 {
@@ -853,7 +853,7 @@
   "pk": 11,
   "fields": {
     "product": 8,
-    "size": 2,
+    "size": null,
     "scent": null,
     "default_image": 17,
     "sku": null,
@@ -887,7 +887,7 @@
   "pk": 13,
   "fields": {
     "product": 9,
-    "size": 2,
+    "size": null,
     "scent": 7,
     "default_image": 19,
     "sku": null,
@@ -921,7 +921,7 @@
   "pk": 15,
   "fields": {
     "product": 9,
-    "size": 2,
+    "size": null,
     "scent": 14,
     "default_image": 18,
     "sku": null,
