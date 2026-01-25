@@ -13,10 +13,10 @@
     "date_joined": "2026-01-17T12:45:27Z",
     "full_name": "roqaia alradhi",
     "last_address_city": "Maadi",
-    "last_address_street": "Luxor",
+    "last_address_street": "Cairo",
     "last_address_house_number": "el-rahman street house NO.26",
     "last_phone_number": "01147772588",
-    "points_balance": 20,
+    "points_balance": 26,
     "is_blacklisted": true,
     "is_order_blocked": false,
     "failed_cod_attempts": 0,
@@ -29,7 +29,7 @@
   "model": "accounts.user",
   "fields": {
     "password": "pbkdf2_sha256$1000000$dvrwuWVFNgM1OKFvQ2Ijqq$xvMG8Bu7etr3k6V7CrNs916bka3Q/Y4RHtyvbMwhKn0=",
-    "last_login": "2026-01-24T02:39:03.345Z",
+    "last_login": "2026-01-25T08:58:07.532Z",
     "is_superuser": false,
     "username": "roka",
     "first_name": "roka",
@@ -85,7 +85,7 @@
   "model": "accounts.user",
   "fields": {
     "password": "pbkdf2_sha256$1000000$N5uuVSw0J7t18Ngj7gI9uq$tZdT5faGv4+DyB7p7jacjZvC8ouWCyQuoPyco0NPJps=",
-    "last_login": "2026-01-24T17:51:27.203Z",
+    "last_login": "2026-01-25T11:14:26.073Z",
     "is_superuser": false,
     "username": "support_stuff",
     "first_name": "",
@@ -215,6 +215,23 @@
     ],
     "created_at": "2026-01-23T10:14:25.176Z",
     "old_value": "20",
+    "new_value": "70"
+  }
+},
+{
+  "model": "accounts.userflaglog",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "action": "points_change",
+    "reason": "",
+    "created_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "created_at": "2026-01-25T09:18:49.342Z",
+    "old_value": "42",
     "new_value": "70"
   }
 }

@@ -705,7 +705,7 @@
     "default_image": 1,
     "sku": null,
     "price": "110.00",
-    "stock": 57,
+    "stock": 56,
     "description": "A deeply nourishing foot balm formulated to provide intense moisture for dry and rough feet. Helps soften the skin, restore comfort, and keep feet feeling smooth and hydrated. Ideal for daily care.",
     "created_at": "2025-12-29T14:01:45.862Z",
     "is_available_for_points": false,
@@ -722,7 +722,7 @@
     "default_image": 14,
     "sku": null,
     "price": "95.00",
-    "stock": 33,
+    "stock": 31,
     "description": "A gentle yet effective cleansing balm designed to deeply cleanse the skin. It melts away makeup, sunscreen, and impurities, leaving the skin clean, soft, and refreshed. Ideal for use before facial cleanser or as a makeup remover. Suitable for all skin types.",
     "created_at": "2025-12-29T14:05:03.823Z",
     "is_available_for_points": false,
@@ -773,7 +773,7 @@
     "default_image": 3,
     "sku": null,
     "price": "100.00",
-    "stock": 21,
+    "stock": 20,
     "description": "Fresh, juicy, and fun. This lightweight cream hydrates instantly and leaves a fruity blueberry scent that makes your hands feel (and smell) irresistible",
     "created_at": "2025-12-29T14:25:12.452Z",
     "is_available_for_points": false,
@@ -807,7 +807,7 @@
     "default_image": 9,
     "sku": null,
     "price": "270.00",
-    "stock": 35,
+    "stock": 33,
     "description": "A lightweight, fast-absorbing serum formulated with niacinamide to help balance oil, refine the appearance of pores, and improve overall skin texture. Leaves the skin feeling smooth, fresh, and hydrated. Suitable for daily use and all skin types. Size: 55ml.",
     "created_at": "2025-12-29T14:31:01.597Z",
     "is_available_for_points": false,
@@ -824,7 +824,7 @@
     "default_image": 15,
     "sku": null,
     "price": "115.00",
-    "stock": 18,
+    "stock": 8,
     "description": "A lightweight, fast-absorbing serum designed to strengthen weak nails and deeply nourish dry cuticles. Packed with vitamins and botanical oils for healthier, longer-looking nails. Perfect for everyday use to maintain a clean, glossy, salon-fresh look at home.",
     "created_at": "2026-01-01T19:23:25.846Z",
     "is_available_for_points": false,
@@ -858,7 +858,7 @@
     "default_image": 17,
     "sku": null,
     "price": "120.00",
-    "stock": 5,
+    "stock": 4,
     "description": "Infused with rich coffee grains to awaken dull skin, improve texture, and enhance softness. Ideal for energizing and brightening tired hands and feet(M)",
     "created_at": "2026-01-01T19:33:50.391Z",
     "is_available_for_points": false,
@@ -909,7 +909,7 @@
     "default_image": 18,
     "sku": null,
     "price": "40.00",
-    "stock": 20,
+    "stock": 19,
     "description": "Wake up your skin with energizing coffee extract. This hydrating bar helps tone and soften while giving a refreshed, smooth feel , perfect for morning showers(S)",
     "created_at": "2026-01-01T20:05:33.966Z",
     "is_available_for_points": false,
@@ -991,6 +991,99 @@
     "sale": 5,
     "product_variant": 14,
     "is_paused": false
+  }
+},
+{
+  "model": "products.review",
+  "pk": 1,
+  "fields": {
+    "product": 8,
+    "customer": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "comment": "it is very gentle, it creates a nice foam and has soft particles that give a beautiful exfoliation",
+    "created_at": "2026-01-25T08:51:05.559Z"
+  }
+},
+{
+  "model": "products.review",
+  "pk": 2,
+  "fields": {
+    "product": 2,
+    "customer": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "comment": "Its hydration is amazing and makes the skin very soft",
+    "created_at": "2026-01-25T08:53:22.857Z"
+  }
+},
+{
+  "model": "products.review",
+  "pk": 3,
+  "fields": {
+    "product": 5,
+    "customer": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "comment": "Its hydration is amazing and makes the skin very soft",
+    "created_at": "2026-01-25T08:54:13.377Z"
+  }
+},
+{
+  "model": "products.review",
+  "pk": 4,
+  "fields": {
+    "product": 7,
+    "customer": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "comment": "Its hydration is amazing and makes the skin very soft",
+    "created_at": "2026-01-25T08:55:51.643Z"
+  }
+},
+{
+  "model": "products.review",
+  "pk": 5,
+  "fields": {
+    "product": 6,
+    "customer": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "comment": "nice",
+    "created_at": "2026-01-25T11:41:15.289Z"
+  }
+},
+{
+  "model": "products.reviewlike",
+  "pk": 1,
+  "fields": {
+    "review": 3,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "created_at": "2026-01-25T08:54:27.028Z"
+  }
+},
+{
+  "model": "products.reviewlike",
+  "pk": 2,
+  "fields": {
+    "review": 4,
+    "user": [
+      "roka939722@gmail.com"
+    ],
+    "created_at": "2026-01-25T08:58:45.395Z"
+  }
+},
+{
+  "model": "products.reviewlike",
+  "pk": 3,
+  "fields": {
+    "review": 5,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "created_at": "2026-01-25T11:45:51.692Z"
   }
 }
 ]

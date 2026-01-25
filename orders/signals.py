@@ -9,7 +9,7 @@ User = get_user_model()
 # ==================================================
 # 🛒 New Order → Admin
 # ==================================================
-@receiver(post_save, sender=Order)
+@receiver(post_save, sender=Order, dispatch_uid="orders_new_order_admin_notification")
 def new_order_admin_notification(sender, instance, created, **kwargs):
     if not created:
         return
@@ -28,7 +28,7 @@ def new_order_admin_notification(sender, instance, created, **kwargs):
 # ==================================================
 # 🧠 Capture old Order status
 # ==================================================
-@receiver(pre_save, sender=Order)
+@receiver(pre_save, sender=Order, dispatch_uid="orders_capture_old_order_status")
 def capture_old_order_status(sender, instance, **kwargs):
     if not instance.pk:
         instance._old_status = None
@@ -42,7 +42,7 @@ def capture_old_order_status(sender, instance, **kwargs):
 # ==================================================
 # 🔄 Order Status Changed → Customer + Admin
 # ==================================================
-@receiver(post_save, sender=Order)
+@receiver(post_save, sender=Order, dispatch_uid="orders_order_status_changed")
 def order_status_changed(sender, instance, created, **kwargs):
     if created:
         return
@@ -88,7 +88,7 @@ def order_status_changed(sender, instance, created, **kwargs):
 # ==================================================
 # 💳 Capture old Payment status
 # ==================================================
-@receiver(pre_save, sender=Payment)
+@receiver(pre_save, sender=Payment, dispatch_uid="orders_capture_old_payment_status")
 def capture_old_payment_status(sender, instance, **kwargs):
     if not instance.pk:
         instance._old_status = None
@@ -102,7 +102,7 @@ def capture_old_payment_status(sender, instance, **kwargs):
 # ==================================================
 # 💳 Payment Status Changed → Customer + Admin
 # ==================================================
-@receiver(post_save, sender=Payment)
+@receiver(post_save, sender=Payment, dispatch_uid="orders_payment_status_changed")
 def payment_status_changed(sender, instance, created, **kwargs):
     if created:
         return
@@ -124,8 +124,10 @@ def payment_status_changed(sender, instance, created, **kwargs):
             message=customer_message,
             notification_type="payment",
             target_role="customer",
-            payment=instance
+            payment=instance,
+            order=instance.order,   # ✅ هذا اللي ينهي View Deals
         )
+
 
     # ---------------- Admin (verified only, non-COD) ----------------
     if instance.status == "verified" and instance.method != "cod":
