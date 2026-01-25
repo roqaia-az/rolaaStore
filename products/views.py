@@ -305,7 +305,8 @@ def toggle_review_like(request, review_id):
     notify_owner = owner != user
 
     with transaction.atomic():
-        existing = ReviewLike.objects.get_or_create(review=review, user=user).first()
+        # Correctly detect existing like (don't use get_or_create() here)
+        existing = ReviewLike.objects.filter(review=review, user=user).first()
 
         if existing:
             existing.delete()
@@ -322,7 +323,7 @@ def toggle_review_like(request, review_id):
                     ),
                     notification_type="interaction",
                     target_role="customer",
-                    allow_duplicate=True  # ⭐⭐⭐ مهم
+                    allow_duplicate=False
                 )
 
             liked = False
@@ -342,7 +343,7 @@ def toggle_review_like(request, review_id):
                     ),
                     notification_type="interaction",
                     target_role="customer",
-                    allow_duplicate=True  # ⭐⭐⭐ مهم
+                    allow_duplicate=False
                 )
 
             liked = True
