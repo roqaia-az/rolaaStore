@@ -97,6 +97,15 @@ class Order(models.Model):
             return False
         return timezone.now() <= self.created_at + timedelta(hours=24)
 
+    class Meta:
+        permissions = [
+            ("can_cancel_order", "Can cancel orders"),
+            ("can_ship_order", "Can update shipping status (processing/shipped/delivered)"),
+            ("can_view_reports", "Can view reports"),
+            ("can_export_reports", "Can export reports"),
+        ]
+
+
     def __str__(self):
         return f"Order #{self.id}"
 
@@ -263,6 +272,10 @@ class Payment(models.Model):
     refund_details_submitted = models.BooleanField(default=False)
     refund_details_submitted_at = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        permissions = [
+            ("can_verify_payment", "Can verify/reject payments"),
+        ]
 
     def __str__(self):
         return f"Payment for Order #{self.order_id}"

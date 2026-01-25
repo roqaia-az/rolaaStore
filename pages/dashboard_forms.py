@@ -8,11 +8,26 @@ from products.models import ProductImage, Category, Size, Scent
 from products.models import Sale, ProductSale
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import Group, Permission
 
 User = get_user_model()
 
 class UserCreateForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput, required=True)
+
+    # ✅ Groups + Permissions
+    groups = forms.ModelMultipleChoiceField(
+        queryset=Group.objects.all(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={"size": 6}),
+        help_text="Assign role group(s) for staff users."
+    )
+    user_permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.all(),
+        required=False,
+        widget=forms.SelectMultiple(attrs={"size": 8}),
+        help_text="(Optional) Add specific permissions. Prefer using Groups."
+    )
 
     class Meta:
         model = User
@@ -20,6 +35,10 @@ class UserCreateForm(forms.ModelForm):
             "username", "email", "full_name",
             "first_name", "last_name",
             "is_active", "is_staff", "is_superuser",
+
+            # ✅ add these:
+            "groups", "user_permissions",
+
             "points_balance",
             "last_phone_number",
             "last_address_city", "last_address_street", "last_address_house_number",
@@ -33,6 +52,16 @@ class UserCreateForm(forms.ModelForm):
             u.save()
             self.save_m2m()
         return u
+    
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("is_staff"):
+            cleaned["groups"] = Group.objects.none()
+            cleaned["user_permissions"] = Permission.objects.none()
+        return cleaned
+
+
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -42,11 +71,23 @@ class UserUpdateForm(forms.ModelForm):
             "username", "email", "full_name",
             "first_name", "last_name",
             "is_active", "is_staff", "is_superuser",
+
+            # ✅ add these:
+            "groups", "user_permissions",
+
             "points_balance",
             "last_phone_number",
             "last_address_city", "last_address_street", "last_address_house_number",
             "is_blacklisted", "is_order_blocked", "failed_cod_attempts",
         ]
+    
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("is_staff"):
+            cleaned["groups"] = Group.objects.none()
+            cleaned["user_permissions"] = Permission.objects.none()
+        return cleaned
+
 
 
 class UserFlagLogForm(forms.ModelForm):
@@ -392,11 +433,82 @@ class PaymentVerifyRejectForm(forms.ModelForm):
         model = Payment
         fields = ["status"]  # pending/verified/rejected
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # لو اتقفل القرار (verified/rejected) → اقفل الحقل في ال UI
+        if self.instance and self.instance.pk and self.instance.status in ("verified", "rejected"):
+            self.fields["status"].disabled = True
+            self.fields["status"].help_text = "This payment is finalized and cannot be changed."
+
+    def clean_status(self):
+        new_status = self.cleaned_data.get("status")
+        inst = self.instance
+
+        if not inst or not inst.pk:
+            return new_status
+
+        current = inst.status
+
+        # ممنوع الرجوع لـ pending بعد ما تتأكد/تترفض
+        if current in ("verified", "rejected") and new_status != current:
+            raise ValidationError("Cannot change status after it becomes Verified or Rejected.")
+
+        # لو كان pending: نسمح Verified/Rejected فقط (ونسمح pending→pending عادي)
+        if current == "pending" and new_status not in ("pending", "verified", "rejected"):
+            raise ValidationError("Invalid payment status.")
+
+        return new_status
+
 
 class RefundAdminForm(forms.ModelForm):
     class Meta:
         model = Payment
         fields = ["refund_transaction_id", "refund_proof", "refund_note"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # لو refund مش pending → اقفل الحقول في UI
+        if self.instance and self.instance.pk and (self.instance.refund_status or "") != "pending":
+            for f in self.fields.values():
+                f.disabled = True
+
+        # لو العميل قدّم بيانات الريفاند → اقفل refund_note (بيانات العميل ممنوع تعديلها)
+        if self.instance and getattr(self.instance, "refund_details_submitted", False):
+            if "refund_note" in self.fields:
+                self.fields["refund_note"].disabled = True
+                self.fields["refund_note"].help_text = "Customer-submitted refund details (locked)."
+
+
+    def clean(self):
+        cleaned = super().clean()
+        inst = self.instance
+
+        if not inst or not inst.pk:
+            return cleaned
+
+        # ممنوع تعديل بيانات refund بعد ما تخرج من pending
+        if (inst.refund_status or "") != "pending":
+            raise ValidationError("Refund is not pending. No edits are allowed.")
+
+        # (اختياري لكن مهم) عند Mark processed لازم بيانات التحويل + proof
+        tx = cleaned.get("refund_transaction_id")
+        proof = cleaned.get("refund_proof")
+
+        if not tx:
+            self.add_error("refund_transaction_id", "Refund transaction ID is required.")
+
+        # لو ما رفع proof جديد وما عنده واحد قديم → اجباري
+        if not proof and not getattr(inst, "refund_proof", None):
+            self.add_error("refund_proof", "Refund proof file is required.")
+
+        if getattr(inst, "refund_details_submitted", False):
+            if "refund_note" in self.changed_data:
+                raise ValidationError({"refund_note": "Customer refund note is locked and cannot be edited."})
+
+
+        return cleaned
 
 
 

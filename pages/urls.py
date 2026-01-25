@@ -84,5 +84,7 @@ urlpatterns = [
     path("product-sale/<int:ps_id>/remove/", dashboard_views.dashboard_product_sale_remove, name="dashboard_product_sale_remove"),
     path('notifications/check/', dashboard_views.dashboard_check_notifications, name='dashboard_check_notifications'),
 
+    path("dashboard/reports/data/", dashboard_views.dashboard_reports_data, name="dashboard_reports_data"),
+    path("dashboard/reports/export/csv/", dashboard_views.dashboard_reports_export_csv, name="dashboard_reports_export_csv"),
 
 ]

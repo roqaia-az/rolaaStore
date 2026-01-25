@@ -75,10 +75,36 @@
 
         <hr class="my-3">
 
-        <div class="fw-semibold mb-2">Shipping (placeholder)</div>
-        <div class="text-secondary small">
-          QR + Tracking will appear here once you implement them.
-        </div>
+        {% if order.status == "shipped" %}
+          <div class="fw-semibold mb-2">Shipping</div>
+
+          <div class="text-secondary small mb-2">
+            Delivery confirmation QR (customer scans it).
+          </div>
+
+          <div class="mb-2">
+            <a class="small" href="{% url 'orders:confirm_delivery' order.qr_token %}" target="_blank">
+              Open confirmation link →
+            </a>
+          </div>
+
+          <div id="qrBox" style="width:160px;height:160px;"></div>
+
+          <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+          <script>
+            (function () {
+              const url = "{{ request.scheme }}://{{ request.get_host }}{% url 'orders:confirm_delivery' order.qr_token %}";
+              new QRCode(document.getElementById("qrBox"), {
+                text: url,
+                width: 160,
+                height: 160
+              });
+            })();
+          </script>
+        {% else %}
+          <div class="text-secondary small">QR will be available once the order is shipped.</div>
+        {% endif %}
+
       </div>
     </div>
 

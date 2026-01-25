@@ -21,7 +21,7 @@ from datetime import timedelta
 #notifications imports
 from notifications.utils import send_notification
 
-
+from django.contrib import messages
 ################يس
 ###########3سي ي ي
 ##################3ؤ س سي ث 
@@ -872,3 +872,50 @@ def submit_refund_details(request, order_id):
 
     return redirect("orders:order_detail", order_id=order.id)
 
+
+@login_required
+def confirm_delivery(request, token):
+    order = get_object_or_404(Order, qr_token=token)
+
+    # 🔒 لازم يكون صاحب الطلب
+    if order.user_id != request.user.id:
+        # لا نستخدم messages عشان ما تتراكم وتطلع في login لاحقًا
+        return render(
+            request,
+            "orders/confirm_delivery_not_allowed.html",
+            {
+                "order": order,
+                "reason": "This QR belongs to a different account. Please login with the order owner.",
+            }
+        )
+
+    # ✅ ما ينفع تأكيده لو cancelled/delivered
+    if order.status in ("delivered", "canceled"):
+        return render(
+            request,
+            "orders/confirm_delivery_not_allowed.html",
+            {
+                "order": order,
+                "reason": "This order is already finalized.",
+            }
+        )
+    
+    # ✅ خليه منطقي: تأكيد الاستلام يكون بعد shipped فقط
+    if order.status != "shipped":
+        messages.error(request, "This order is not ready for delivery confirmation yet.")
+        return redirect("orders:order_detail", order_id=order.id)
+
+    if request.method == "POST":
+        order.status = "delivered"
+        order.save(update_fields=["status"])
+        messages.success(request, "Order marked as delivered ✅")
+        return redirect("orders:order_detail", order_id=order.id)
+
+    items = order.items.select_related("product_variant", "product_variant__product").all()
+    items_count = sum(i.quantity for i in items)
+
+    return render(request, "orders/confirm_delivery.html", {
+        "order": order,
+        "items": items[:3],          # أول 3 فقط
+        "items_count": items_count,
+        })

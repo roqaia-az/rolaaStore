@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.contrib.auth.decorators import permission_required
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
@@ -13,7 +14,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Sum, Count, Q, F, DecimalField, ExpressionWrapper
+import csv
+import io
+from datetime import date
+from django.http import HttpResponse
+from django.contrib.auth.decorators import user_passes_test
+
+
 from django.http import HttpResponseForbidden
 from django.http import HttpResponseBadRequest
 from django.http import JsonResponse
@@ -37,6 +45,7 @@ from .dashboard_forms import CategoryForm, SizeForm, ScentForm
 
 from products.models import Sale, ProductSale
 from .dashboard_forms import SaleForm, AddVariantsToSaleForm
+from django.db.models.functions import TruncMonth, TruncWeek, ExtractQuarter
 
 
 def _last_days_series(qs, days: int = 7, date_field: str = "created_at"):
@@ -145,6 +154,9 @@ def dashboard_home(request):
 
 @staff_member_required
 def dashboard_orders(request):
+    date_from = request.GET.get("from", "").strip()
+    date_to   = request.GET.get("to", "").strip()
+
     status = request.GET.get("status", "").strip()
     q = request.GET.get("q", "").strip()
 
@@ -153,6 +165,12 @@ def dashboard_orders(request):
     refund_status = request.GET.get("refund_status", "").strip()    # NEW
 
     qs = Order.objects.select_related("user").order_by("-created_at")
+
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
 
     # Order status filter
     if status:
@@ -217,6 +235,7 @@ def dashboard_orders(request):
 
 
 @staff_member_required
+@permission_required("products.view_productvariant", raise_exception=True)
 def dashboard_inventory(request):
     q = request.GET.get("q", "").strip()
     only_low = request.GET.get("low", "1").strip()  # default low stock
@@ -235,6 +254,7 @@ def dashboard_inventory(request):
 
 
 @staff_member_required
+@permission_required("products.change_product", raise_exception=True)
 def dashboard_product_images(request, product_id: int):
     product = get_object_or_404(Product, id=product_id)
     images = product.images.all().order_by("order_index", "-created_at")
@@ -259,6 +279,7 @@ def dashboard_product_images(request, product_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.change_product", raise_exception=True)
 def dashboard_product_image_delete(request, image_id: int):
     img = get_object_or_404(ProductImage, id=image_id)
     pid = img.product_id
@@ -269,6 +290,7 @@ def dashboard_product_image_delete(request, image_id: int):
 
 
 @staff_member_required
+@permission_required("products.view_product", raise_exception=True)
 def dashboard_ajax_product_images(request):
     product_id = request.GET.get("product_id")
     if not product_id:
@@ -284,6 +306,7 @@ def dashboard_ajax_product_images(request):
 
 @require_POST
 @staff_member_required
+@permission_required("products.change_productvariant", raise_exception=True)
 def dashboard_variant_stock_update(request, variant_id: int):
     variant = get_object_or_404(ProductVariant, id=variant_id)
 
@@ -332,6 +355,7 @@ def notify_order_cancelled(order_id):
 
 
 @staff_member_required
+@permission_required("products.add_product", raise_exception=True)
 def dashboard_product_create(request):
     if request.method == "POST":
         form = ProductCreateForm(request.POST, request.FILES)
@@ -362,6 +386,7 @@ def dashboard_product_create(request):
 
 
 @staff_member_required
+@permission_required("products.add_productvariant", raise_exception=True)
 def dashboard_variant_create(request):
     product_id = request.GET.get("product")  # من الرابط
 
@@ -461,6 +486,7 @@ def dashboard_order_detail(request, order_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("orders.change_order", raise_exception=True)
 def dashboard_order_update(request, order_id: int):
     order = get_object_or_404(Order, id=order_id)
     form = OrderUpdateForm(request.POST, instance=order)
@@ -475,6 +501,7 @@ def dashboard_order_update(request, order_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("orders.change_order", raise_exception=True)
 def dashboard_order_update_status(request, order_id: int):
     order = get_object_or_404(Order, id=order_id)
     new_status = (request.POST.get("status") or "").strip()
@@ -489,6 +516,17 @@ def dashboard_order_update_status(request, order_id: int):
         messages.error(request, "This order is final (Delivered/Canceled) and cannot be modified.")
         return redirect("dashboard_order_detail", order_id=order.id)
 
+     # 🔒 Cancel يحتاج permission إضافي (Support/Admin فقط)
+    if new_status == "canceled" and not request.user.has_perm("orders.can_cancel_order"):
+        messages.error(request, "You don't have permission to cancel orders.")
+        return redirect("dashboard_order_detail", order_id=order.id)
+
+    # 🔒 Shipping statuses تحتاج permission إضافي (Support + Warehouse)
+    shipping_statuses = {"processing", "shipped", "delivered"}
+    if new_status in shipping_statuses and not request.user.has_perm("orders.can_ship_order"):
+        messages.error(request, "You don't have permission to update shipping status.")
+        return redirect("dashboard_order_detail", order_id=order.id)
+    
     # ✅ منع الرجوع للخلف (مع السماح بـ canceled)
     status_rank = {"pending": 10, "confirmed": 20, "processing": 30, "shipped": 40, "delivered": 50}
     if new_status != "canceled":
@@ -511,6 +549,7 @@ def dashboard_order_update_status(request, order_id: int):
 
 
 @staff_member_required
+@permission_required("accounts.view_user", raise_exception=True)
 def dashboard_users(request):
     q = (request.GET.get("q") or "").strip()
 
@@ -532,6 +571,7 @@ def dashboard_users(request):
 
 @require_POST
 @staff_member_required
+@user_passes_test(lambda u: u.is_superuser)
 def dashboard_user_toggle_active(request, user_id: int):
     u = get_object_or_404(User, id=user_id)
 
@@ -548,6 +588,7 @@ def dashboard_user_toggle_active(request, user_id: int):
 
 @require_POST
 @staff_member_required
+@user_passes_test(lambda u: u.is_superuser)
 def dashboard_user_toggle_staff(request, user_id: int):
     u = get_object_or_404(User, id=user_id)
 
@@ -562,6 +603,7 @@ def dashboard_user_toggle_staff(request, user_id: int):
 
 
 @staff_member_required
+@permission_required("accounts.add_user", raise_exception=True)
 def dashboard_user_create(request):
     if request.method == "POST":
         form = UserCreateForm(request.POST)
@@ -569,6 +611,13 @@ def dashboard_user_create(request):
             # حماية: فقط superuser يقدر ينشئ superuser
             if form.cleaned_data.get("is_superuser") and not request.user.is_superuser:
                 return HttpResponseForbidden("Only superusers can create superusers.")
+            if form.cleaned_data.get("is_staff") and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can create staff users.")
+
+            # 🔒 Only superuser can assign groups/permissions
+            if (form.cleaned_data.get("groups") or form.cleaned_data.get("user_permissions")) and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can assign roles/permissions.")
+
             u = form.save()
             messages.success(request, "User created.")
             return redirect("dashboard_user_edit", user_id=u.id)
@@ -578,6 +627,7 @@ def dashboard_user_create(request):
 
 
 @staff_member_required
+@permission_required("accounts.change_user", raise_exception=True)
 def dashboard_user_edit(request, user_id: int):
     u = get_object_or_404(User, id=user_id)
 
@@ -592,6 +642,13 @@ def dashboard_user_edit(request, user_id: int):
             # حماية superuser
             if ("is_superuser" in form.changed_data) and not request.user.is_superuser:
                 return HttpResponseForbidden("Only superusers can change superuser flag.")
+
+            if ("is_staff" in form.changed_data) and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can change staff flag.")
+
+            # 🔒 Only superuser can change groups/permissions
+            if (("groups" in form.changed_data) or ("user_permissions" in form.changed_data)) and not request.user.is_superuser:
+                return HttpResponseForbidden("Only superusers can change roles/permissions.")
 
             form.save()
 
@@ -653,6 +710,7 @@ def dashboard_user_edit(request, user_id: int):
 
 @require_POST
 @staff_member_required
+@user_passes_test(lambda u: u.is_superuser)
 def dashboard_user_delete(request, user_id: int):
     u = get_object_or_404(User, id=user_id)
     if u.id == request.user.id:
@@ -665,7 +723,7 @@ def dashboard_user_delete(request, user_id: int):
     return redirect("dashboard_users")
 
 
-
+'''
 @staff_member_required
 def dashboard_reports(request):
     period = (request.GET.get("period") or "30").strip()
@@ -705,9 +763,253 @@ def dashboard_reports(request):
     }
     return render(request, "dashboard/reports.html", context)
 
+'''
+
+@staff_member_required
+@permission_required("orders.can_view_reports", raise_exception=True)
+def dashboard_reports(request):
+    # نحاول نجيب الخيارات من choices لو موجودة
+    order_status_choices = []
+    payment_status_choices = []
+    payment_method_choices = []
+
+    try:
+        order_status_choices = list(getattr(Order, "STATUS_CHOICES", []))
+    except Exception:
+        order_status_choices = []
+
+    try:
+        payment_status_choices = list(getattr(Payment, "STATUS_CHOICES", []))
+    except Exception:
+        payment_status_choices = []
+
+    try:
+        payment_method_choices = list(getattr(Payment, "METHOD_CHOICES", []))
+    except Exception:
+        payment_method_choices = []
+
+    context = {
+        # ✅ هذه هي الـ choices الصحيحة من موديلاتك
+        "order_status_choices": Order.ORDER_STATUS,
+        "payment_status_choices": Payment.PAYMENT_STATUS,
+        "payment_method_choices": Payment.PAYMENT_METHODS,
+    }
+    return render(request, "dashboard/reports.html", context)
+
+
+def _reports_payload_from_request(request):
+    date_from = (request.GET.get("from") or "").strip()   # YYYY-MM-DD
+    date_to   = (request.GET.get("to") or "").strip()
+    order_status = (request.GET.get("order_status") or "").strip()
+    pay_status   = (request.GET.get("pay_status") or "").strip()
+    pay_method   = (request.GET.get("pay_method") or "").strip()
+    group_by     = (request.GET.get("group_by") or "day").strip()  # day/week/month
+
+    qs = Order.objects.select_related("user")
+
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
+
+    if order_status:
+        qs = qs.filter(status=order_status)
+
+    if pay_status:
+        qs = qs.filter(payment__status=pay_status)
+    if pay_method:
+        qs = qs.filter(payment__method=pay_method)
+
+    # KPIs
+    total_orders = qs.count()
+    pending_orders = qs.filter(status="pending").count()
+    verified_orders = qs.filter(payment__status="verified")
+    verified_revenue = verified_orders.aggregate(s=Sum("total_price"))["s"] or Decimal("0.00")
+
+    # breakdowns
+    orders_breakdown = list(
+        qs.values("status").annotate(c=Count("id")).order_by("status")
+    )
+
+    payments_breakdown = list(
+        Payment.objects.filter(order__in=qs)
+        .values("status")
+        .annotate(c=Count("id"))
+        .order_by("status")
+    )
+
+    # time series
+    if group_by == "month":
+        trunc = TruncMonth("created_at")
+    elif group_by == "week":
+        trunc = TruncWeek("created_at")
+    else:
+        trunc = TruncDate("created_at")
+
+    series = (
+        qs.annotate(t=trunc)
+        .values("t")
+        .annotate(
+            orders=Count("id"),
+            revenue=Sum("total_price"),
+            verified_revenue=Sum("total_price", filter=Q(payment__status="verified")),
+        )
+        .order_by("t")
+    )
+
+    time_series = [{
+        "t": row["t"].isoformat() if row["t"] else None,
+        "orders": int(row["orders"] or 0),
+        "revenue": float(row["revenue"] or 0),
+        "verified_revenue": float(row["verified_revenue"] or 0),
+    } for row in series]
+
+    # quarterly verified revenue
+    quarterly = (
+        verified_orders
+        .annotate(q=ExtractQuarter("created_at"))
+        .values("q")
+        .annotate(total=Sum("total_price"))
+        .order_by("q")
+    )
+    quarterly_series = [{"q": int(r["q"]), "total": float(r["total"] or 0)} for r in quarterly]
+
+    # top products
+    revenue_expr = ExpressionWrapper(
+        F("price") * F("quantity"),
+        output_field=DecimalField(max_digits=12, decimal_places=2)
+    )
+
+    top_products_qs = (
+        OrderItem.objects.filter(order__in=qs)
+        .values("product_variant__product__name")
+        .annotate(qty=Sum("quantity"), revenue=Sum(revenue_expr))
+        .order_by("-revenue")[:10]
+    )
+    top_products = [{
+        "name": r["product_variant__product__name"],
+        "qty": int(r["qty"] or 0),
+        "revenue": float(r["revenue"] or 0),
+    } for r in top_products_qs]
+
+    # top categories
+    top_categories_qs = (
+        OrderItem.objects.filter(order__in=qs)
+        .values("product_variant__product__categories__name")
+        .annotate(qty=Sum("quantity"), revenue=Sum(revenue_expr))
+        .order_by("-revenue")[:10]
+    )
+    top_categories = [{
+        "name": r["product_variant__product__categories__name"] or "Uncategorized",
+        "qty": int(r["qty"] or 0),
+        "revenue": float(r["revenue"] or 0),
+    } for r in top_categories_qs]
+
+    # top customers
+    top_customers_qs = (
+        qs.values("user__username", "user__email")
+        .annotate(orders=Count("id"), spent=Sum("total_price"))
+        .order_by("-spent")[:10]
+    )
+    top_customers = [{
+        "username": r["user__username"],
+        "email": r["user__email"],
+        "orders": int(r["orders"] or 0),
+        "spent": float(r["spent"] or 0),
+    } for r in top_customers_qs]
+
+    payload = {
+        "filters": {
+            "from": date_from,
+            "to": date_to,
+            "order_status": order_status,
+            "pay_status": pay_status,
+            "pay_method": pay_method,
+            "group_by": group_by,
+        },
+        "kpis": {
+            "total_orders": total_orders,
+            "pending_orders": pending_orders,
+            "verified_revenue": float(verified_revenue),
+        },
+        "orders_breakdown": orders_breakdown,
+        "payments_breakdown": payments_breakdown,
+        "time_series": time_series,
+        "quarterly_series": quarterly_series,
+        "top_products": top_products,
+        "top_categories": top_categories,
+        "top_customers": top_customers,
+    }
+    return payload
+
 
 
 @staff_member_required
+@permission_required("orders.can_view_reports", raise_exception=True)
+def dashboard_reports_data(request):
+    return JsonResponse(_reports_payload_from_request(request))
+
+
+
+@staff_member_required
+@permission_required("orders.can_export_reports", raise_exception=True)
+def dashboard_reports_export_csv(request):
+    data = _reports_payload_from_request(request)
+
+    resp = HttpResponse(content_type="text/csv")
+    resp["Content-Disposition"] = 'attachment; filename="reports.csv"'
+    w = csv.writer(resp)
+
+    # Summary
+    w.writerow(["SECTION", "KEY", "VALUE"])
+    w.writerow(["KPIS", "total_orders", data["kpis"]["total_orders"]])
+    w.writerow(["KPIS", "pending_orders", data["kpis"]["pending_orders"]])
+    w.writerow(["KPIS", "verified_revenue", data["kpis"]["verified_revenue"]])
+    w.writerow([])
+
+    # Quarterly
+    w.writerow(["Quarter", "Verified Revenue"])
+    for r in data["quarterly_series"]:
+        w.writerow([f"Q{r['q']}", r["total"]])
+    w.writerow([])
+
+    # Orders breakdown
+    w.writerow(["Order Status", "Count"])
+    for r in data["orders_breakdown"]:
+        w.writerow([r["status"], r["c"]])
+    w.writerow([])
+
+    # Payments breakdown
+    w.writerow(["Payment Status", "Count"])
+    for r in data["payments_breakdown"]:
+        w.writerow([r["status"], r["c"]])
+    w.writerow([])
+
+    # Top products
+    w.writerow(["Top Products", "Qty", "Revenue"])
+    for r in data["top_products"]:
+        w.writerow([r["name"], r["qty"], r["revenue"]])
+    w.writerow([])
+
+    # Top categories
+    w.writerow(["Top Categories", "Qty", "Revenue"])
+    for r in data["top_categories"]:
+        w.writerow([r["name"], r["qty"], r["revenue"]])
+    w.writerow([])
+
+    # Top customers
+    w.writerow(["Top Customers", "Orders", "Spent", "Email"])
+    for r in data["top_customers"]:
+        w.writerow([r["username"], r["orders"], r["spent"], r["email"]])
+
+    return resp
+
+
+
+
+@staff_member_required
+@permission_required("orders.view_payment", raise_exception=True)
 def dashboard_payments(request):
     method = (request.GET.get("method") or "").strip()
     status = (request.GET.get("status") or "").strip()
@@ -768,6 +1070,7 @@ def dashboard_payments(request):
 
 
 @staff_member_required
+@permission_required("orders.view_payment", raise_exception=True)
 def dashboard_payment_detail(request, payment_id: int):
     p = get_object_or_404(
         Payment.objects.select_related("order__delivery_fee", "user").prefetch_related("order__items"),
@@ -796,6 +1099,17 @@ def dashboard_payment_detail(request, payment_id: int):
         if discount_amount < 0:
             discount_amount = Decimal("0.00")
 
+    can_edit_payment = (p.status == "pending")
+
+    can_refund_actions = (
+        (p.refund_status or "") == "pending"
+        and p.method == "bank_transfer"
+        and p.status == "verified"
+        and p.order is not None
+        and p.order.status == "canceled"
+    )
+
+
     return render(request, "dashboard/payment_detail.html", {
         "p": p,
         "verify_form": verify_form,
@@ -806,18 +1120,32 @@ def dashboard_payment_detail(request, payment_id: int):
         "delivery_amount": delivery_amount,
         "discount_amount": discount_amount,
         "total_before_discount": total_before_discount,
+        "can_edit_payment": can_edit_payment,
+        "can_refund_actions": can_refund_actions,
+
     })
 
 
 
 @require_POST
 @staff_member_required
+@permission_required("orders.can_verify_payment", raise_exception=True)
 def dashboard_payment_set_status(request, payment_id: int):
     p = get_object_or_404(Payment, id=payment_id)
     form = PaymentVerifyRejectForm(request.POST, instance=p)
 
     if form.is_valid():
         new_status = form.cleaned_data["status"]
+
+        # 🔒 قفل نهائي: ممنوع تغيير verified/rejected لأي شيء
+        if p.status in ("verified", "rejected") and new_status != p.status:
+            messages.error(request, "This payment is finalized. You cannot change it.")
+            return redirect("dashboard_payment_detail", payment_id=p.id)
+
+        # ممنوع الرجوع لـ pending بعد اتخاذ قرار
+        if p.status in ("verified", "rejected") and new_status == "pending":
+            messages.error(request, "Cannot revert payment back to pending.")
+            return redirect("dashboard_payment_detail", payment_id=p.id)
 
         # لو bank transfer لازم proof عشان نسمح verified
         if p.method == "bank_transfer" and new_status == "verified" and not p.payment_proof:
@@ -853,8 +1181,20 @@ def dashboard_payment_set_status(request, payment_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("orders.can_verify_payment", raise_exception=True)
 def dashboard_refund_mark_processed(request, payment_id: int):
     p = get_object_or_404(Payment, id=payment_id)
+
+    # 🔒 Refund actions مسموحة فقط لو:
+    # bank_transfer + payment verified + order canceled + refund_status pending
+    if (p.refund_status or "") != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    if not (p.method == "bank_transfer" and p.status == "verified" and p.order and p.order.status == "canceled"):
+        messages.error(request, "Refund cannot be processed in the current state.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
 
     if p.refund_status != "pending":
         messages.error(request, "Refund is not pending.")
@@ -887,8 +1227,18 @@ def dashboard_refund_mark_processed(request, payment_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("orders.can_verify_payment", raise_exception=True)
 def dashboard_refund_mark_rejected(request, payment_id: int):
     p = get_object_or_404(Payment, id=payment_id)
+
+    if (p.refund_status or "") != "pending":
+        messages.error(request, "Refund is not pending.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
+    if not (p.method == "bank_transfer" and p.status == "verified" and p.order and p.order.status == "canceled"):
+        messages.error(request, "Refund cannot be rejected in the current state.")
+        return redirect("dashboard_payment_detail", payment_id=p.id)
+
 
     if p.refund_status != "pending":
         messages.error(request, "Refund is not pending.")
@@ -907,6 +1257,7 @@ def dashboard_refund_mark_rejected(request, payment_id: int):
 
 
 @staff_member_required
+@permission_required("products.change_category", raise_exception=True)
 def dashboard_catalog(request):
     # Forms (empty by default)
     cat_form = CategoryForm(prefix="cat")
@@ -951,6 +1302,7 @@ def dashboard_catalog(request):
 
 
 @staff_member_required
+@permission_required("products.change_category", raise_exception=True)
 def dashboard_catalog_edit(request, kind: str, obj_id: int):
     if kind == "category":
         obj = get_object_or_404(Category, id=obj_id)
@@ -981,6 +1333,7 @@ def dashboard_catalog_edit(request, kind: str, obj_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.change_category", raise_exception=True)
 def dashboard_catalog_delete(request, kind: str, obj_id: int):
     if kind == "category":
         obj = get_object_or_404(Category, id=obj_id)
@@ -998,6 +1351,7 @@ def dashboard_catalog_delete(request, kind: str, obj_id: int):
 
 
 @staff_member_required
+@permission_required("products.view_product", raise_exception=True)
 def dashboard_products(request):
     q = (request.GET.get("q") or "").strip()
     qs = Product.objects.all().order_by("-id")
@@ -1011,6 +1365,7 @@ def dashboard_products(request):
 
 
 @staff_member_required
+@permission_required("products.view_product", raise_exception=True)
 def dashboard_product_detail(request, product_id: int):
     product = get_object_or_404(
         Product.objects.prefetch_related("images", "variants"),
@@ -1028,6 +1383,7 @@ def dashboard_product_detail(request, product_id: int):
 
 
 @staff_member_required
+@permission_required("products.change_product", raise_exception=True)
 def dashboard_product_edit(request, product_id: int):
     product = get_object_or_404(Product, id=product_id)
     if request.method == "POST":
@@ -1045,6 +1401,7 @@ def dashboard_product_edit(request, product_id: int):
 
 
 @staff_member_required
+@permission_required("products.change_productvariant", raise_exception=True)
 def dashboard_variant_edit(request, variant_id: int):
     v = get_object_or_404(ProductVariant, id=variant_id)
 
@@ -1071,6 +1428,7 @@ def dashboard_variant_edit(request, variant_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.delete_productvariant", raise_exception=True)
 def dashboard_variant_delete(request, variant_id: int):
     v = get_object_or_404(ProductVariant, id=variant_id)
     pid = v.product_id
@@ -1082,6 +1440,7 @@ def dashboard_variant_delete(request, variant_id: int):
 
 
 @staff_member_required
+@permission_required("products.view_productvariant", raise_exception=True)
 def dashboard_variants(request):
     q = (request.GET.get("q") or "").strip()
     qs = ProductVariant.objects.select_related("product", "size", "scent").order_by("-id")
@@ -1101,12 +1460,14 @@ def dashboard_variants(request):
 
 
 @staff_member_required
+@permission_required("orders.view_deliveryfee", raise_exception=True)
 def dashboard_delivery_fees(request):
     fees = DeliveryFee.objects.order_by("province_name")
     return render(request, "dashboard/delivery_fees.html", {"fees": fees})
 
 
 @staff_member_required
+@permission_required("orders.add_deliveryfee", raise_exception=True)
 def dashboard_delivery_fee_create(request):
     if request.method == "POST":
         form = DeliveryFeeForm(request.POST)
@@ -1120,6 +1481,7 @@ def dashboard_delivery_fee_create(request):
 
 
 @staff_member_required
+@permission_required("orders.change_deliveryfee", raise_exception=True)
 def dashboard_delivery_fee_edit(request, fee_id):
     fee = get_object_or_404(DeliveryFee, id=fee_id)
     if request.method == "POST":
@@ -1135,6 +1497,7 @@ def dashboard_delivery_fee_edit(request, fee_id):
 
 @staff_member_required
 @require_POST
+@permission_required("orders.delete_deliveryfee", raise_exception=True)
 def dashboard_delivery_fee_delete(request, fee_id):
     fee = get_object_or_404(DeliveryFee, id=fee_id)
     fee.delete()
@@ -1145,6 +1508,7 @@ def dashboard_delivery_fee_delete(request, fee_id):
 
 
 @staff_member_required
+@permission_required("accounts.view_user", raise_exception=True)
 def dashboard_user_detail(request, user_id: int):
     u = get_object_or_404(User, id=user_id)
 
@@ -1189,6 +1553,7 @@ def dashboard_user_detail(request, user_id: int):
 
 @staff_member_required
 @require_POST
+@permission_required("orders.delete_cartitem", raise_exception=True)
 def dashboard_cart_item_delete(request, item_id):
     item = get_object_or_404(CartItem, id=item_id)
     user_id = item.cart.user_id
@@ -1199,6 +1564,7 @@ def dashboard_cart_item_delete(request, item_id):
 
 @staff_member_required
 @require_POST
+@permission_required("orders.delete_cartitem", raise_exception=True)
 def dashboard_cart_clear(request, user_id):
     cart = get_object_or_404(Cart, user_id=user_id)
     cart.items.all().delete()
@@ -1208,6 +1574,7 @@ def dashboard_cart_clear(request, user_id):
 
 @staff_member_required
 @require_POST
+@permission_required("orders.delete_wishlistitem", raise_exception=True)
 def dashboard_wishlist_item_delete(request, item_id):
     item = get_object_or_404(WishlistItem, id=item_id)
     user_id = item.wishlist.user_id
@@ -1218,6 +1585,7 @@ def dashboard_wishlist_item_delete(request, item_id):
 
 @staff_member_required
 @require_POST
+@permission_required("orders.delete_wishlistitem", raise_exception=True)
 def dashboard_wishlist_clear(request, user_id):
     wishlist = get_object_or_404(Wishlist, user_id=user_id)
     wishlist.items.all().delete()
@@ -1259,6 +1627,7 @@ def dashboard_sales(request):
 
 
 @staff_member_required
+@permission_required("products.can_manage_sales", raise_exception=True)
 def dashboard_sale_create(request):
     if request.method == "POST":
         form = SaleForm(request.POST)
@@ -1273,6 +1642,7 @@ def dashboard_sale_create(request):
 
 
 @staff_member_required
+@permission_required("products.can_manage_sales", raise_exception=True)
 def dashboard_sale_edit(request, sale_id: int):
     sale = get_object_or_404(Sale, id=sale_id)
     if request.method == "POST":
@@ -1305,6 +1675,7 @@ def dashboard_sale_detail(request, sale_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.can_manage_sales", raise_exception=True)
 def dashboard_sale_toggle_pause(request, sale_id: int):
     sale = get_object_or_404(Sale, id=sale_id)
     now = timezone.now()
@@ -1321,6 +1692,7 @@ def dashboard_sale_toggle_pause(request, sale_id: int):
 
 
 @staff_member_required
+@permission_required("products.can_manage_product_sales", raise_exception=True)
 def dashboard_sale_add_variants(request, sale_id: int):
     sale = get_object_or_404(Sale, id=sale_id)
     now = timezone.now()
@@ -1375,6 +1747,7 @@ def dashboard_sale_add_variants(request, sale_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.can_manage_product_sales", raise_exception=True)
 def dashboard_product_sale_toggle_pause(request, ps_id: int):
     ps = get_object_or_404(ProductSale.objects.select_related("sale"), id=ps_id)
     now = timezone.now()
@@ -1391,6 +1764,7 @@ def dashboard_product_sale_toggle_pause(request, ps_id: int):
 
 @require_POST
 @staff_member_required
+@permission_required("products.can_manage_product_sales", raise_exception=True)
 def dashboard_product_sale_remove(request, ps_id: int):
     ps = get_object_or_404(ProductSale, id=ps_id)
     sale_id = ps.sale_id

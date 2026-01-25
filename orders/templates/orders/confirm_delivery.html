@@ -1,0 +1,82 @@
+{% extends "main/base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 720px; margin: 28px auto; padding: 0 12px;">
+
+  <div class="box" style="border-radius: 18px; padding: 22px;">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <div style="font-size: 14px; opacity: .75;">Delivery confirmation</div>
+        <h3 style="margin: 6px 0 0;">Confirm you received your order</h3>
+      </div>
+
+      <div class="badge text-bg-light" style="padding: 10px 12px; border-radius: 999px;">
+        Order #{{ order.id }}
+      </div>
+    </div>
+
+    <div class="mt-3 p-3" style="border:1px solid rgba(0,0,0,.08); border-radius:14px;">
+    <div class="d-flex justify-content-between">
+        <div class="text-secondary">Items</div>
+        <div class="fw-semibold">{{ items_count }}</div>
+    </div>
+
+    <div class="mt-2">
+        {% for it in items %}
+        <div class="d-flex justify-content-between small py-1">
+            <div class="text-truncate" style="max-width: 420px;">
+            {{ it.product_variant }}
+            </div>
+            <div class="text-secondary">x{{ it.quantity }}</div>
+        </div>
+        {% endfor %}
+        {% if items_count > 3 %}
+        <div class="small text-secondary mt-1">…and more</div>
+        {% endif %}
+    </div>
+
+    <hr style="opacity:.15;">
+    <div class="d-flex justify-content-between">
+        <div class="text-secondary">Total</div>
+        <div class="fw-bold">{{ order.total_price }}</div>
+    </div>
+    </div>
+
+
+    <hr style="margin: 14px 0 16px; opacity: .15;">
+
+    <div style="display:flex; gap:12px; align-items:flex-start;">
+      <div style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(25,135,84,.12);">
+        <span style="font-size:20px;">✅</span>
+      </div>
+
+      <div>
+        <div style="font-weight: 600; margin-bottom: 4px;">One last step</div>
+        <div class="text-secondary" style="line-height:1.6;">
+          Please confirm that you have received the order. This will mark the order as <b>Delivered</b>.
+        </div>
+
+        <div class="text-secondary" style="font-size: 13px; margin-top: 10px; line-height:1.6;">
+          If you opened this link by mistake, you can safely go back.
+        </div>
+      </div>
+    </div>
+
+    <form method="post" style="margin-top: 16px;">
+      {% csrf_token %}
+
+      <div class="d-flex gap-2 flex-wrap" style="margin-top: 10px;">
+        <button class="btn btn-primary" style="min-width: 220px;">
+          I received my order 
+        </button>
+
+        <a class="btn btn-primary" href="/" style="min-width: 160px;">
+          Cancel
+        </a>
+      </div>
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}
