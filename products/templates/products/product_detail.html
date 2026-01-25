@@ -135,21 +135,25 @@
   </div>
 
 </section>
-
 <!-- ============ Reviews ============ -->
 <section class="reviews">
 
   <div class="reviews-header">
     <h3>Reviews ({{ reviews.count }})</h3>
-    <a href="#">All reviews ›</a>
+    <a href="#" id="viewAllReviews">View all ›</a>
   </div>
 
-  {% if reviews %}
-    {% for r in reviews %}
+  {% if reviews.exists %}
+    {% for r in reviews|slice:":2" %}
     <div class="review-box">
       <div class="r-top">
-        <strong>{{ r.customer.username }}</strong>
+        <strong>{{ r.customer.full_name|default:r.customer.username }}</strong>&nbsp;&nbsp;
         <span>{{ r.created_at|date:"m/d/Y" }}</span>
+        
+        <button class="like-btn" data-review-id="{{ r.id }}">
+          <span class="heart {% if user.is_authenticated and r.id in liked_review_ids %}active{% endif %}">♡</span>
+          <span class="likes-count">{{ r.likes.count }}</span>
+        </button>
       </div>
 
       <div class="r-meta">
@@ -159,8 +163,30 @@
       <p>{{ r.comment }}</p>
     </div>
     {% endfor %}
+
+    <div id="moreReviews" style="display:none;">
+      {% for r in reviews|slice:"2:" %}
+      <div class="review-box">
+        <div class="r-top">
+          <strong>{{ r.customer.full_name|default:r.customer.username }}</strong>&nbsp;&nbsp;
+          <span>{{ r.created_at|date:"m/d/Y" }}</span>
+          
+          <button class="like-btn" data-review-id="{{ r.id }}">
+            <span class="heart {% if user.is_authenticated and r.id in liked_review_ids %}active{% endif %}">♡</span>
+            <span class="likes-count">{{ r.likes.count }}</span>
+          </button>
+        </div>
+
+        <div class="r-meta">
+          size: {{ r.size }} / scent: {{ r.scent }}
+        </div>
+        <p>{{ r.comment }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
   {% else %}
-  <p class="no-reviews">No reviews yet.</p>
+    <p class="no-reviews">No reviews yet.</p>
   {% endif %}
 
 </section>
@@ -179,9 +205,9 @@
           {% endif %}
 
           {% if p.image %}
-            <img src="{{ p.image }}">
+            <img src="{{ p.image }}" alt="{{ p.product.name }}" onerror="this.src='{% static 'images/logo.jpg' %}'">
           {% else %}
-            <img src="{% static 'images/logo.jpg' %}">
+            <img src="{% static 'images/logo.jpg' %}" alt="placeholder">
           {% endif %}
         </div>
 

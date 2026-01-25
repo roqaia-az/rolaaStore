@@ -395,3 +395,46 @@ addToCartBtn.addEventListener("click", () => {
   });
 });
 
+
+// ===== View all reviews toggle =====
+const viewAllBtn = document.getElementById('viewAllReviews');
+if (viewAllBtn) {
+  viewAllBtn.addEventListener('click', function(e){
+    e.preventDefault();
+    const more = document.getElementById('moreReviews');
+    if (!more) return;
+    if (more.style.display === 'none') {
+      more.style.display = 'block';
+      viewAllBtn.textContent = 'Hide reviews ›';
+    } else {
+      more.style.display = 'none';
+      viewAllBtn.textContent = 'View all ›';
+    }
+  });
+}
+
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.like-btn');
+  if (!btn) return;
+  e.preventDefault();
+  const reviewId = btn.dataset.reviewId;
+  fetch(`/reviews/${reviewId}/toggle-like/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken')
+    }
+  }).then(r => r.json()).then(data => {
+    if (!data.success) return;
+    const heart = btn.querySelector('.heart');
+    const countEl = btn.querySelector('.likes-count');
+    if (heart) {
+      // بدّل لون القلب بدل الرمز
+      if (data.liked) {
+        heart.classList.add('active');    // الأحمر
+      } else {
+        heart.classList.remove('active'); // أسود
+      }
+    }
+    if (countEl) countEl.textContent = data.likes_count;
+  }).catch(()=>{});
+});

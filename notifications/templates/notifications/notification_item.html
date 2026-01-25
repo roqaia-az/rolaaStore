@@ -7,19 +7,22 @@
         {{ n.created_at|time_ago }}
     </div>
 
-    {% if n.order %}
-        <a href="{% url 'orders:order_detail' n.order.id %}">
-            View Order
-        </a>
-    {% endif %}
+    {% comment %}
+    نحدد الرابط حسب نوع الإشعار:
+    1. إذا مرتبط بمنتج -> صفحة المنتج
+    2. إذا مرتبط بطلب -> صفحة الطلب
+    3. إذا لا شيء -> العروض
+    {% endcomment %}
 
     {% if n.product_variant %}
         <a href="{% url 'product_detail' n.product_variant.product.id %}">
             View Details
         </a>
-    {% endif %}
-
-    {% if not n.order and not n.product_variant %}
+    {% elif n.order %}
+        <a href="{% url 'orders:order_detail' n.order.id %}">
+            View Order
+        </a>
+    {% else %}
         <a href="{% url 'products' %}?flash=1">
             View Deals
         </a>

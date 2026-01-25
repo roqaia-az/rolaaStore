@@ -248,3 +248,140 @@
 .refund-submit-btn:hover {
   opacity: 0.95;
 }
+
+/* Add comment button & form */
+.item-review {
+  margin-top: 8px;
+}
+
+.review-control {
+  margin-top: -3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.add-comment-btn {
+  padding: 12px 26px;
+  border-radius: 10px;
+  border: none;
+  background: #2ecc71;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.14s ease;
+  /* max-width: 360px;
+  width: 60%; */  /* علقنا هذه */
+  width: 200px; /* حجم ثابت */
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(46,204,113,0.12);
+}
+
+/* .add-comment-btn.small {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+} */
+
+.add-comment-btn.active {
+  transform: translateY(-10px);
+}
+
+.add-comment-form {
+  width: 100%;
+  max-width: 740px;
+  display: none;
+  margin-top: 10px;
+}
+
+.add-comment-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 14px;
+  border-radius: 12px; /* slightly rounded */
+  border: 1px solid #ddd;
+  resize: vertical;
+  font-size: 14px;
+}
+
+.submit-review-btn {
+  background: #2ecc71;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.submit-review-btn:hover { opacity: 0.98; }
+
+.review-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-row .right-align {
+  margin-left: auto;
+}
+
+
+
+
+
+
+/* Bottom review section styling */
+.bottom-review-section {
+    width: 100%;
+    max-width: 600px;
+    margin: 30px auto 80px; /* في الوسط مع مسافة من الأعلى */
+    text-align: center;
+}
+
+.bottom-review-section .add-comment-btn {
+    width: auto;
+    padding: 12px 26px;
+    border-radius: 10px;
+    background: #2ecc71;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(46,204,113,0.12);
+}
+
+.bottom-review-section .add-comment-form {
+    display: none; /* مخفي افتراضياً */
+    margin-top: 12px;
+    text-align: left;
+}
+
+.bottom-review-section .add-comment-form textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.bottom-review-section .submit-review-btn {
+    background: #2ecc71;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.bottom-review-section .submit-review-btn:hover {
+    opacity: 0.98;
+}

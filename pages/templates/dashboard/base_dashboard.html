@@ -144,8 +144,79 @@
     </div>
   </div>
 
+
+  <!-- صوت الإشعارات -->
+<audio id="notif-sound" src="{% static 'sounds/Ding.mp3' %}" preload="auto"></audio>
+
+<!-- مكان التوست -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1055">
+  <div id="notif-toast-container"></div>
+</div>
+
+<script>
+let lastNotifIds = [];
+
+function showToast(title, message) {
+    const toastId = 'toast-' + Date.now();
+    const container = document.getElementById('notif-toast-container');
+
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast align-items-center text-bg-primary border-0 mb-2';
+    toastEl.id = toastId;
+    toastEl.role = 'alert';
+    toastEl.ariaLive = 'assertive';
+    toastEl.ariaAtomic = 'true';
+
+    toastEl.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <strong>${title}</strong><br>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    `;
+
+    container.appendChild(toastEl);
+
+    const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+    toast.show();
+
+    // حذف التوست بعد انتهاء العرض
+    toastEl.addEventListener('hidden.bs.toast', () => {
+        toastEl.remove();
+    });
+}
+
+function checkNotifications() {
+    fetch("{% url 'dashboard_check_notifications' %}")
+        .then(r => r.json())
+        .then(data => {
+            if (data.unread_count > 0) {
+                // تشغيل الصوت فقط للإشعارات الجديدة
+                let newNotifs = data.latest.filter(n => !lastNotifIds.includes(n.id));
+                if (newNotifs.length > 0) {
+                    document.getElementById('notif-sound').play();
+                }
+
+                newNotifs.forEach(n => {
+                    lastNotifIds.push(n.id);
+                    showToast(n.title, n.message);
+                });
+            }
+        })
+        .catch(err => console.error('Error fetching notifications:', err));
+}
+
+// تحقق كل 5 ثواني
+setInterval(checkNotifications, 5000);
+</script>
+
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+
+  
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -72,6 +72,8 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 "products.context_processors.categories_processor",
                 'notifications.context_processors.unread_notifications_count',
+                # provide newsletter `subscriber` and `subscriber_email` to all templates
+                'main.context_processors.newsletter_context',
 
             ],
         },

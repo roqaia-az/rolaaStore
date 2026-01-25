@@ -1,6 +1,11 @@
+/* =========================
+   News Pages CSS - Unified with Site
+========================= */
+
+/* ===== Page Layout ===== */
 .news-page-body {
-  background: #fff0f6; /* light pink background matching store */
-  min-height: 60vh;
+  background: #fafafa; /* نفس خلفية الإشعارات والبحث */
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,10 +15,12 @@
   color: #333;
 }
 
+/* ===== News Box ===== */
 .news-box {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.08);
+  background: #fff;
+  border-radius: 14px;                 /* مثل الإشعارات */
+  border: 1px solid #f3c6d3;           /* إطار وردي خفيف */
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
   max-width: 720px;
   width: 100%;
   padding: 32px 28px;
@@ -32,29 +39,49 @@
   line-height: 1.45;
 }
 
+/* ===== News Button ===== */
 .news-button {
   display: inline-block;
-  background: linear-gradient(180deg,#ff7ab6 0%,#ff5fa0 100%);
-  color: white;
+  background: #e0567a;       /* نفس وردي الإشعارات */
+  color: #fff;
   border: none;
-  padding: 12px 22px;
-  border-radius: 8px;
+  padding: 10px 22px;
+  border-radius: 20px;       /* موحد مع أزرار الموقع */
   text-decoration: none;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(255,90,140,0.18);
+  font-size: 14px;
+  transition: background 0.25s ease, transform 0.2s ease;
 }
 
 .news-button:hover {
+  background: #c94466;
   transform: translateY(-1px);
 }
 
+/* ===== News Note ===== */
 .news-note {
   margin-top: 18px;
   font-size: 13px;
   color: #777;
 }
 
+/* ===== Mobile Responsive ===== */
 @media (max-width: 480px) {
-  .news-box { padding: 22px; border-radius: 10px; }
-  .news-box h2 { font-size: 18px; }
+  .news-box {
+    padding: 22px;
+    border-radius: 10px;
+  }
+
+  .news-box h2 {
+    font-size: 18px;
+  }
+
+  .news-button {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .news-note {
+    font-size: 12px;
+  }
 }
