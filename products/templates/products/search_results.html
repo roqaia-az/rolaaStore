@@ -9,10 +9,13 @@
 {% block content %}
 <div class="search-page">
 
-  <h2 class="search-title">
-    Search results for "<span>{{ query }}</span>"
-    <small>({{ results_count }} results)</small>
-  </h2>
+<div class="search-header">
+    <a href="javascript:history.back()" class="back-arrow">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <span class="search-title">Search results for "<span>{{ query }}</span>" <small>({{ results_count }} results)</small></span>
+</div>
+
 
   {% if products %}
   <div class="products-grid">
@@ -53,6 +56,7 @@
   {% endif %}
 
 </div>
+
 {% endblock %}
 
 {% block extra_js %}

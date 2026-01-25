@@ -1,16 +1,49 @@
+/* ===== Page Layout ===== */
 .search-page {
-    padding: 40px 20px;
+    padding: 20px;
+    background-color: #fafafa; /* خلفية موحدة للصفحة */
+    min-height: 100vh;
+}
+
+/* ===== Search Header بدون دائرة وبدون سطر ===== */
+.search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    margin-bottom: 30px;
+
+    border: 1px solid #f3c6d3;   /* نفس إطار الإشعارات */
+    border-radius: 14px;
+    background: #fff;            /* خلفية بيضاء */
+}
+
+
+.back-arrow {
+    color: #333;
+    font-size: 20px;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.back-arrow:hover {
+    color: #9c5660;
 }
 
 .search-title {
-    font-size: 24px;
-    margin-bottom: 30px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
 }
 
 .search-title span {
     color: #b86b77;
 }
 
+
+
+
+/* ===== Products Grid ===== */
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -18,7 +51,7 @@
 }
 
 .product-card {
-    background: #fff;
+    background-color: #fff;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 6px 18px rgba(0,0,0,0.08);
@@ -59,6 +92,7 @@
 .product-info h3 {
     font-size: 16px;
     margin-bottom: 10px;
+    color: #333;
 }
 
 .price {
@@ -72,7 +106,7 @@
 }
 
 .new-price {
-    color: #222;
+    color: #b86b77; /* موحد مع اللون الوردي */
     font-weight: bold;
 }
 
@@ -96,4 +130,21 @@
     padding: 60px;
     font-size: 18px;
     color: #777;
+}
+
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 768px) {
+    .search-header {
+        gap: 8px;
+    }
+
+    .search-title {
+        font-size: 18px;
+    }
+
+    .back-arrow {
+        font-size: 18px;
+    }
+
 }

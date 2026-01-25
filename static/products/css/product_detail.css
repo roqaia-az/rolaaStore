@@ -337,10 +337,11 @@ body {
 
 .r-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 4px;
 }
+
+.r-top .like-btn { margin-left: auto; }
 
 #addToCartBtn {
   cursor: pointer;
@@ -361,6 +362,14 @@ body {
   color: #777;
 }
 
+/* 🔥 FIX: heart span should NOT inherit small font */
+.r-top .like-btn .heart {
+  font-size: 38px !important;   /* كبر القلب */
+  line-height: 1 !important;
+  color: #111;
+}
+
+
 .r-meta {
   font-size: 11px;
   color: #888;
@@ -374,6 +383,45 @@ body {
   color: #333;
   line-height: 1.3;
   margin: 0;
+}
+
+/* Like button styling for reviews */
+.like-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;   /* إزالة أي خلفية */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;   /* جعل القلب في الوسط */
+  gap: 0;                    /* إزالة أي فراغ */
+  padding: 0;                /* إزالة أي padding */
+  width: auto;               /* إزالة حجم محدد */
+  height: auto;
+}
+
+.like-btn .heart {
+  font-size: 36px;          /* حجم أكبر وواضح */
+  line-height: 1;
+  display: inline-block;
+  transform-origin: center;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.like-btn .heart.active {
+  color: #e74c3c;
+  transform: scale(1.1);     /* تكبير عند التفعيل */
+}
+
+.like-btn .likes-count {
+  display: none;  /* إخفاء الرقم إذا تحب يظهر القلب فقط */
+}
+
+
+.like-btn .likes-count {
+  font-size: 12px;
+  color: #666;
 }
 
 .no-reviews {
@@ -700,4 +748,49 @@ body, .main-wrapper, .product-detail, .product-box { margin-top: 0 !important; p
 .toast-error {
   background: #b00020;
   color: #fff;
+}
+/* ===== زر القلب في المراجعات - حجم ثابت ولونه أسود ===== */
+.reviews .r-top .like-btn {
+  margin-left: auto;                /* القلب على الطرف الأيمن */
+  width: 55px;
+  height: 55px;
+  display: flex;
+  flex-direction: column;           /* القلب والعدد عمودياً */
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.reviews .r-top .like-btn .heart {
+  font-size: 23px !important;       /* الحجم ثابت */
+  color: #111 !important;           /* اللون الأساسي أسود */
+  line-height: 1 !important;
+  display: inline-block !important;
+  transition: none !important; /* فقط تغير اللون */
+  transform: none !important;       /* لا تكبير أبداً */
+}
+
+.reviews .r-top .like-btn .heart.active {
+  color: #e91e63 !important;        /* اللون عند التفعيل وردي */
+  transform: none !important;       /* لا تكبير عند التفعيل */
+}
+
+.reviews .r-top .like-btn .likes-count {
+  display: block !important;
+  font-size: 11px !important;       /* حجم أصغر */
+  color: #555 !important;
+  margin-top: 3px !important;       /* مسافة بسيطة تحت القلب */
+  line-height: 1 !important;
+}
+
+
+
+
+.reviews .r-top .like-btn:focus,
+.reviews .r-top .like-btn:active {
+  outline: none !important;
+  box-shadow: none !important;
 }

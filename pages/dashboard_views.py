@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from decimal import Decimal
-from django.forms import ValidationError
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.contrib.auth.decorators import permission_required
 
@@ -37,7 +37,6 @@ from .dashboard_forms import (
     OrderUpdateForm, StockUpdateForm, DeliveryFeeForm,
     ProductCreateForm, VariantCreateForm, ProductEditForm, VariantEditForm
 )
-from orders.models import Payment
 from .dashboard_forms import PaymentVerifyRejectForm, RefundAdminForm
 
 from products.models import ProductImage, Category, Size, Scent, Product
@@ -324,7 +323,35 @@ def dashboard_variant_stock_update(request, variant_id: int):
     variant.stock = stock
     variant.save(update_fields=["stock"])
     messages.success(request, "Stock updated.")
+    if variant.stock <= 5:
+        Notification.objects.get_or_create(
+            target_role="admin",
+            notification_type="low_stock",
+            product_variant=variant,
+            defaults={
+                "title": f"Stock low: {variant.product.name} ({variant.sku})",
+                "message": f"Only {variant.stock} left in stock.",
+            }
+        )
     return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
+
+
+
+
+def notify_order_cancelled(order_id):
+    order = get_object_or_404(Order, id=order_id)
+
+    customer_name = getattr(order.customer, 'full_name', order.customer.username if order.customer else "Unknown Customer")
+
+    Notification.objects.get_or_create(
+        target_role="admin",  # "admin" للإشعارات للوحة الإدارة
+        notification_type="order_cancelled",
+        order=order,
+        title=f"Order Cancelled: #{order.id}",
+        message=f"The order #{order.id} for {customer_name} has been cancelled.",
+    )
+
 
 
 @staff_member_required
@@ -1744,3 +1771,28 @@ def dashboard_product_sale_remove(request, ps_id: int):
     ps.delete()
     messages.success(request, "Variant removed from sale.")
     return redirect("dashboard_sale_detail", sale_id=sale_id)
+
+@staff_member_required
+def dashboard_check_notifications(request):
+    """
+    يرجع عدد الإشعارات غير المقروءة للمسؤول بصيغة JSON.
+    هذا يسمح للـ JS بعرض صوت أو toast في أي صفحة بالداشبورد.
+    """
+    unread_count = Notification.objects.filter(target_role="admin", is_read=False).count()
+    
+    # نقدر نرجع حتى آخر 5 إشعارات لو حبيتي
+    latest_notifs = Notification.objects.filter(target_role="admin").order_by("-created_at")[:5]
+    notifs_list = [
+        {
+            "id": n.id,
+            "title": n.title,
+            "message": n.message,
+            "created_at": n.created_at.strftime("%Y-%m-%d %H:%M")
+        }
+        for n in latest_notifs
+    ]
+    
+    return JsonResponse({
+        "unread_count": unread_count,
+        "latest": notifs_list,
+    })

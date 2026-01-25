@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Order, Cart, CartItem, OrderItem, Payment, DeliveryFee, Wishlist, WishlistItem
 from products.models import ProductVariant, Product
+from products.models import Review
 from accounts.models import User
 from django.http import Http404
 from django.db import transaction
@@ -97,6 +98,17 @@ def order_detail(request, order_id):
     if discount_amount < 0:
         discount_amount = Decimal("0.00")
 
+    # prepare list of product ids in this order
+    product_ids = list(order.items.values_list("product_variant__product_id", flat=True))
+
+    # which of these products has this user already reviewed?
+    reviewed_product_ids = []
+    if request.user.is_authenticated:
+        reviewed_product_ids = list(
+            Review.objects.filter(customer=request.user, product_id__in=product_ids)
+            .values_list("product_id", flat=True)
+        )
+
     return render(request, "orders/order_detail.html", {
         "order": order,
         "timeline": timeline,
@@ -104,8 +116,59 @@ def order_detail(request, order_id):
         "delivery_amount": delivery_amount,
         "discount_amount": discount_amount,
         "total_before_discount": total_before_discount,
+        "reviewed_product_ids": reviewed_product_ids,
     })
 
+@login_required
+@require_POST
+def add_review(request, order_id):
+    """Create a Review for a product that belongs to an order that was delivered."""
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+
+    if order.status != "delivered":
+        return HttpResponseBadRequest("Order not delivered")
+
+    item_id = request.POST.get("item_id")
+    comment = request.POST.get("comment", "").strip()
+
+    if not item_id or not comment:
+        return HttpResponseBadRequest("Missing item or comment")
+
+    try:
+        item = order.items.get(id=item_id)
+    except OrderItem.DoesNotExist:
+        return HttpResponseBadRequest("Invalid item")
+
+    product = item.product_variant.product
+
+    # prevent duplicate review for same product by same user
+    if Review.objects.filter(product=product, customer=request.user).exists():
+        return redirect('product_detail', product.id)
+
+    # إنشاء التعليق
+    review = Review.objects.create(
+        product=product,
+        customer=request.user,
+        comment=comment
+    )
+
+    # إضافة 5 نقاط للمستخدم
+    request.user.points_balance = F('points_balance') + 5
+    request.user.save(update_fields=['points_balance'])
+    request.user.refresh_from_db(fields=['points_balance'])
+
+    # إرسال إشعار المكافأة → يبقى هنا لأنه إجراء مباشر للمستخدم
+    from notifications.utils import send_notification
+    send_notification(
+        user=request.user,
+        title="Review Published & Points Added",
+        message=f"Thank you! Your review for '{product}' has been published. You earned 5 points. Your total points: {request.user.points_balance}.",
+        notification_type="reward",
+        target_role="customer",
+        order=order
+    )
+
+    return redirect('product_detail', product.id)
 
 ############ت ع ع ع ع ع 
 ##########ب ب ي ي 

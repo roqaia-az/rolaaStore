@@ -31,7 +31,8 @@
           </div>
 
           {% if not n.is_read %}
-            <form method="post" action="{% url 'dashboard_notification_mark_read' n.id %}">
+            <form method="post" action="{% url 'dashboard_notification_mark_read' n.id %}"
+                  onsubmit="this.querySelector('button').disabled = true;">
               {% csrf_token %}
               <button class="btn btn-sm btn-outline-secondary">Mark read</button>
             </form>

@@ -124,7 +124,18 @@ def header(request):
 
 
 def footer(request):
-    return render(request, "main/footer.html")
+    # determine subscriber state for anonymous users via cookie
+    subscriber = None
+    subscriber_email = ''
+    email = request.COOKIES.get('newsletter_email')
+    if email:
+        try:
+            subscriber = NewsletterSubscriber.objects.filter(email=email, is_active=True).first()
+            subscriber_email = email
+        except Exception:
+            subscriber = None
+
+    return render(request, "main/footer.html", {"subscriber": subscriber, "subscriber_email": subscriber_email})
 
 
 def categories_page(request):

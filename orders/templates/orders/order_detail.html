@@ -61,6 +61,35 @@
                   Qty: {{ item.quantity }}
               </div>
 
+              {% comment %} هااانااااا لا تنسييي {% endcomment %}
+              {% if order.status == 'delivered' %}
+              <div class="item-review">
+                {% comment %} Show add comment button and hidden form per item {% endcomment %}
+                {% if item.product_variant.product.id not in reviewed_product_ids %}
+                  <div class="review-control" data-item-id="{{ item.id }}">
+                    <div class="review-row">
+                      <button type="button" class="add-comment-btn" data-item-id="{{ item.id }}">Add comment</button>
+                    </div>
+
+                    <form method="POST" action="{% url 'orders:add_review' order.id %}"
+                        class="add-comment-form"
+                        data-item-id="{{ item.id }}">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                    <div class="review-input-row">
+                      <textarea name="comment" placeholder="Write your review..." required></textarea>
+                      <button type="submit" class="submit-review-btn">Send</button>
+                    </div>
+
+                  </form>
+
+                  </div>
+                {% endif %}
+              </div>
+              {% endif %}
+
           </div>
           {% endfor %}
       </div>
@@ -197,6 +226,14 @@
 
 </div>
 
+
+
+            
+
 {% include 'main/footer.html' %}
 {% include 'main/bottom_nav.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'orders/js/order_detail.js' %}"></script>
 {% endblock %}

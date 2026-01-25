@@ -15,6 +15,11 @@ from django.db.models import Q, Count
 from django.utils import timezone
 
 from orders.models import Wishlist
+from products.models import ReviewLike
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse, HttpResponseBadRequest
+from django.db import transaction
+from notifications.utils import send_notification
 
 #imports for search
 
@@ -272,7 +277,84 @@ def product_detail(request, product_id):
         "available_variants": available_variants,
     }
 
+    # liked reviews by current user (ids)
+    liked_review_ids = []
+    if request.user.is_authenticated:
+        liked_review_ids = list(
+            ReviewLike.objects.filter(user=request.user, review__product=product).values_list('review_id', flat=True)
+        )
+
+    context["liked_review_ids"] = liked_review_ids
+
     return render(request, "products/product_detail.html", context)
+
+@login_required
+def toggle_review_like(request, review_id):
+    print("🔥 TOGGLE REVIEW LIKE CALLED")
+
+    if request.method != 'POST':
+        return HttpResponseBadRequest('Only POST')
+
+    user = request.user
+    from .models import Review, ReviewLike
+    review = get_object_or_404(Review, id=review_id)
+
+    owner = review.customer
+
+    # ❌ لا ترسل إشعار لو صاحب التعليق هو نفسه اللي ضغط لايك
+    notify_owner = owner != user
+
+    with transaction.atomic():
+        # Correctly detect existing like (don't use get_or_create() here)
+        existing = ReviewLike.objects.filter(review=review, user=user).first()
+
+        if existing:
+            existing.delete()
+            owner.points_balance = max(0, owner.points_balance - 1)
+            owner.save(update_fields=['points_balance'])
+
+            if notify_owner:
+                send_notification(
+                    user=owner,
+                    title="Interaction removed",
+                    message=(
+                        f"An interaction was removed from your comment. "
+                        f"You lost 1 point. Total: {owner.points_balance}."
+                    ),
+                    notification_type="interaction",
+                    target_role="customer",
+                    allow_duplicate=False
+                )
+
+            liked = False
+
+        else:
+            ReviewLike.objects.create(review=review, user=user)
+            owner.points_balance = (owner.points_balance or 0) + 1
+            owner.save(update_fields=['points_balance'])
+
+            if notify_owner:
+                send_notification(
+                    user=owner,
+                    title="Comment liked",
+                    message=(
+                        f"Your comment received a new interaction. "
+                        f"You earned 1 point. Total: {owner.points_balance}."
+                    ),
+                    notification_type="interaction",
+                    target_role="customer",
+                    allow_duplicate=False
+                )
+
+            liked = True
+
+    return JsonResponse({
+        'success': True,
+        'liked': liked,
+        'likes_count': review.likes.count(),
+        'owner_points': owner.points_balance,
+    })
+
 
 #search function
 def search_products(request):
