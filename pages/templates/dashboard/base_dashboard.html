@@ -148,14 +148,14 @@
   <!-- صوت الإشعارات -->
 <audio id="notif-sound" src="{% static 'sounds/Ding.mp3' %}" preload="auto"></audio>
 
-<!-- مكان التوست -->
+<!-- مكان التوست 
 <div class="position-fixed top-0 end-0 p-3" style="z-index: 1055">
   <div id="notif-toast-container"></div>
-</div>
+</div>-->
 
 <script>
 let lastNotifIds = [];
-
+/*
 function showToast(title, message) {
     const toastId = 'toast-' + Date.now();
     const container = document.getElementById('notif-toast-container');
@@ -185,7 +185,7 @@ function showToast(title, message) {
     toastEl.addEventListener('hidden.bs.toast', () => {
         toastEl.remove();
     });
-}
+}*/
 
 function checkNotifications() {
     fetch("{% url 'dashboard_check_notifications' %}")
@@ -200,7 +200,7 @@ function checkNotifications() {
 
                 newNotifs.forEach(n => {
                     lastNotifIds.push(n.id);
-                    showToast(n.title, n.message);
+                    //showToast(n.title, n.message);
                 });
             }
         })
