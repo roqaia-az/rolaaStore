@@ -323,17 +323,9 @@ def dashboard_variant_stock_update(request, variant_id: int):
     variant.stock = stock
     variant.save(update_fields=["stock"])
     messages.success(request, "Stock updated.")
-    if variant.stock <= 5:
-        Notification.objects.get_or_create(
-            target_role="admin",
-            notification_type="low_stock",
-            product_variant=variant,
-            defaults={
-                "title": f"Stock low: {variant.product.name} ({variant.sku})",
-                "message": f"Only {variant.stock} left in stock.",
-            }
-        )
+
     return redirect(request.META.get("HTTP_REFERER", "dashboard_inventory"))
+
 
 
 
@@ -1781,7 +1773,12 @@ def dashboard_check_notifications(request):
     unread_count = Notification.objects.filter(target_role="admin", is_read=False).count()
     
     # نقدر نرجع حتى آخر 5 إشعارات لو حبيتي
-    latest_notifs = Notification.objects.filter(target_role="admin").order_by("-created_at")[:5]
+    latest_notifs = (
+        Notification.objects
+        .filter(target_role="admin", is_read=False)  # ✅ فقط غير المقروء
+        .order_by("-created_at")[:1]
+    )
+
     notifs_list = [
         {
             "id": n.id,

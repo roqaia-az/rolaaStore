@@ -378,6 +378,226 @@
   }
 },
 {
+  "model": "orders.order",
+  "pk": 17,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "673.00",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 1,
+    "qr_token": "cf7f6a2e-abc4-49e7-be6b-4468a3bab566",
+    "created_at": "2026-01-25T09:04:06.114Z",
+    "canceled_at": null,
+    "cancel_reason": "payment rejected",
+    "canceled_by": "admin"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 18,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Giza",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "185.50",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 3,
+    "qr_token": "430ccfeb-8e5e-450f-a0db-9728de8788b1",
+    "created_at": "2026-01-25T09:14:48.939Z",
+    "canceled_at": "2026-01-25T09:15:36.728Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 19,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "384.64",
+    "total_points_used": 50,
+    "status": "canceled",
+    "delivery_fee": 1,
+    "qr_token": "7ad857db-3bd0-4b54-8cd9-7f4914ab3a19",
+    "created_at": "2026-01-25T09:24:43.313Z",
+    "canceled_at": null,
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 20,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Giza",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "203.50",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 3,
+    "qr_token": "b4e5f43b-e4cb-4426-a0a6-9b8aa06ed54b",
+    "created_at": "2026-01-25T09:29:09.878Z",
+    "canceled_at": "2026-01-25T09:29:15.032Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 21,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Luxor",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "335.70",
+    "total_points_used": 0,
+    "status": "canceled",
+    "delivery_fee": 2,
+    "qr_token": "a07ec7bf-b789-4edb-9d75-edec810ca019",
+    "created_at": "2026-01-25T09:33:50.216Z",
+    "canceled_at": "2026-01-25T09:33:54.245Z",
+    "cancel_reason": "Customer canceled before confirmation",
+    "canceled_by": "customer"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 22,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Luxor",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "190.00",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": 2,
+    "qr_token": "47b42a57-312f-4c6b-855f-5c8a8b33ce2f",
+    "created_at": "2026-01-25T10:07:05.033Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 23,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Aswan",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "180.00",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": 6,
+    "qr_token": "e7ad2782-7188-4fc0-8e68-1240ac578fff",
+    "created_at": "2026-01-25T10:26:56.861Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 24,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "315.70",
+    "total_points_used": 0,
+    "status": "delivered",
+    "delivery_fee": 1,
+    "qr_token": "59205e5d-f161-46e3-a7be-eb34fef15fdc",
+    "created_at": "2026-01-25T10:57:44.897Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": null
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 25,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Giza",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "203.50",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": 3,
+    "qr_token": "6ca99b7d-c3c6-4ec4-b2ec-0c286eeeffc0",
+    "created_at": "2026-01-25T11:05:08.155Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 26,
+  "fields": {
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "phone_number": "01147772588",
+    "city": "Maadi",
+    "province": "Cairo",
+    "address_details": "el-rahman street house NO.26",
+    "total_price": "106.40",
+    "total_points_used": 0,
+    "status": "pending",
+    "delivery_fee": 1,
+    "qr_token": "2a5aaf85-dffc-4455-a63b-238b8224a7c7",
+    "created_at": "2026-01-25T11:06:16.018Z",
+    "canceled_at": null,
+    "cancel_reason": "",
+    "canceled_by": ""
+  }
+},
+{
   "model": "orders.orderitem",
   "pk": 2,
   "fields": {
@@ -724,6 +944,162 @@
     "name": "Nail Serum",
     "price": "103.50",
     "quantity": 2,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 29,
+  "fields": {
+    "order": 17,
+    "product_variant": 9,
+    "name": "Nail Serum",
+    "price": "103.50",
+    "quantity": 5,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 30,
+  "fields": {
+    "order": 17,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "85.50",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 31,
+  "fields": {
+    "order": 18,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "85.50",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 32,
+  "fields": {
+    "order": 19,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "245.70",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 33,
+  "fields": {
+    "order": 19,
+    "product_variant": 3,
+    "name": "Cleaning Balm",
+    "price": "85.50",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 34,
+  "fields": {
+    "order": 20,
+    "product_variant": 9,
+    "name": "Nail Serum",
+    "price": "103.50",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 35,
+  "fields": {
+    "order": 21,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "245.70",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 36,
+  "fields": {
+    "order": 22,
+    "product_variant": 6,
+    "name": "Hand Cream / Blueberry",
+    "price": "100.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 37,
+  "fields": {
+    "order": 23,
+    "product_variant": 2,
+    "name": "Foot Balm",
+    "price": "110.00",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 38,
+  "fields": {
+    "order": 24,
+    "product_variant": 8,
+    "name": "Niacinamide Serum",
+    "price": "245.70",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 39,
+  "fields": {
+    "order": 25,
+    "product_variant": 9,
+    "name": "Nail Serum",
+    "price": "103.50",
+    "quantity": 1,
+    "paid_with_points": false,
+    "points_cost": 0
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 40,
+  "fields": {
+    "order": 26,
+    "product_variant": 14,
+    "name": "Moisturizing Body Bar / S / Coffee",
+    "price": "36.40",
+    "quantity": 1,
     "paid_with_points": false,
     "points_cost": 0
   }
@@ -1129,6 +1505,270 @@
   }
 },
 {
+  "model": "orders.payment",
+  "pk": 17,
+  "fields": {
+    "order": 17,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "673.00",
+    "method": "bank_transfer",
+    "status": "rejected",
+    "payment_proof": "payment_proofs/payment_xJG6tDh.jpg",
+    "created_at": "2026-01-25T09:04:06.173Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 18,
+  "fields": {
+    "order": 18,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "185.50",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-25T09:14:48.989Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 19,
+  "fields": {
+    "order": 19,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "384.64",
+    "method": "bank_transfer",
+    "status": "rejected",
+    "payment_proof": "payment_proofs/payment_IvkVzTJ.jpg",
+    "created_at": "2026-01-25T09:24:43.368Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 20,
+  "fields": {
+    "order": 20,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "203.50",
+    "method": "bank_transfer",
+    "status": "verified",
+    "payment_proof": "payment_proofs/dr_musa.png",
+    "created_at": "2026-01-25T09:29:09.925Z",
+    "refund_status": "rejected",
+    "refund_amount": "193.50",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-25T09:30:55.153Z",
+    "refund_note": "\nRefund will be processed after payment verification.\n[2026-01-25 09:31] Refund marked rejected by admin.",
+    "refund_transaction_id": "",
+    "refund_processed_at": "2026-01-25T09:31:14.869Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 21,
+  "fields": {
+    "order": 21,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "335.70",
+    "method": "bank_transfer",
+    "status": "verified",
+    "payment_proof": "payment_proofs/payment_WF7K97w.jpg",
+    "created_at": "2026-01-25T09:33:50.266Z",
+    "refund_status": "processed",
+    "refund_amount": "325.70",
+    "refund_fee": "10.00",
+    "refund_requested_at": "2026-01-25T09:35:04.356Z",
+    "refund_note": "Refund will be processed after payment verification.\n\n--- Refund Bank Details (Customer) ---\nAccount Name: roqaia alradhi\nBank Name: el kuraimi\nAccount Number / IBAN: 782451658\n[2026-01-25 09:38] Refund marked processed by admin.",
+    "refund_transaction_id": "F457A35E7",
+    "refund_processed_at": "2026-01-25T09:38:05.832Z",
+    "refund_processed_by": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "refund_proof": "refund_proofs/payment_yEZnt6O.jpg",
+    "refund_details_submitted": true,
+    "refund_details_submitted_at": "2026-01-25T09:36:04.757Z"
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 22,
+  "fields": {
+    "order": 22,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "190.00",
+    "method": "cod",
+    "status": "verified",
+    "payment_proof": "",
+    "created_at": "2026-01-25T10:07:05.077Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 23,
+  "fields": {
+    "order": 23,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "180.00",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-25T10:26:56.900Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 24,
+  "fields": {
+    "order": 24,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "315.70",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-25T10:57:44.936Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 25,
+  "fields": {
+    "order": 25,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "203.50",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-25T11:05:08.195Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
+  "model": "orders.payment",
+  "pk": 26,
+  "fields": {
+    "order": 26,
+    "user": [
+      "roqaiaalradhi204@gmail.com"
+    ],
+    "amount": "106.40",
+    "method": "cod",
+    "status": "pending",
+    "payment_proof": "",
+    "created_at": "2026-01-25T11:06:16.073Z",
+    "refund_status": "",
+    "refund_amount": null,
+    "refund_fee": null,
+    "refund_requested_at": null,
+    "refund_note": "",
+    "refund_transaction_id": "",
+    "refund_processed_at": null,
+    "refund_processed_by": null,
+    "refund_proof": "",
+    "refund_details_submitted": false,
+    "refund_details_submitted_at": null
+  }
+},
+{
   "model": "orders.cart",
   "pk": 1,
   "fields": {
@@ -1147,12 +1787,21 @@
   }
 },
 {
-  "model": "orders.cartitem",
-  "pk": 19,
+  "model": "orders.cart",
+  "pk": 3,
   "fields": {
-    "cart": 1,
-    "product_variant": 9,
-    "quantity": 1,
+    "user": [
+      "supportstuff@gmail.com"
+    ]
+  }
+},
+{
+  "model": "orders.cartitem",
+  "pk": 30,
+  "fields": {
+    "cart": 3,
+    "product_variant": 3,
+    "quantity": 4,
     "paid_with_points": false
   }
 },

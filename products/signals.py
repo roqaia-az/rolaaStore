@@ -18,7 +18,7 @@ User = get_user_model()
 #admins signals
 LOW_STOCK_THRESHOLD = 5  # العدد الأدنى لتوليد إشعار
 
-@receiver(post_save, sender=ProductVariant)
+@receiver(post_save, sender=ProductVariant, dispatch_uid="products_low_stock_admin_notification")
 def low_stock_admin_notification(sender, instance, **kwargs):
     # تحقق إذا الـ stock منخفض
     if instance.stock > LOW_STOCK_THRESHOLD:
@@ -46,7 +46,7 @@ def low_stock_admin_notification(sender, instance, **kwargs):
 
 
 # Capture previous stock before saving so we can detect restock (0 -> >0)
-@receiver(pre_save, sender=ProductVariant)
+@receiver(pre_save, sender=ProductVariant, dispatch_uid="products_capture_previous_stock")
 def capture_previous_stock(sender, instance, **kwargs):
     if not instance.pk:
         instance._previous_stock = None
@@ -58,7 +58,7 @@ def capture_previous_stock(sender, instance, **kwargs):
         instance._previous_stock = None
 
 
-@receiver(post_save, sender=ProductVariant)
+@receiver(post_save, sender=ProductVariant, dispatch_uid="products_restocked_notification")
 def restocked_notification(sender, instance, created, **kwargs):
     # Only consider updates (not newly created variants)
     if created:
@@ -86,7 +86,7 @@ def restocked_notification(sender, instance, created, **kwargs):
 # ------------------------------------------------
 # 🆕 إشعار منتج جديد أو Variant جديد (بدون تكرار)
 # ------------------------------------------------
-@receiver(post_save, sender=ProductVariant)
+@receiver(post_save, sender=ProductVariant, dispatch_uid="products_product_and_variant_notification")
 def product_and_variant_notification(sender, instance, created, **kwargs):
     if not created:
         return
@@ -137,7 +137,7 @@ def product_and_variant_notification(sender, instance, created, **kwargs):
 # ------------------------------------------------
 # 🔥 إشعار Flash Sale
 # ------------------------------------------------
-@receiver(post_save, sender=Sale)
+@receiver(post_save, sender=Sale, dispatch_uid="products_new_flash_sale_notification")
 def new_flash_sale_notification(sender, instance, created, **kwargs):
     if not created:
         return

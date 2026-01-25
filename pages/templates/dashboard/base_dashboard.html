@@ -207,8 +207,11 @@ function checkNotifications() {
         .catch(err => console.error('Error fetching notifications:', err));
 }
 
-// تحقق كل 5 ثواني
-setInterval(checkNotifications, 5000);
+// ✅ منع تكرار تشغيل المؤقت إذا السكربت انحقن أكثر من مرة
+if (!window.__dashNotifInterval) {
+    window.__dashNotifInterval = setInterval(checkNotifications, 5000);
+}
+
 </script>
 
 
